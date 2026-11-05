@@ -3,4 +3,4 @@ interface:
   short_description: "Explore distinct approaches before implementation"
   default_prompt: "Use $diverge to propose distinct approaches before implementing."
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

@@ -3,4 +3,4 @@ interface:
   short_description: "Map evidence, gaps, and synthesis plans"
   default_prompt: "Use $literature-review to build or audit this literature review."
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

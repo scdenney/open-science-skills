@@ -1,5 +1,4 @@
 ---
-disable-model-invocation: true
 name: vlm-ocr-alice
 description: Runs the GPU part of a vlm-ocr pipeline on Leiden University's ALICE cluster. Decides whether a corpus needs ALICE, picks a GPU partition for the model, sets up storage, a pinned vLLM environment and offline weights, ships code and scans, runs a gate job and chained bulk jobs with the bundled SLURM template, and brings the page records home for post-processing. Use with vlm-ocr when OCRing scans on ALICE or deciding whether to.
 argument-hint: '[corpus size in pages, chosen or candidate models, your ALICE accounts and storage]'

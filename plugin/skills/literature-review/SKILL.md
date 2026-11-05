@@ -1,5 +1,4 @@
 ---
-disable-model-invocation: true
 name: literature-review
 description: Builds or audits a literature review, producing an evidence map, the closest prior work, source clusters, a gap verdict, and a synthesis plan for the introduction. Use when the user asks whether a contribution is novel, who has studied a question, what the literature establishes, or how to organize a review, or wants a reading list, Zotero export, or pile of papers turned into one. For systematic reviews or meta-analyses it produces the protocol scaffold and routes registration (PROSPERO or OSF) and screening to dedicated tools.
 argument-hint: '[topic, draft literature review, paper list, Zotero export, or claimed contribution]'

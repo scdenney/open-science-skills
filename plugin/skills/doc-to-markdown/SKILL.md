@@ -1,5 +1,4 @@
 ---
-disable-model-invocation: true
 name: doc-to-markdown
 description: Reads or converts documents in a research workflow, including PDF, Word, PowerPoint, Excel, OpenDocument, RTF, EPUB, and CSV. Chooses direct reading or conversion, selects a converter from document structure, and decides whether the Markdown is tracked or temporary. Use when a document must be read, quoted, summarized, searched, extracted, or added to a source library. Scanned documents go to vlm-ocr and bulk intake to research-repo.
 argument-hint: '[path to the document, plus what you need from it]'

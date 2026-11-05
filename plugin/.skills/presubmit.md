@@ -1,5 +1,4 @@
 ---
-disable-model-invocation: true
 name: presubmit
 description: Launches and configures the standalone presubmit CLI, an API-driven adversarial peer-review pipeline with 40-plus stages, including Red Team finders, Blue Team defence, proportionality, verification cascade, reference check, legal pass, and copyedit, producing one consolidated report on disk. Verifies installation and API key, chooses the output location and smoke, standard, or custom mode, launches the run, and reports the result path. Use when the user asks to run presubmit, wants a deep unattended pre-submission audit, or needs a math or replication-code audit. Everyday self-audits go to paper-review-lite, and external refereeing to journal-review.
 argument-hint: '[path to your draft to review, or describe the setup task]'

@@ -3,4 +3,4 @@ interface:
   short_description: "Design clear, reproducible research figures"
   default_prompt: "Use $figures to design or improve this publication figure."
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

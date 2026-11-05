@@ -1,5 +1,4 @@
 ---
-disable-model-invocation: true
 name: deliverable-open
 description: Opens a deliverable (talk, course module, paper, book chapter, or referee report) for AI-assisted work across sessions. Interviews the author for the manifest, then scaffolds deliverable.yml, an append-only HANDOFF.md, a numbered planning/ wiki with open questions, an inbox/ for dictated braindumps, a gitignored checks/, and the house deck template for talks. Use when starting deadline-driven work that spans sessions, or when asked to open a deliverable, set up a talk, paper, or module for the pipeline, or make a manifest. Not for one-off tasks.
 argument-hint: '[path to the deliverable directory; optionally --kind talk|course|paper|chapter|review]'

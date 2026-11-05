@@ -1,5 +1,4 @@
 ---
-disable-model-invocation: true
 name: figures
 description: Designs publication figures for social-science manuscripts. Covers chart choice, axes and scales, color and accessibility, legend order, captions that carry the title, and script-based reproducibility. Use when making, revising, or critiquing a figure for a paper, such as a coefficient plot, small multiples, a distribution, a trend, a map, or a network. Finished figure sets go to figure-table-audit for end-stage QA.
 argument-hint: '[describe the figure you are building, the data, the claim it supports, and the target venue]'

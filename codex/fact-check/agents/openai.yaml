@@ -3,4 +3,4 @@ interface:
   short_description: "Verify manuscript claims against sources"
   default_prompt: "Use $fact-check to verify these manuscript claims against the source library."
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

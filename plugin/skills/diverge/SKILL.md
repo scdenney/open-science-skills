@@ -1,5 +1,4 @@
 ---
-disable-model-invocation: true
 name: diverge
 description: Generates 3-5 conceptually distinct approaches labeled Novel, Surprising, Diverse, or Conventional, and holds for the user's selection before implementing. The --codex mode runs the brainstorm on GPT-6 Astra via codex exec, then has Codex implement the selected approach. Use before committing to an approach when a creative, architectural, or analytical task has more than one non-obvious solution; use --codex when another model family should widen the range.
 argument-hint: '[describe the task, problem, or design question to diverge on] [--codex]'

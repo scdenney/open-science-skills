@@ -1,5 +1,4 @@
 ---
-disable-model-invocation: true
 name: tables
 description: Designs publication tables for social-science manuscripts. Covers whether a result belongs in a table at all, column order, row grouping and panels, decimal precision, standard-error and confidence-interval conventions, self-contained titles and notes, and code-generated output. Use when building or revising a regression, balance, descriptive, or robustness table, or when working with modelsummary, stargazer, gt, esttab, or booktabs. Finished tables go to figure-table-audit for end-stage QA.
 argument-hint: '[describe the table you are building, the model or data, the claim it supports, and the target venue]'

@@ -1,5 +1,4 @@
 ---
-disable-model-invocation: true
 name: survey-data-audit
 description: Audits fielded survey-response data for registered elements, data quality, bot and AI-automation screening, and sample integrity, and produces an appendix-ready quality report. Use at soft launch before full field, after fielding before outcomes are analyzed, or when asked what a study did about bots and AI respondents.
 argument-hint: '[path to the response export, plus the pre-registration or data-quality SOP if one exists]'

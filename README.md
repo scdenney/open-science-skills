@@ -48,7 +48,7 @@ claude plugin install oss@open-science-skills
 claude plugin install oss@open-science-skills --scope project
 ```
 
-Then invoke a skill by name, for example `/oss:conjoint-design`. Every skill is on demand, so nothing loads into a session until you ask for it (see [Skills](#skills)).
+Then invoke a skill by name, for example `/oss:conjoint-design`, anywhere in a message, or ask for what it does in plain words. A session carries only the skill descriptions; a skill's body loads when it runs (see [Skills](#skills)).
 
 On Codex there is no plugin. Install the skills library instead (see [Codex](#codex)).
 
@@ -56,9 +56,9 @@ On Codex there is no plugin. Install the skills library instead (see [Codex](#co
 
 ## How skills trigger
 
-No skill loads on its own. Name one, with `/oss:skill-name` in Claude Code or `$skill-name` in Codex, and it reads into context and runs. Nothing is suggested unprompted, so the library costs an idle session nothing.
+Every skill is model-invocable. Name one, with `/oss:skill-name` in Claude Code or `$skill-name` in Codex, at the start of a message, in the middle of one, or in an earlier turn, or ask for what it does in plain words, and the session reads it into context and runs it. Until then only its description is loaded.
 
-The orchestration and delegated-review skills (`orchestrate`, `advisor`, `model-committee` and its chair variants, `diverge --codex`, and `paper-review-lite --codex`) start subagents or an external model. Every skill is on demand (see [Skills](#skills)), but for these the rule is load-bearing rather than economical.
+The orchestration and delegated-review skills (`orchestrate`, `advisor`, `model-committee` and its chair variants, `diverge --codex`, and `paper-review-lite --codex`) start subagents or an external model. Their descriptions tie them to an explicit request; name them rather than leaving a session to infer them, since each one spends tokens on other models.
 
 ---
 
@@ -141,9 +141,9 @@ For selective and repository-scoped install, plus the Codex catalog, see [`codex
 
 ## Skills
 
-Every skill in the library is on demand. None loads automatically, none is suggested unprompted, and none uses context until invoked by name (`/oss:conjoint-design`). This keeps the library’s baseline context cost near zero, compared with roughly 10,000 tokens if the full library were loaded into every session.
+Every skill in the library is model-invocable. A session loads the skill descriptions, about 6,000 tokens for the full library, and reads a skill’s body only when it runs. Invoke one by name (`/oss:conjoint-design`) anywhere in a message, or ask for what it does in plain words.
 
-The tradeoff is deliberate. Automatically loading a skill imposes a context cost in every session, whether the skill is needed or not. For specialized skills used only occasionally, explicit invocation is more efficient. Claude Code enforces this with `disable-model-invocation: true` in each skill’s frontmatter. The Codex library uses the equivalent `allow_implicit_invocation: false` policy (see [`codex/README.md`](codex/README.md)). `plugin/scripts/check.sh` fails if a skill on either platform is missing the required flag.
+Versions before 2.39.0 hid most skills behind `disable-model-invocation: true` to keep that baseline near zero. The flag does more than hide a description: Claude Code rejects the Skill-tool call itself unless `/name` was typed as a standalone token in the current turn, so a skill named mid-message, in an earlier turn, by dictation, or from inside another skill failed with an error and had to be retyped. The descriptions cost less than the failed invocations did. No skill carries the flag now, every Codex twin sets `allow_implicit_invocation: true` (see [`codex/README.md`](codex/README.md)), and `plugin/scripts/check.sh` fails if either side drifts.
 
 Skills are grouped by their role in a research project. Unless the Platform column indicates otherwise, each skill runs on both Claude Code (`/oss:name`) and Codex (`$name`). Names retired in v2.25.0 (`diverge-codex`, `paper-review-lite-codex`, `survey-flow-audit`, `vlm-ocr-evaluation`, `vlm-ocr-pipeline`, `post-ocr-cleanup`, `fair-check`) remain available as aliases that invoke the merged skill in the corresponding mode.
 
@@ -294,7 +294,7 @@ Third-party skills this library recommends and builds on, credited, not claimed,
 Pull requests are welcome. To add a skill:
 
 1. Write `plugin/skills/<name>/SKILL.md`, following the [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices).
-2. Give the frontmatter `disable-model-invocation: true`. Every skill is on demand, and `check.sh` fails without it. Do **not** add `plugin/commands/<name>.md`; a plugin skill already registers as `/oss:<name>`, so a same-named command file is a duplicate menu entry and `check.sh` rejects it. That directory is for alias commands only.
+2. Leave `disable-model-invocation` out of the frontmatter. Every skill is model-invocable, and `check.sh` fails if the flag is present. Do **not** add `plugin/commands/<name>.md`; a plugin skill already registers as `/oss:<name>`, so a same-named command file is a duplicate menu entry and `check.sh` rejects it. That directory is for alias commands only.
 3. Mirror the skill to `plugin/.skills/<name>.md`, byte-identical.
 4. Add the Codex package at `codex/<name>/` (`SKILL.md` and `agents/openai.yaml`), unless the skill is intentionally platform-specific.
 5. Add sources to `SOURCES.md`.

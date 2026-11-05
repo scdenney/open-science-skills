@@ -3,4 +3,4 @@ interface:
   short_description: "Reshape Qualtrics conjoint data safely"
   default_prompt: "Use $conjoint-cleaning to turn this conjoint export into analysis-ready data."
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

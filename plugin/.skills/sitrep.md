@@ -1,5 +1,4 @@
 ---
-disable-model-invocation: true
 name: sitrep
 description: Start-of-session situational report for a research or code repository. Reads the handoff, log, or status files the project actually keeps, checks live git state, and reports the objective, verified baseline, open tasks, blockers, and next actions, flagging where the documents and the repository disagree. Use when resuming work after time away or before changing anything. Its end-of-session twin is finished.
 argument-hint: '[optional: a subsystem or question to focus the report on]'

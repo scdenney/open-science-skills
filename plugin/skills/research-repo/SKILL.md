@@ -1,5 +1,4 @@
 ---
-disable-model-invocation: true
 name: research-repo
 description: Scaffolds or audits a research-project repository organized around its source library (original PDFs, tracked Markdown conversions, drop zone, bibliography, intake pipeline) plus the analysis, manuscript, and review folders the project type needs. Use when starting, structuring, or auditing a research repo or its sources folder. Single-PDF intake goes to process-source, replication packages to replication-package.
 argument-hint: '[path to the research repo; defaults to the current directory]'

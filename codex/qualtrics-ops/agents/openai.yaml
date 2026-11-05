@@ -3,4 +3,4 @@ interface:
   short_description: "Operate or audit a live Qualtrics survey without breaking fielding"
   default_prompt: "Use $qualtrics-ops to make this change to the live survey safely, or $qualtrics-ops audit to audit it before fielding."
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true
