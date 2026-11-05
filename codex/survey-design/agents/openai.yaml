@@ -3,4 +3,4 @@ interface:
   short_description: "Design clear, valid survey instruments"
   default_prompt: "Use $survey-design to design or audit this survey instrument."
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

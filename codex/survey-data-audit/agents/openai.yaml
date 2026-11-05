@@ -3,4 +3,4 @@ interface:
   short_description: "Audit fielded survey data for quality and automation"
   default_prompt: "Use $survey-data-audit to audit this response export for data quality."
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

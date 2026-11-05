@@ -1,5 +1,4 @@
 ---
-disable-model-invocation: true
 name: finished
 description: End-of-session closure for a research or code repository. Records what changed into the project's own handoff and log files, separating verified work from work merely attempted, and reports what is left uncommitted. Use when wrapping up a session so the next one can resume without re-deriving state. Its start-of-session twin is sitrep.
 argument-hint: '[optional: note anything the session should record that the diff would not show]'

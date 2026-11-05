@@ -39,7 +39,7 @@ See the official [Codex skills documentation](https://developers.openai.com/code
 
 ## Catalog
 
-Every skill is on demand. None matches implicitly, so invoke one directly as `$skill-name`. Each `agents/openai.yaml` carries `allow_implicit_invocation: false`, and `plugin/scripts/check.sh` fails if any skill is missing it.
+Every skill is model-invocable. Invoke one directly as `$skill-name`, or ask for what it does and let Codex match it. Each `agents/openai.yaml` carries `allow_implicit_invocation: true`, and `plugin/scripts/check.sh` fails if any skill is missing it.
 
 | Area | Skills |
 |---|---|

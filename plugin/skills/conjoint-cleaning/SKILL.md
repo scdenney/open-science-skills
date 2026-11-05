@@ -1,5 +1,4 @@
 ---
-disable-model-invocation: true
 name: conjoint-cleaning
 description: Turns a raw Qualtrics conjoint export into an analysis-ready long-format dataset, covering export settings, identifying the implementation, package or manual wide-to-long reshaping, choice-profile alignment, ratings, reference categories, pilot exclusion, and subgroup merges. Use when the user has a conjoint CSV to clean, reshape, or debug, cannot align choices with profiles, or asks what the data must look like before AMCE estimation. Design goes to conjoint-design, validity review to conjoint-diagnostics.
 argument-hint: '[describe your Qualtrics export or paste data sample]'

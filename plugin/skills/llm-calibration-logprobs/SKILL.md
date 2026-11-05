@@ -1,5 +1,4 @@
 ---
-disable-model-invocation: true
 name: llm-calibration-logprobs
 description: Reads model uncertainty from token log-probabilities. Covers collecting logprobs and aggregating multi-token labels, confidence tiers and margins for triage, calibration assessment with ECE, Brier scores, and reliability diagrams against human labels, responsible downstream use of confidence, and reproducibility archives. Use when the user asks about classifier confidence by item, logprobs, top-k tokens, calibration, ECE, Brier, reliability diagrams, or routing low-confidence cases to human review. Codebook and validation design go to text-classification.
 argument-hint: '[describe your classifier, the label set, and where logprobs come from]'

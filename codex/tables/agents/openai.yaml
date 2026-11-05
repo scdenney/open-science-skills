@@ -3,4 +3,4 @@ interface:
   short_description: "Design clear, reproducible research tables"
   default_prompt: "Use $tables to design or improve this publication table."
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

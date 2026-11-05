@@ -1,5 +1,4 @@
 ---
-disable-model-invocation: true
 name: referee-response
 description: Organizes an author’s response to peer review. Extracts every referee and editor point, tags severity and type, orders the revision by dependency, flags defensible pushbacks as questions, and builds a numbered comment → response → location letter whose substantive answers the author writes. Use when the user has referee reports, a revise-and-resubmit decision, or an editor’s letter and wants to plan the revision, draft the response letter, or check that every point was addressed. The reviewer-side twin is journal-review.
 argument-hint: '[paths to the referee reports and editor letter, plus the manuscript; optionally: plan | letter | check]'

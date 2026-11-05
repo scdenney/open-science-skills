@@ -1,5 +1,4 @@
 ---
-disable-model-invocation: true
 name: figure-table-audit
 description: Runs end-stage QA on a finished figure and table set. Checks callouts, numbering, and cross-references, whether numbers in the text match the exhibits, self-contained captions and statistical notes, accessibility and production quality, and links to the SI and replication package. Values that could only be read off an image are marked for author verification rather than estimated. Use when preparing a submission. Design guidance during drafting belongs to figures and tables.
 argument-hint: '[path to manuscript, figures, tables, SI, or compiled PDF; include target journal if known]'

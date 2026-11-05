@@ -3,4 +3,4 @@ interface:
   short_description: "Design attributes, estimands, and power"
   default_prompt: "Use $conjoint-design to design or refine this conjoint experiment."
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

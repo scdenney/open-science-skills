@@ -3,4 +3,4 @@ interface:
   short_description: "Interview a researcher until no design decision is assumed"
   default_prompt: "Use $research-grill to interview me about this research idea, design, or draft."
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

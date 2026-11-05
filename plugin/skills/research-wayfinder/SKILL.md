@@ -1,5 +1,4 @@
 ---
-disable-model-invocation: true
 name: research-wayfinder
 description: Plans a research project as a decision map that persists across sessions, resolving one ticket per session until the design is defensible and pre-registerable. The map lives as Markdown in the repository, literature sweeps run as parallel research tickets, and the resolved map compiles into a pre-analysis plan. Use at project start, when a design has more open decisions than one conversation can hold, or when planning restarts each session. Not for executing analyses or writing the paper.
 argument-hint: '[describe the research idea or project to chart, or name the ticket to work]'

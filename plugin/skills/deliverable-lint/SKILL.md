@@ -1,5 +1,4 @@
 ---
-disable-model-invocation: true
 name: deliverable-lint
 description: Reviews a whole deliverable (talk, course module, paper, chapter, or referee report) against its manifest without rewriting it. Runs a deterministic gate for build, citations, numbers, facts, and leaks and stops on failure, then runs a finder over each section and a strong-model pass over the whole work, and adjudicates into checks/<date>/findings.json and report.md with anchored findings, severities, and honest NOT CHECKED coverage within a dollar budget. Use when asked to lint or review the whole talk, module, or paper, for a pre-ship review, or for the night shift. Revision stays serial and author-led.
 argument-hint: '[--budget USD (default 3) --headless --sections a,b --skip-fast --continue]'

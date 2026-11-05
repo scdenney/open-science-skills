@@ -3,4 +3,4 @@ interface:
   short_description: "Orchestrate from an Astra or Sol session"
   default_prompt: "Use $orchestrate to lead and verify this task from the active Astra or Sol session."
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

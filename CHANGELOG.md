@@ -2,6 +2,10 @@
 
 Versions are the `version` field shared by `plugin/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; `plugin/scripts/check.sh` fails if they differ or if this file has no entry for the current version. Earlier history is in commit subjects and in `AUDITS.md`.
 
+## [2.39.0] — 2026-11-05
+
+- **Every skill is model-invocable.** The 32 Claude skills still carrying `disable-model-invocation: true` drop it, and the 31 matching Codex twins set `allow_implicit_invocation: true`. The flag did more than hide a description: Claude Code rejects a Skill-tool call to a flagged skill unless `/name` was typed as a standalone token in the current turn, so a skill named mid-message, in an earlier turn, by dictation, or from inside a parent skill failed with an error and had to be retyped. 2.37.0, 2.37.3, and 2.38.1 each exempted the skill that had just failed, and `orchestrate` was the fourth to fail; this release ends the per-skill exemptions. `check.sh` drops `CALLABLE` and fails on either side if the flag returns. Descriptions now cost a session about 6,000 tokens; bodies still load only on invocation. The README, `codex/README.md`, the manifests, and `CLAUDE.md` describe the new policy.
+
 ## [2.38.1] — 2026-10-29
 
 - **`deliverable-intake` is model-invocable.** Claude Code now rejects a Skill-tool call to an on-demand skill unless `/name` was typed as a standalone token in the current turn, which broke mid-conversation and dictated requests to intake notes. The skill drops `disable-model-invocation`, joins `CALLABLE` in `check.sh`, and its Codex twin allows implicit invocation.

@@ -1,5 +1,4 @@
 ---
-disable-model-invocation: true
 name: paper-tex
 description: Typesets a working paper or journal submission in house-style LaTeX from Markdown, Word (.docx), TeX, ODT, RTF, or HTML. Converts with pandoc, wraps the body in an EB Garamond template, builds the PDF with latexmk, and sets journal-specific spacing, page limits, anonymization, disclosures, and citation style. Use to format or convert a paper to LaTeX, make a working paper, or prepare a submission to a named journal.
 argument-hint: '[path to the draft, and the target journal (or ''working paper'')]'
