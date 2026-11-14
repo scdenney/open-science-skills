@@ -2,6 +2,10 @@
 
 Versions are the `version` field shared by `plugin/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; `plugin/scripts/check.sh` fails if they differ or if this file has no entry for the current version. Earlier history is in commit subjects and in `AUDITS.md`.
 
+## [2.40.0] — 2026-11-14
+
+- **New skill: `open-text-validation`.** It tests whether a randomized treatment changed what respondents wrote in open-text answers, as a construct or manipulation check, using the split-first protocol of the `opencheck` R package. A study card is registered before any text is read; discovery and codebook work use a discovery fold only; the measurement is frozen into a hashed lock before the estimation fold opens; effects are estimated with placebo constructs and split sensitivity. Covers yes/no presence, 0-9 rating, induced codebooks, pairwise Bradley-Terry scaling, and local, ALICE, and API runs. Claude Code only for now; no Codex twin.
+
 ## [2.39.0] — 2026-11-05
 
 - **Every skill is model-invocable.** The 32 Claude skills still carrying `disable-model-invocation: true` drop it, and the 31 matching Codex twins set `allow_implicit_invocation: true`. The flag did more than hide a description: Claude Code rejects a Skill-tool call to a flagged skill unless `/name` was typed as a standalone token in the current turn, so a skill named mid-message, in an earlier turn, by dictation, or from inside a parent skill failed with an error and had to be retyped. 2.37.0, 2.37.3, and 2.38.1 each exempted the skill that had just failed, and `orchestrate` was the fourth to fail; this release ends the per-skill exemptions. `check.sh` drops `CALLABLE` and fails on either side if the flag returns. Descriptions now cost a session about 6,000 tokens; bodies still load only on invocation. The README, `codex/README.md`, the manifests, and `CLAUDE.md` describe the new policy.
