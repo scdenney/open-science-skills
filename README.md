@@ -8,13 +8,13 @@
 [![OpenAI Codex](https://img.shields.io/badge/OpenAI_Codex-library-111111?logo=openai&logoColor=white)](codex/README.md)
 [![version](https://img.shields.io/badge/version-2.35.1-blue)](https://github.com/scdenney/open-science-skills/releases)
 [![license](https://img.shields.io/badge/license-CC%20BY--NC%204.0-lightgrey)](LICENSE)
-[![Claude skills](https://img.shields.io/badge/Claude_skills-43-D97757?logo=anthropic&logoColor=white)](#skills)
+[![Claude skills](https://img.shields.io/badge/Claude_skills-44-D97757?logo=anthropic&logoColor=white)](#skills)
 [![Codex skills](https://img.shields.io/badge/Codex_skills-42-111111?logo=openai&logoColor=white)](#skills)
 [![updated](https://img.shields.io/badge/updated-October%202026-green)](https://github.com/scdenney/open-science-skills/commits/main)
 [![sources](https://img.shields.io/badge/sources-150%2B-purple)](SOURCES.md)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](#contributing)
 
-Open Science Skills is a library of 43 agentic skills for Claude Code, with a parallel 42-skill library for OpenAI Codex, written for computational social scientists and digital humanists. Each skill is meant to work the way the field expects. Identify the data-generating process before proposing an estimator, and design experiments and instruments to a standard. Drafts are held to established reporting norms.
+Open Science Skills is a library of 44 agentic skills for Claude Code, with a parallel 42-skill library for OpenAI Codex, written for computational social scientists and digital humanists. Each skill is meant to work the way the field expects. Identify the data-generating process before proposing an estimator, and design experiments and instruments to a standard. Drafts are held to established reporting norms.
 
 The library follows the research lifecycle. It covers survey design, list experiments, topic modeling, LLM text classification, VLM-based OCR pipelines, manuscript QA, multi-model orchestration, and transparent reporting under APSA, JARS, DA-RT, TOP, and FAIR expectations. Every skill is grounded in published methods sources and based on best practices for writing skills. See [SOURCES.md](SOURCES.md) for the bibliography of 150+ works consulted.
 
@@ -22,7 +22,7 @@ This is the toolkit I use in my own research, and it grows as I add sources and 
 
 | Platform | Skills | Invoke |
 |---|---|---|
-| [Claude Code](https://code.claude.com/docs/en/skills) | 43, as the [`oss` plugin](plugin/skills) | `/oss:skill-name` |  
+| [Claude Code](https://code.claude.com/docs/en/skills) | 44, as the [`oss` plugin](plugin/skills) | `/oss:skill-name` |  
 | [OpenAI Codex](https://developers.openai.com/codex/skills) | 42, as the [`codex/` library](codex/README.md) | `$skill-name` |  
 
 The two libraries differ only in invocation and tooling. The Codex side omits `presubmit`; its `orchestrate` is the Codex-native version led by the active GPT-6 Astra or GPT-6.1 Sol session, with mode-aware routing between them. See [`codex/README.md`](codex/README.md).
@@ -66,7 +66,7 @@ The orchestration and delegated-review skills (`orchestrate`, `advisor`, `model-
 
 ### Claude Code
 
-The recommended install is the plugin, shown in [Quick start](#quick-start). It registers the marketplace and installs all 43 skills, each of which registers as its own `/oss:` slash command, plus the alias commands for retired names and preset modes. The command prefix is `oss:`, for open science skills. The marketplace and the repository are both named `open-science-skills`.
+The recommended install is the plugin, shown in [Quick start](#quick-start). It registers the marketplace and installs all 44 skills, each of which registers as its own `/oss:` slash command, plus the alias commands for retired names and preset modes. The command prefix is `oss:`, for open science skills. The marketplace and the repository are both named `open-science-skills`.
 
 To try the plugin for one session without installing:
 
@@ -196,6 +196,7 @@ Skills are grouped by their role in a research project. Unless the Platform colu
 | [text-classification](plugin/skills/text-classification/SKILL.md) | Both | `/oss:text-classification` | Classify text with LLMs. Covers codebook design, human-in-the-loop workflows, validation, and agreement statistics. |
 | [model-committee](plugin/skills/model-committee/SKILL.md) | Both | `/oss:model-committee`, `/oss:model-committee-astra`, `/oss:model-committee-opus`, `/oss:model-committee-sol` | Have GPT-6 Astra and Claude Opus deliberate toward one decision. They propose independently, critique, revise, and converge under a pre-set rule. Fable chairs by default and is not a member. With `-astra`, GPT-6 Astra chairs and Sol replaces it as a member. `-opus` uses the in-session Opus chair. `-sol` uses a GPT-6.1 Sol chair with a GPT-6 Sol member. |
 | [llm-calibration-logprobs](plugin/skills/llm-calibration-logprobs/SKILL.md) | Both | `/oss:llm-calibration-logprobs` | Turn token log-probabilities into per-decision confidence. Measure calibration against human labels with ECE, Brier scores, and reliability diagrams. |
+| [open-text-validation](plugin/skills/open-text-validation/SKILL.md) | Claude Code | `/oss:open-text-validation` | Test whether a randomized treatment changed what respondents wrote in open-text answers, with the split-first protocol of the `opencheck` R package. A study card comes before any text is read, codebook work uses a discovery fold only, and the measurement is locked before the estimation fold opens. Placebo constructs and split sensitivity are reported with the effect. |
 
 ### Corpus Processing
 
