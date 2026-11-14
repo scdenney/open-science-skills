@@ -2,6 +2,10 @@
 
 Versions are the `version` field shared by `plugin/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; `plugin/scripts/check.sh` fails if they differ or if this file has no entry for the current version. Earlier history is in commit subjects and in `AUDITS.md`.
 
+## [2.41.0] — 2026-11-14
+
+- **`open-text-validation` is withdrawn.** It is not ready for the published library. It moves to `archive/claude/open-text-validation/`, where it stays restorable.
+
 ## [2.40.0] — 2026-11-14
 
 - **New skill: `open-text-validation`.** It tests whether a randomized treatment changed what respondents wrote in open-text answers, as a construct or manipulation check, using the split-first protocol of the `opencheck` R package. A study card is registered before any text is read; discovery and codebook work use a discovery fold only; the measurement is frozen into a hashed lock before the estimation fold opens; effects are estimated with placebo constructs and split sensitivity. Covers yes/no presence, 0-9 rating, induced codebooks, pairwise Bradley-Terry scaling, and local, ALICE, and API runs. Claude Code only for now; no Codex twin.
