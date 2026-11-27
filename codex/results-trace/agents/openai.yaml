@@ -1,0 +1,6 @@
+interface:
+  display_name: "Results Trace"
+  short_description: "Trace every reported number to code and output"
+  default_prompt: "Use $results-trace to trace the numbers in this manuscript to the code that produced them."
+policy:
+  allow_implicit_invocation: true

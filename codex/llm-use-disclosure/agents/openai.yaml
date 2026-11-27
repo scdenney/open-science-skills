@@ -1,0 +1,6 @@
+interface:
+  display_name: "LLM Use Disclosure"
+  short_description: "Draft the AI-use statement and LLM methods appendix"
+  default_prompt: "Use $llm-use-disclosure to inventory model use in this project and draft the disclosure."
+policy:
+  allow_implicit_invocation: true

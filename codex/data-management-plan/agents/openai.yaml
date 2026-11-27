@@ -1,0 +1,6 @@
+interface:
+  display_name: "Data Management Plan"
+  short_description: "Draft or audit a DMP and its personal-data section"
+  default_prompt: "Use $data-management-plan to draft the data management plan for this project."
+policy:
+  allow_implicit_invocation: true
