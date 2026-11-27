@@ -264,3 +264,73 @@ Conventions and tooling behind organizing a research project repository around i
 * **Wilson, Greg, Bryan, Jennifer, Cranston, Karen, Kitzes, Justin, Nederbragt, Lex, & Teal, Tracy K.** (2017). "Good Enough Practices in Scientific Computing." *PLOS Computational Biology*, 13(6), e1005510. https://doi.org/10.1371/journal.pcbi.1005510
 * **The Turing Way Community** (2022). *The Turing Way: A Handbook for Reproducible, Ethical and Collaborative Research.* Zenodo. https://doi.org/10.5281/zenodo.3233853
 * **OpenDataLoader PDF** (2026). *PDF Parser for AI-Ready Data* (open-source, Apache-2.0). GitHub: opendataloader-project/opendataloader-pdf. https://github.com/opendataloader-project/opendataloader-pdf — the PDF→Markdown converter the source-intake pipeline is built on.
+
+## LLM Use Disclosure
+
+Publication and funder policies on generative AI, read in November 2026, and the reporting literature for language models used as research instruments. Policies in this area change often; the skill fetches the current text each time and these entries record what it was built from.
+
+* **APA Journals.** (n.d.). *APA Journals Policy on Generative AI.* apa.org/pubs/journals/resources/publishing-tips/policy-generative-ai
+* **American Journal of Political Science.** (2026, August 11). *AJPS AI Policy.* ajps.org/ajps-ai-policy/
+* **Cambridge University Press.** (n.d.). *Authorship and Contributorship for Journals*, and the author instructions of the *American Political Science Review* and *Political Analysis*. cambridge.org/core/services/publishing-ethics/authorship-and-contributorship-journals
+* **COPE Council.** (2023; Version 1, 2024). *Authorship and AI Tools.* Committee on Publication Ethics. https://doi.org/10.24318/cCVRZBms
+* **Elsevier.** (2026, June). *Generative AI Policies for Journals.* elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals
+* **European Commission.** (2026, October). *Living Guidelines on the Responsible Use of Generative AI in Research* (4th version). Directorate-General for Research and Innovation.
+* **European Commission.** (2026, January 22). *Horizon Europe Standard Application Form (RIA, IA)* (Version 5.1).
+* **ERC Scientific Council.** (2023, December 1). *Current Position of the ERC Scientific Council on AI.* erc.europa.eu/news-events/news/current-position-erc-scientific-council-ai
+* **Feuerriegel, S., Barrie, C., Crockett, M. J., et al.** (2026). "A Reporting Checklist for Large Language Models in Behavioural Science." *Nature Human Behaviour*, 10(7), 1182–1186. https://doi.org/10.1038/s41562-026-02492-7 (GUIDE-LLM; checklist at llm-checklist.com)
+* **International Committee of Medical Journal Editors.** (n.d.). *Recommendations for the Conduct, Reporting, Editing, and Publication of Scholarly Work in Medical Journals*, section II.A.4. icmje.org/recommendations
+* **National Institutes of Health.** (2025, July 17). *Supporting Fairness and Originality in NIH Research Applications* (NOT-OD-25-132).
+* **National Science Foundation.** (2023, December 14). *Notice to Research Community: Use of Generative Artificial Intelligence Technology in the NSF Merit Review Process.* nsf.gov/policies/ai/merit-review
+* **NWO.** (n.d.). *NWO Policy on the Use of Generative AI.* nwo.nl/en/nwo-policy-on-the-use-of-generative-ai
+* **Oxford University Press.** (n.d.). *Publication Ethics* (author guidance on AI). academic.oup.com
+* **Sage.** (n.d.). *Artificial Intelligence Policy.* sagepub.com/journals/publication-ethics-policies/artificial-intelligence-policy
+* **Science Journals.** (n.d.). *Editorial Policies* and *Guidelines for AI Use.* science.org/content/page/science-journals-editorial-policies
+* **Spirling, A.** (2023). "Why Open-Source Generative AI Models Are an Ethical Way Forward for Science." *Nature*, 616, 413. https://doi.org/10.1038/d41586-023-01295-4
+* **Springer Nature.** (n.d.). *Artificial Intelligence (AI)* editorial policy and *Using AI in Research.* nature.com/nature-portfolio/editorial-policies/ai
+* **Taylor & Francis.** (n.d.). *AI Policy.* taylorandfrancis.com/our-policies/ai-policy/
+* **Törnberg, P.** (2024). "Best Practices for Text Annotation with Large Language Models." *Sociologica*, 18(2), 67–85. https://doi.org/10.6092/issn.1971-8853/19461
+* **Wiley.** (n.d.). *AI Guidelines for Researchers.* wiley.com/publishing/article/ai-guidelines
+
+See also Barrie, Palmer & Spirling (2025) under Text Classification with LLMs.
+
+## Data Management Plans
+
+Funder templates, institutional regulations, and data-protection texts behind `data-management-plan`.
+
+* **Autoriteit Persoonsgegevens.** (2019). *Besluit lijst verwerkingen persoonsgegevens waarvoor een gegevensbeschermingseffectbeoordeling (DPIA) verplicht is.* Staatscourant 2019, no. 64418.
+* **CoreTrustSeal Standards and Certification Board.** (n.d.). *CoreTrustSeal Requirements 2026–2028.* coretrustseal.org/requirements
+* **DANS.** (2025). *DANS Data Stations Policy* (Version 1.2). Data Archiving and Networked Services.
+* **European Commission.** (2022). *Horizon Europe Data Management Plan Template* (Version 1.1).
+* **European Commission.** (2026). *Horizon Europe Model Grant Agreement* (Version 1.2), Annex 5.
+* **European Data Protection Board.** (2025). *Guidelines 01/2025 on Pseudonymisation* (version for public consultation).
+* **European Data Protection Board.** (2026). *Guidelines 1/2026 on Processing of Personal Data for Scientific Research Purposes* (version for public consultation).
+* **ERC Scientific Council.** (2022). *Open Research Data and Data Management Plans: Information for ERC Grantees* (Version 4.1).
+* **European Parliament and Council.** (2016). *Regulation (EU) 2016/679 (General Data Protection Regulation)*, Articles 9, 35, and 89.
+* **KNAW, NFU, NWO, TO2-federatie, Vereniging Hogescholen, & VSNU.** (2018). *Netherlands Code of Conduct for Research Integrity.* Published by NWO at nwo.nl.
+* **Leiden University.** (2021). *Research Data Management Regulations.* Executive Board, 7 December 2021.
+* **Leiden University, Faculty of Humanities.** (2025). *Research Data Protocol* (Version 1.1.0). https://doi.org/10.5281/zenodo.14938754
+* **Leiden University, Faculty of Social and Behavioural Sciences.** (2024). *Research Data Policy and Protocol* (Version 11.0). zenodo.org/records/12654228
+* **NWO.** (2020; Zenodo Version 2, 2023). *NWO Data Management Plan Template* and *Form Data Management Section* (2019). nwo.nl/en/research-data-management
+* **Science Europe.** (2021). *Practical Guide to the International Alignment of Research Data Management* (Extended Edition). https://doi.org/10.5281/zenodo.4915861
+
+See also Wilkinson et al. (2016) under Remixed Skill Patterns and Manuscript QA, and the European Commission's *Living Guidelines* under LLM Use Disclosure.
+
+## Results Tracing and Computational Reproducibility
+
+Verification policies and evidence on why replication packages fail to reproduce the paper, behind `results-trace`.
+
+* **AEA Data Editor.** (2026). *Replication Report Template* (`REPLICATION.md`). github.com/AEADataEditor/replication-template
+* **American Economic Association.** (2026). *Data and Code Availability Policy.* aeaweb.org/journals/data/data-code-policy
+* **American Journal of Political Science.** (2023, June 1). *Guidelines for Preparing Verification Files.* ajps.org
+* **American Political Science Review.** (n.d.). *Research Transparency: Reproducibility Guidelines.* Cambridge Core.
+* **Anaya, J.** (2016). "The GRIMMER Test: A Method for Testing the Validity of Reported Measures of Variability." *PeerJ Preprints*. https://doi.org/10.7287/peerj.preprints.2400v1
+* **Brodeur, A., et al.** (2026). "Reproducibility and Robustness of Economics and Political Science Research." *Nature*, 652, 151–156. https://doi.org/10.1038/s41586-026-10251-x
+* **Brown, N. J. L., & Heathers, J. A. J.** (2017). "The GRIM Test: A Simple Technique Detects Numerous Anomalies in the Reporting of Results in Psychology." *Social Psychological and Personality Science*, 8(4), 363–369. https://doi.org/10.1177/1948550616673876
+* **Eubank, N.** (2016). "Lessons from a Decade of Replications at the *Quarterly Journal of Political Science*." *PS: Political Science & Politics*, 49(2), 273–276. https://doi.org/10.1017/S1049096516000196
+* **Grant, S., et al.** (2026). "TOP 2025: An Update to the Transparency and Openness Promotion Guidelines." *Research Integrity and Peer Review*, 11, 40. https://doi.org/10.1186/s41073-026-00223-0
+* **Hardwicke, T. E., et al.** (2021). "Analytic Reproducibility in Articles Receiving Open Data Badges at the Journal *Psychological Science*: An Observational Study." *Royal Society Open Science*, 8(1), 201494. https://doi.org/10.1098/rsos.201494
+* **Journal of Politics.** (n.d.). *Guidelines for Data Replication.* journals.uchicago.edu/journals/jop/data-replication
+* **Nuijten, M. B., Hartgerink, C. H. J., van Assen, M. A. L. M., Epskamp, S., & Wicherts, J. M.** (2016). "The Prevalence of Statistical Reporting Errors in Psychology (1985–2013)." *Behavior Research Methods*, 48(4), 1205–1226. https://doi.org/10.3758/s13428-015-0664-2
+* **Political Analysis.** (2025). *Replication Guidelines* (Spring 2025, v1). Cambridge University Press.
+* **Social Science Data Editors.** (2022). *Template README and Guidance* (v1.1). social-science-data-editors.github.io/template_README/
+* **Trisovic, A., Lau, M. K., Pasquier, T., & Crosas, M.** (2022). "A Large-Scale Study on Research Code Quality and Execution." *Scientific Data*, 9, 60. https://doi.org/10.1038/s41597-022-01143-6

@@ -7,16 +7,16 @@
 [![Claude Code](https://img.shields.io/badge/Claude_Code-plugin-D97757?logo=anthropic&logoColor=white)](https://code.claude.com/docs/en/skills)
 [![OpenAI Codex](https://img.shields.io/badge/OpenAI_Codex-library-111111?logo=openai&logoColor=white)](codex/README.md)
 [![Google Antigravity](https://img.shields.io/badge/Google_Antigravity-library-4285F4?logo=google&logoColor=white)](antigravity/README.md)
-[![version](https://img.shields.io/badge/version-2.44.0-blue)](https://github.com/scdenney/open-science-skills/releases)
+[![version](https://img.shields.io/badge/version-2.45.0-blue)](https://github.com/scdenney/open-science-skills/releases)
 [![license](https://img.shields.io/badge/license-CC%20BY--NC%204.0-lightgrey)](LICENSE)
-[![Claude skills](https://img.shields.io/badge/Claude_skills-43-D97757?logo=anthropic&logoColor=white)](#skills)
-[![Codex skills](https://img.shields.io/badge/Codex_skills-42-111111?logo=openai&logoColor=white)](#skills)
-[![Antigravity skills](https://img.shields.io/badge/Antigravity_skills-42-4285F4?logo=google&logoColor=white)](#skills)
+[![Claude skills](https://img.shields.io/badge/Claude_skills-46-D97757?logo=anthropic&logoColor=white)](#skills)
+[![Codex skills](https://img.shields.io/badge/Codex_skills-45-111111?logo=openai&logoColor=white)](#skills)
+[![Antigravity skills](https://img.shields.io/badge/Antigravity_skills-45-4285F4?logo=google&logoColor=white)](#skills)
 [![updated](https://img.shields.io/badge/updated-November%202026-green)](https://github.com/scdenney/open-science-skills/commits/main)
 [![sources](https://img.shields.io/badge/sources-150%2B-purple)](SOURCES.md)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](#contributing)
 
-Open Science Skills is a library of 43 agentic skills for Claude Code, with a parallel 42-skill library for OpenAI Codex and Google Antigravity, written for computational social scientists and digital humanists. Each skill is meant to work the way the field expects. Identify the data-generating process before proposing an estimator, and design experiments and instruments to a standard. Drafts are held to established reporting norms.
+Open Science Skills is a library of 46 agentic skills for Claude Code, with a parallel 45-skill library for OpenAI Codex and Google Antigravity, written for computational social scientists and digital humanists. Each skill is meant to work the way the field expects. Identify the data-generating process before proposing an estimator, and design experiments and instruments to a standard. Drafts are held to established reporting norms.
 
 The library follows the research lifecycle. It covers survey design, list experiments, topic modeling, LLM text classification, VLM-based OCR pipelines, manuscript QA, multi-model orchestration, and transparent reporting under APSA, JARS, DA-RT, TOP, and FAIR expectations. Every skill is grounded in published methods sources and based on best practices for writing skills. See [SOURCES.md](SOURCES.md) for the bibliography of 150+ works consulted.
 
@@ -24,9 +24,9 @@ This is the toolkit I use in my own research, and it grows as I add sources and 
 
 | Platform | Skills | Invoke |
 |---|---|---|
-| [Claude Code](https://code.claude.com/docs/en/skills) | 43, as the [`oss` plugin](plugin/skills) | `/oss:skill-name` |  
-| [OpenAI Codex](https://developers.openai.com/codex/skills) | 42, as the [`codex/` library](codex/README.md) | `$skill-name` |  
-| [Google Antigravity](https://antigravity.google/docs/skills) | 42, the same library plus the [`antigravity/` overrides](antigravity/README.md) | `/skill-name` |  
+| [Claude Code](https://code.claude.com/docs/en/skills) | 46, as the [`oss` plugin](plugin/skills) | `/oss:skill-name` |  
+| [OpenAI Codex](https://developers.openai.com/codex/skills) | 45, as the [`codex/` library](codex/README.md) | `$skill-name` |  
+| [Google Antigravity](https://antigravity.google/docs/skills) | 45, the same library plus the [`antigravity/` overrides](antigravity/README.md) | `/skill-name` |  
 
 The libraries differ only in invocation and tooling. The Codex side omits `presubmit`; its `orchestrate` is the Codex-native version led by the active GPT-6.2 Astra or GPT-6.2 Sol session, with mode-aware routing between them. See [`codex/README.md`](codex/README.md). Antigravity reads the same skill folders as Codex. Three skills whose instructions depend on the runtime (`orchestrate`, `advisor`, `paper-review-lite`) have Antigravity versions in [`antigravity/`](antigravity/README.md).
 
@@ -69,7 +69,7 @@ The orchestration and delegated-review skills (`orchestrate`, `advisor`, `model-
 
 ### Claude Code
 
-The recommended install is the plugin, shown in [Quick start](#quick-start). It registers the marketplace and installs all 43 skills, each of which registers as its own `/oss:` slash command, plus the alias commands for retired names and preset modes. The command prefix is `oss:`, for open science skills. The marketplace and the repository are both named `open-science-skills`.
+The recommended install is the plugin, shown in [Quick start](#quick-start). It registers the marketplace and installs all 46 skills, each of which registers as its own `/oss:` slash command, plus the alias commands for retired names and preset modes. The command prefix is `oss:`, for open science skills. The marketplace and the repository are both named `open-science-skills`.
 
 To try the plugin for one session without installing:
 
@@ -131,7 +131,7 @@ A copied skill is invoked by its own name. The `/oss:` namespace and the alias c
 
 ### Codex
 
-Codex discovers skills under `.agents/skills` (repository) and `~/.agents/skills` (user-wide). From this repository's root, preview and install all 42 Codex skills without replacing existing paths:
+Codex discovers skills under `.agents/skills` (repository) and `~/.agents/skills` (user-wide). From this repository's root, preview and install all 45 Codex skills without replacing existing paths:
 
 ```bash
 python3 plugin/scripts/install-codex.py --all --dry-run
@@ -142,7 +142,7 @@ For selective and repository-scoped install, plus the Codex catalog, see [`codex
 
 ### Antigravity
 
-Antigravity discovers skills under `.agents/skills` (repository), `~/.gemini/config/skills` (user-wide), and `~/.agents/skills` (shared with other tools), and the first two take precedence on a name collision. From this repository's root, preview and install all 42 skills without replacing existing paths:
+Antigravity discovers skills under `.agents/skills` (repository), `~/.gemini/config/skills` (user-wide), and `~/.agents/skills` (shared with other tools), and the first two take precedence on a name collision. From this repository's root, preview and install all 45 skills without replacing existing paths:
 
 ```bash
 python3 plugin/scripts/install-antigravity.py --all --dry-run
@@ -227,6 +227,7 @@ Skills are grouped by their role in a research project. Unless the Platform colu
 | [literature-review](plugin/skills/literature-review/SKILL.md) | All | `/oss:literature-review` | Build or audit a literature review. Produces an evidence map, an assessment of the closest prior work, gap verdicts, and a synthesis plan. |
 | [narrative-building](plugin/skills/narrative-building/SKILL.md) | All | `/oss:narrative-building` | Draft or audit a paper's introduction from the "why" to the "if-then," while keeping multi-experiment papers coherent. |
 | [pre-registration-writing](plugin/skills/pre-registration-writing/SKILL.md) | All | `/oss:pre-registration-writing` | Write a pre-analysis plan. Covers structure, registry choice, analysis strategy, and deviation documentation. |
+| [data-management-plan](plugin/skills/data-management-plan/SKILL.md) | All | `/oss:data-management-plan` | Draft or audit a data management plan and the personal-data section of a proposal for NWO, ERC, Horizon Europe, or an institutional template. Covers storage, GDPR handling of survey and text data, text sent to hosted model APIs, retention, sharing, and costs, and marks the answers a data steward or privacy officer must give. |
 | [methods-reporting](plugin/skills/methods-reporting/SKILL.md) | All | `/oss:methods-reporting` | Check a methods section against a 40-item reporting checklist from CONSORT, JARS, and DA-RT transparency standards. |
 | [paper-tex](plugin/skills/paper-tex/SKILL.md) | All | `/oss:paper-tex` | Typeset a draft as house-style LaTeX from Markdown, Word, or other formats. Builds a PDF and prepares it for a specific journal. |
 | [beamer](plugin/skills/beamer/SKILL.md) | All | `/oss:beamer` | Write and check LaTeX Beamer decks for lectures and talks. Covers storyboarding, titles, slide prose, frame and word budgets, layout without overfull boxes, fonts and Korean text, figures, Overleaf source hygiene, and a build-and-contact-sheet QA loop. |
@@ -246,6 +247,8 @@ Skills are grouped by their role in a research project. Unless the Platform colu
 | [fact-check](plugin/skills/fact-check/SKILL.md) | All | `/oss:fact-check` | Verify that each in-text claim is supported by its cited source in the project's Markdown knowledge base. Runs citation-check first. |
 | [figure-table-audit](plugin/skills/figure-table-audit/SKILL.md) | All | `/oss:figure-table-audit` | Audit finished figures and tables for cross-references, text consistency, accessibility, and links to supplementary and replication materials. |
 | [replication-package](plugin/skills/replication-package/SKILL.md) | All | `/oss:replication-package` · `/oss:fair-check` · `/oss:verify` | Scaffold or audit a replication package. Scaffold creates the folder structure, README, master script, figure/table crosswalk, codebook, license, and pre-release checklist. `audit` (or the alias) checks a finished package and manuscript, including FAIR availability, licenses, persistent identifiers, and reuse conditions. `/oss:verify` runs only the deterministic checks, covering seed, session info, lockfile, machine-specific paths, and committed credentials, plus a clean-room run of the master script against the figure/table crosswalk on explicit authorization. |
+| [results-trace](plugin/skills/results-trace/SKILL.md) | All | `/oss:results-trace` | Trace every reported number, in tables, figures, and the running text, to the script line and output file that produced it. Compares the manuscript value with the output, classes each mismatch as rounding, transcription, or substantive, and lists the numbers no code produces. |
+| [llm-use-disclosure](plugin/skills/llm-use-disclosure/SKILL.md) | All | `/oss:llm-use-disclosure` | Draft or audit the AI-use statement and the LLM reproducibility appendix. Inventories every model use in the project, separates writing help from use as a research method, reads the target journal's or funder's current policy, and writes what a replicator needs: models, versions, dates, parameters, prompts, and validation. |
 
 ### Review & Submission
 

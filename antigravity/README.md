@@ -1,6 +1,6 @@
 # Antigravity skills
 
-Google Antigravity reads skills in the open Agent Skills format, the same format the [`codex/`](../codex/README.md) tree uses. All 42 skills in `codex/` run in Antigravity. This directory holds a full replacement only for the skills whose instructions depend on the runtime:
+Google Antigravity reads skills in the open Agent Skills format, the same format the [`codex/`](../codex/README.md) tree uses. All 45 skills in `codex/` run in Antigravity. This directory holds a full replacement only for the skills whose instructions depend on the runtime:
 
 | Skill | Why it differs |
 |---|---|
