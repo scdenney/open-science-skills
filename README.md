@@ -7,7 +7,7 @@
 [![Claude Code](https://img.shields.io/badge/Claude_Code-plugin-D97757?logo=anthropic&logoColor=white)](https://code.claude.com/docs/en/skills)
 [![OpenAI Codex](https://img.shields.io/badge/OpenAI_Codex-library-111111?logo=openai&logoColor=white)](codex/README.md)
 [![Google Antigravity](https://img.shields.io/badge/Google_Antigravity-library-4285F4?logo=google&logoColor=white)](antigravity/README.md)
-[![version](https://img.shields.io/badge/version-2.42.0-blue)](https://github.com/scdenney/open-science-skills/releases)
+[![version](https://img.shields.io/badge/version-2.43.0-blue)](https://github.com/scdenney/open-science-skills/releases)
 [![license](https://img.shields.io/badge/license-CC%20BY--NC%204.0-lightgrey)](LICENSE)
 [![Claude skills](https://img.shields.io/badge/Claude_skills-43-D97757?logo=anthropic&logoColor=white)](#skills)
 [![Codex skills](https://img.shields.io/badge/Codex_skills-42-111111?logo=openai&logoColor=white)](#skills)
@@ -61,7 +61,7 @@ On Codex and Antigravity there is no plugin. Install the skills library instead 
 
 Every skill is model-invocable. Name one, with `/oss:skill-name` in Claude Code, `$skill-name` in Codex, or `/skill-name` in Antigravity, at the start of a message, in the middle of one, or in an earlier turn, or ask for what it does in plain words, and the session reads it into context and runs it. Until then only its description is loaded.
 
-The orchestration and delegated-review skills (`orchestrate`, `advisor`, `model-committee` and its chair variants, `diverge --codex`, and `paper-review-lite --codex`) start subagents or an external model. Their descriptions tie them to an explicit request; name them rather than leaving a session to infer them, since each one spends tokens on other models.
+The orchestration and delegated-review skills (`orchestrate`, `advisor`, `model-committee` and its chair variants, `diverge --gemini` or `--codex`, and `paper-review-lite --gemini` or `--codex`) start subagents or an external model. Their descriptions tie them to an explicit request; name them rather than leaving a session to infer them, since each one spends tokens on other models.
 
 ---
 
@@ -178,8 +178,8 @@ Skills are grouped by their role in a research project. Unless the Platform colu
 
 | Skill | Platform | Command | What it does |
 |---|---|---|---|
-| [orchestrate](plugin/skills/orchestrate/SKILL.md) | All | `/oss:orchestrate` · `$orchestrate` | Run a multi-model workflow. Claude leads on Fable or Opus and sends menial tool calls to Haiku and judgment work to Opus at an effort chosen per task. Codex leads on GPT-6 Astra or GPT-6.1 Sol and routes bounded work to Sol and mechanical work to Luna. Both can call a cross-vendor peer for high-stakes checks. |
-| [advisor](plugin/skills/advisor/SKILL.md) | All | `/oss:advisor` / `$advisor` | Escalate one decision to an independent second reviewer before committing to an interpretation or completing a task. Your session leads on Opus (or Haiku) and picks the Fable advisor's effort for the question: high by default, xhigh for design decisions or stuck work, max for high-stakes calls. A Fable lead uses `orchestrate`'s Astra peer or the committee. The [Codex counterpart](codex/advisor/SKILL.md) uses Astra with the same ladder. |
+| [orchestrate](plugin/skills/orchestrate/SKILL.md) | All | `/oss:orchestrate` · `$orchestrate` · `/orchestrate` | Run a multi-model workflow. Claude leads on Fable or Opus and sends menial tool calls to Haiku and judgment work to Opus at an effort chosen per task. Codex leads on GPT-6 Astra or GPT-6.1 Sol and routes bounded work to Sol and mechanical work to Luna. Antigravity leads from the session's Gemini model and routes work to subagents and workflow scripts. Each can call the other two vendors as blind peers for high-stakes checks; from Claude the default peer is Gemini 4 Carbon, with Codex as the third reading. |
+| [advisor](plugin/skills/advisor/SKILL.md) | All | `/oss:advisor` · `$advisor` · `/advisor` | Escalate one decision to an independent second reviewer before committing to an interpretation or completing a task. Your session leads on Opus (or Haiku) and picks the Fable advisor's effort for the question: high by default, xhigh for design decisions or stuck work, max for high-stakes calls. A Fable lead uses `orchestrate`'s peers or the committee. The [Codex counterpart](codex/advisor/SKILL.md) uses Astra with the same ladder, and the [Antigravity counterpart](antigravity/advisor/SKILL.md) uses Gemini 4 Carbon. |
 
 ### Ideation
 
@@ -187,7 +187,7 @@ Skills are grouped by their role in a research project. Unless the Platform colu
 |---|---|---|---|
 | [research-grill](plugin/skills/research-grill/SKILL.md) | All | `/oss:research-grill` | Interview the researcher in rounds until assumptions are explicit. Move from idea to falsifiable question, full design, and reviewer objections. Ask plain-language questions with a recommended answer. Fetch facts and record decisions in a wayfinder ticket or `decisions.md`. Works for a BA thesis or grant. |
 | [research-wayfinder](plugin/skills/research-wayfinder/SKILL.md) | All | `/oss:research-wayfinder` | Plan a study as a decision map that outlives a session. Resolve typed tickets for estimand, identification, power, and measurement until the design is pre-registerable. Adapted from Matt Pocock's wayfinder. |
-| [diverge](plugin/skills/diverge/SKILL.md) | All | `/oss:diverge` · `/oss:diverge-codex` | Before implementing, generate three to five distinct approaches labeled by their differences, then pause for your choice. `--codex` (or the alias) uses Codex (GPT-6 Astra at xhigh) to generate and implement the selected approach. |
+| [diverge](plugin/skills/diverge/SKILL.md) | All | `/oss:diverge` · `/oss:diverge-gemini` · `/oss:diverge-codex` | Before implementing, generate three to five distinct approaches labeled by their differences, then pause for your choice. `--gemini` (or the alias) has Gemini 4 Carbon generate them and the session implement the one you pick. `--codex` (or the alias) uses Codex (GPT-6 Astra at xhigh) to generate and implement the selected approach. |
 
 ### Research Design
 
@@ -208,7 +208,7 @@ Skills are grouped by their role in a research project. Unless the Platform colu
 |---|---|---|---|
 | [topic-modeling](plugin/skills/topic-modeling/SKILL.md) | All | `/oss:topic-modeling` | Fit structural topic models. Choose topic count by coherence and exclusivity. Covers covariates and reporting. |
 | [text-classification](plugin/skills/text-classification/SKILL.md) | All | `/oss:text-classification` | Classify text with LLMs. Covers codebook design, human-in-the-loop workflows, validation, and agreement statistics. |
-| [model-committee](plugin/skills/model-committee/SKILL.md) | All | `/oss:model-committee`, `/oss:model-committee-astra`, `/oss:model-committee-opus`, `/oss:model-committee-sol` | Have GPT-6 Astra and Claude Opus deliberate toward one decision. They propose independently, critique, revise, and converge under a pre-set rule. Fable chairs by default and is not a member. With `-astra`, GPT-6 Astra chairs and Sol replaces it as a member. `-opus` uses the in-session Opus chair. `-sol` uses a GPT-6.1 Sol chair with a GPT-6 Sol member. |
+| [model-committee](plugin/skills/model-committee/SKILL.md) | All | `/oss:model-committee`, `/oss:model-committee-carbon`, `/oss:model-committee-astra`, `/oss:model-committee-opus`, `/oss:model-committee-sol` | Have Claude Opus, Gemini 4 Carbon, and GPT-6 Astra deliberate toward one decision. They propose independently, critique, revise, and cross-rank under a pre-set rule. `--members claude,gemini` seats two. Fable chairs by default and is not a member. With `-carbon` or `-astra`, that model chairs and a lower tier takes its member seat. `-opus` uses the in-session Opus chair. `-sol` uses a GPT-6.1 Sol chair with a GPT-6 Sol member. No chair votes. |
 | [llm-calibration-logprobs](plugin/skills/llm-calibration-logprobs/SKILL.md) | All | `/oss:llm-calibration-logprobs` | Turn token log-probabilities into per-decision confidence. Measure calibration against human labels with ECE, Brier scores, and reliability diagrams. |
 
 ### Corpus Processing
@@ -251,7 +251,7 @@ Skills are grouped by their role in a research project. Unless the Platform colu
 
 | Skill | Platform | Command | What it does |
 |---|---|---|---|
-| [paper-review-lite](plugin/skills/paper-review-lite/SKILL.md) | All | `/oss:paper-review-lite` · `/oss:paper-review-lite-codex` | Run a pre-submission self-audit of your manuscript across argument, numbers, references, writing, figures, and replication. `--codex` (or the alias) runs Claude and Codex (GPT-6 Astra) independently and cross-checks findings with a confidence column. |
+| [paper-review-lite](plugin/skills/paper-review-lite/SKILL.md) | All | `/oss:paper-review-lite` · `/oss:paper-review-lite-gemini` · `/oss:paper-review-lite-codex` | Run a pre-submission self-audit of your manuscript across argument, numbers, references, writing, figures, and replication. `--gemini` (or the alias) runs Claude and Gemini 4 Carbon independently and cross-checks findings with a confidence column; `--codex` does the same with GPT-6 Astra; both together run three cohorts with a ring cross-check. |
 | [presubmit](plugin/skills/presubmit/SKILL.md) | Claude Code | `/oss:presubmit` | Set up and run the standalone [presubmit CLI](https://github.com/scdenney/presubmit), a 40-plus-stage adversarial review pipeline driven by the Anthropic API, ported from reviewer2 v2.0.0. |
 | [referee-response](plugin/skills/referee-response/SKILL.md) | All | `/oss:referee-response` | Organize and format a response to reviewers. Extract each referee point with severity and type, order revisions by dependency, flag defensible pushbacks as questions, and build the response letter with substantive answers left to you. Never writes the science. |
 | [journal-review](plugin/skills/journal-review/SKILL.md) | All | `/oss:journal-review` | Draft a senior referee report on someone else's manuscript. Builds a ledger of the paper's claims, runs parallel finder agents against it, tests their evidence in both directions, and ties each major concern to the claim it reaches. |
@@ -312,7 +312,7 @@ Pull requests are welcome. To add a skill:
 3. Mirror the skill to `plugin/.skills/<name>.md`, byte-identical.
 4. Add the shared package at `codex/<name>/` (`SKILL.md` and `agents/openai.yaml`), unless the skill is intentionally platform-specific. Codex and Antigravity both read it, so write it without Codex-only tool names. Add `antigravity/<name>/` only if the body must differ there.
 5. Add sources to `SOURCES.md`.
-6. Update the catalogs and badges. Install check dependencies with `python3 -m pip install -r plugin/scripts/requirements-check.txt`, then run `bash plugin/scripts/check.sh`, `python3 plugin/scripts/test-codex-wrappers.py`, `python3 plugin/scripts/test-install-codex.py`, and `python3 plugin/scripts/test-install-antigravity.py`. CI runs all four.
+6. Update the catalogs and badges. Install check dependencies with `python3 -m pip install -r plugin/scripts/requirements-check.txt`, then run `bash plugin/scripts/check.sh`, `python3 plugin/scripts/test-codex-wrappers.py`, `python3 plugin/scripts/test-gemini-wrappers.py`, `python3 plugin/scripts/test-install-codex.py`, and `python3 plugin/scripts/test-install-antigravity.py`. CI runs all five.
 
 ## License
 

@@ -52,10 +52,28 @@ cmd=(claude --safe-mode -p --model "$MODEL" --permission-mode plan --output-form
 [[ -n "$EFFORT" ]] && cmd+=(--effort "$EFFORT")
 cmd+=('Follow the complete committee instructions supplied on stdin. Return only the requested structured response.')
 
-if command -v timeout >/dev/null; then
-  (cd "$WORKDIR" && timeout "${TIMEOUT_SECONDS}s" "${cmd[@]}" < "$PROMPT_FILE" > "$OUT")
-else
-  (cd "$WORKDIR" && "${cmd[@]}" < "$PROMPT_FILE" > "$OUT")
-fi
+# Python is already required by the library; GNU timeout is not on stock macOS,
+# and without it this call used to run with no deadline at all.
+command -v python3 >/dev/null || die 'python3 is required to enforce --timeout'
+(cd "$WORKDIR" && python3 -c '
+import os, signal, subprocess, sys
+seconds = int(sys.argv[1])
+process = subprocess.Popen(sys.argv[2:], start_new_session=True)
+try:
+    code = process.wait(timeout=seconds)
+except subprocess.TimeoutExpired:
+    os.killpg(process.pid, signal.SIGTERM)
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        pass
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    process.wait()
+    sys.exit(124)
+sys.exit(code if code >= 0 else 128 - code)
+' "$TIMEOUT_SECONDS" "${cmd[@]}" < "$PROMPT_FILE" > "$OUT")
 
 [[ -s "$OUT" ]] || die 'model returned no final message'

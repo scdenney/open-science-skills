@@ -27,13 +27,13 @@ A task qualifies only when all four required conditions hold:
 
 1. **Decision:** one recommendation or plan must be returned.
 2. **Contestability:** at least two defensible positions exist before seeing model outputs.
-3. **Common evidence:** both members can receive materially the same evidence and constraints.
+3. **Common evidence:** every member can receive materially the same evidence and constraints.
 4. **Evaluability:** criteria can be declared before proposals are read.
 
 Then require at least one value condition:
 
 - different model-family priors are likely to expose a blind spot;
-- the decision is costly enough to justify six calls; or
+- the decision is costly enough to justify nine member calls (six with two members); or
 - the user explicitly wants deliberation as an audit trail.
 
 Good use cases:
@@ -52,7 +52,7 @@ Poor use cases:
 - mass classification where agreement is a reliability statistic;
 - unconstrained brainstorming where no immediate decision is needed;
 - tasks too underspecified to define a rubric;
-- sensitive inputs that cannot be sent to both providers;
+- sensitive inputs that cannot be sent to every seated provider;
 - urgent, low-value work where latency and cost exceed the expected benefit.
 
 ## 2. Committee brief
@@ -89,20 +89,22 @@ Weights must total 100. Use equal weights only when there is no principled reaso
 
 Default tie rule:
 
-1. unanimous ranking wins;
-2. otherwise choose the higher aggregate weighted rubric score if the margin exceeds 5% of the maximum possible score;
-3. within 5%, synthesize only if both revisions explicitly identify compatible components;
+1. a candidate every member ranks first wins;
+2. otherwise choose the highest aggregate weighted rubric score if its margin over the runner-up exceeds 5% of the maximum possible score;
+3. within 5%, synthesize only if the revisions being combined each identify the components as compatible;
 4. otherwise ask the human.
 
 For high-stakes decisions, replace steps 2–4 with human adjudication.
 
+Write the tie rule out in full in the brief. Members and a delegated chair never see this protocol, so "the default tie rule" tells them nothing.
+
 ## 3. Round 1: blind proposals
 
-Create two prompt files before launching either call. Give both members the identical brief and this contract:
+The committee seats two or three members, one per vendor; the rounds are the same for either size. Create every member's prompt file before launching any call. Give every member the identical brief and this contract:
 
 ```text
-You are one member of a two-model committee. Work independently. You have not
-seen the other member's answer. Propose one decision that best satisfies the
+You are one member of a multi-model committee. Work independently. You have not
+seen any other member's answer. Propose one decision that best satisfies the
 brief; do not list several unranked options.
 
 Return:
@@ -119,20 +121,21 @@ Reject and rerun malformed responses once. Do not repair substantive reasoning a
 
 ## 4. Round 2: cross-critique and revision
 
-Give each member the common brief, both round-1 proposals, and the same contract. Label proposals `Proposal A` and `Proposal B`; do not emphasize authorship.
+Give each member the common brief, every round-1 proposal, and the same contract. Label proposals `Proposal A`, `Proposal B`, and with three members `Proposal C`; do not emphasize authorship.
 
 ```text
-Deliberate after reading both initial proposals.
+Deliberate after reading every initial proposal.
 
 Return:
-1. STEELMAN PEER — strongest version of the other proposal.
-2. CRITIQUE A — strongest evidence-based weakness in Proposal A.
-3. CRITIQUE B — strongest evidence-based weakness in Proposal B.
-4. REVISED DECISION — one complete candidate decision.
-5. CHANGES — what you changed after reading the peer and why.
-6. COMPATIBILITY — elements of the two proposals that can be combined without
-   violating the brief; write NONE if no principled hybrid exists.
-7. RESIDUAL DISAGREEMENT — the remaining factual or value dispute.
+1. STEELMAN PEERS — strongest version of each proposal that is not yours.
+2. CRITIQUES — for each proposal, yours included, its strongest
+   evidence-based weakness, under a heading naming the proposal.
+3. REVISED DECISION — one complete candidate decision.
+4. CHANGES — what you changed after reading the peers and why.
+5. COMPATIBILITY — elements of the proposals that can be combined without
+   violating the brief, naming the proposals each comes from; write NONE if
+   no principled hybrid exists.
+6. RESIDUAL DISAGREEMENT — the remaining factual or value dispute.
 
 Concede valid points. Do not preserve your initial position merely for consistency.
 ```
@@ -141,39 +144,41 @@ The revised decision, not the initial proposal, advances to ranking.
 
 ## 5. Round 3: blinded cross-ranking
 
-Extract the two revised decisions into anonymous `Candidate A` and `Candidate B`. Reverse their order between member prompts to reduce order effects. Include the brief and rubric.
+Extract the revised decisions into anonymous `Candidate A`, `Candidate B`, and with three members `Candidate C`. Rotate their order across member prompts to reduce order effects: reversed for two members, and `A B C`, `B C A`, `C A B` for three. Record the mapping. Include the brief and rubric.
 
 ```text
-Score both candidates independently against the predeclared rubric.
+Score every candidate independently against the predeclared rubric.
 
 For every criterion, assign each candidate an integer score from 0 to 5 and cite
 the specific evidence or requirement supporting that score. A hard-constraint
 violation is DISQUALIFIED regardless of total score.
 
 Return:
-1. SCORE TABLE — criterion, weight, A score, B score, evidence.
+1. SCORE TABLE — criterion, weight, one score column per candidate, evidence.
 2. DISQUALIFIERS — candidate and violated constraint, or NONE.
-3. FORCED RANK — A>B or B>A; no tie.
-4. BEST OBJECTION TO YOUR RANK — one sentence.
+3. WEIGHTED TOTALS — for each candidate, the sum over criteria of
+   weight × score ÷ 5, on a 0 to 100 scale.
+4. FORCED RANK — a complete order of all candidates, such as B>A>C; no ties.
+5. BEST OBJECTION TO YOUR RANK — one sentence.
 
 Judge the candidates, not their presumed authors. Do not use confidence,
 eloquence, length, or model identity as a criterion.
 ```
 
-Normalize candidate labels before aggregation because order is reversed in one prompt.
+Normalize candidate labels before aggregation, using the recorded mapping, because each prompt orders them differently. Recompute every weighted total from the score table; a member that reports totals on another scale is corrected from its own scores, not rerun.
 
 ## 6. Decision rule
 
 Apply in order:
 
 1. Drop any candidate with a verified hard-constraint violation.
-2. If both rankings select the same candidate, select it.
-3. If rankings split, compute each reviewer's weighted total for each candidate, then sum reviewer totals.
-4. If the aggregate margin exceeds the precommitted threshold, select the winner.
-5. Otherwise create a hybrid only from mutually compatible elements identified in round 2 and rescore it against hard constraints.
+2. If every ranking puts the same candidate first, select it.
+3. If first places split, compute each reviewer's weighted total for each candidate, then sum reviewer totals.
+4. If the leader's aggregate margin over the runner-up exceeds the precommitted threshold, select the leader. A two-to-one split of first places is not by itself a decision; the scores decide.
+5. Otherwise create a hybrid only from elements that the round-2 revisions being combined each marked compatible, and rescore it against hard constraints.
 6. If no qualified winner remains, ask the human to resolve the documented fork.
 
-Do not add bonus points for agreement. Do not average away a disqualifier. Do not let the chair's model family vote a third time.
+Do not add bonus points for agreement. Do not average away a disqualifier. Do not let the chair add a vote for the member whose model family it shares.
 
 ## 7. Output contract
 

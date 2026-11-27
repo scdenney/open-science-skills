@@ -34,7 +34,7 @@ The caller picks the effort for each consult and tells the user the level and th
 | `xhigh` | an interpretation or design decision; stuck or non-converging work; a proposed change of approach |
 | `max` | high-stakes and hard to verify: an identification strategy, a publication-facing claim, an irreversible choice |
 
-Anthropic recommends starting Fable 5.1 at `high` and stepping up to `xhigh` or `max` for the most capability-sensitive work; that is the basis for this ladder. A cheap session can still buy a `max` consult when the question warrants it.
+Anthropic recommends starting Fable 5.2 at `high` and stepping up to `xhigh` or `max` for the most capability-sensitive work; that is the basis for this ladder. A cheap session can still buy a `max` consult when the question warrants it.
 
 ## Compose the briefing
 

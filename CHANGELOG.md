@@ -2,6 +2,19 @@
 
 Versions are the `version` field shared by `plugin/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; `plugin/scripts/check.sh` fails if they differ or if this file has no entry for the current version. Earlier history is in commit subjects and in `AUDITS.md`.
 
+## [2.43.0] — 2026-11-27
+
+Gemini joins the skills that consult more than one model. Claude and Gemini are the default pair; GPT is the third member.
+
+- **`model-committee` seats three members.** Claude Opus, Gemini 4 Carbon, and GPT-6 Astra deliberate by default; `--members claude,gemini` seats two. The protocol's rounds are unchanged in kind and generalized in count: every member critiques every proposal, candidates are rotated across ranking prompts (`A B C`, `B C A`, `C A B`), and each member gives a full forced order. A two-to-one split of first places does not decide; the summed weighted scores do, under the same 5% margin. A new Carbon chair (`/model-committee-carbon`) moves the Gemini member to Neon at `xhigh`, as the Astra chair moves the GPT member to Sol. A three-member run is nine member calls plus the chair, up from six.
+- **Two protocol fixes from the first three-member run.** A toy committee run end to end (three members, a Gemini chair, a two-to-one split inside the margin, resolved by synthesis) showed a member reporting that the tie rule "was not supplied" because the brief named it without stating it, and one member totaling scores on a 5-point scale while the others used 100. The brief now carries the tie rule in full, and round 3 asks for weighted totals on a stated 0 to 100 scale that the chair recomputes from the score table.
+- **`orchestrate`'s default peer is Gemini.** From a Claude lead, `agy-peer.sh` runs the consult and the blind high-stakes cross-check. Codex becomes the third reading: on an irreversible call, on a Claude-Gemini disagreement before it reaches the human, and for `--mode implement`, since the Gemini driver is read-only. `--peer gemini|codex|both` overrides. From a Codex lead, Claude stays the default peer and Gemini is the third.
+- **`paper-review-lite --gemini`** runs Claude and Gemini cohorts under the existing cross-model protocol. `--gemini --codex` runs three cohorts and verifies in a ring, so each cohort's findings are checked by one other family and the cost grows by a cohort, not by every pairing. `--codex` alone is unchanged.
+- **`diverge --gemini`** has Gemini 4 Carbon generate the approaches; the session implements the selection.
+- **Three new alias commands:** `model-committee-carbon`, `paper-review-lite-gemini`, `diverge-gemini`. `check.sh` declares fourteen aliases.
+- **`claude-member.sh` has a deadline everywhere.** It ran with no timeout where GNU `timeout` was missing; it now uses the Python process-group timeout.
+- **`test-gemini-wrappers.py`** exercises the Gemini driver against a fake `agy` with no model spend: plan mode set, `--disable-slash-commands` absent, the prompt staged in a file, an existing output preserved, exit 124 on timeout, and a failed run for an empty response, a non-SUCCESS status, or a plan file returned in place of an answer.
+
 ## [2.42.0] — 2026-11-27
 
 Google Antigravity becomes the third supported platform. `agy` 1.5.18 already discovers `~/.agents/skills`, so it had been loading the Codex twins, including the ones that tell the model to use Codex tools.

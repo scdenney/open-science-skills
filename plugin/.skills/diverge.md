@@ -1,7 +1,7 @@
 ---
 name: diverge
-description: Generates 3-5 conceptually distinct approaches labeled Novel, Surprising, Diverse, or Conventional, and holds for the user's selection before implementing. The --codex mode runs the brainstorm on GPT-6 Astra via codex exec, then has Codex implement the selected approach. Use before committing to an approach when a creative, architectural, or analytical task has more than one non-obvious solution; use --codex when another model family should widen the range.
-argument-hint: '[describe the task, problem, or design question to diverge on] [--codex]'
+description: Generates 3-5 conceptually distinct approaches labeled Novel, Surprising, Diverse, or Conventional, and holds for the user's selection before implementing. The --gemini mode runs the brainstorm on Gemini 4 Carbon and implements the selection in session; the --codex mode runs it on GPT-6 Astra via codex exec, then has Codex implement the selected approach. Use before committing to an approach when a creative, architectural, or analytical task has more than one non-obvious solution; use --codex when another model family should widen the range.
+argument-hint: '[describe the task, problem, or design question to diverge on] [--gemini] [--codex]'
 allowed-tools:
 - Bash
 - Read
@@ -24,7 +24,7 @@ Use it wherever more than one non-obvious solution exists — creative, architec
 
 When the task itself is still underspecified (goal, constraints, success criteria unsettled), interview before diverging. For research tasks, `research-grill` resolves the decision tree the approaches must answer to; it descends from Matt Pocock's `grill-me` (see `RECOMMENDED.md` in the library repository). Grilling settles the question, and diverge generates genuinely distinct answers to a settled one.
 
-**Model.** The default mode makes no external model call: it runs in whatever model and reasoning effort the session is already using, not a fixed pin. `--codex` is the exception — it shells out to a separate model family, pinned to `gpt-6-astra`: `high` effort for the brainstorm (a fresh-perspective consult whose output the user selects from) and `xhigh` for the write-capable implementation run.
+**Model.** The default mode makes no external model call: it runs in whatever model and reasoning effort the session is already using, not a fixed pin. `--gemini` and `--codex` are the exceptions. Each shells out to a separate model family for the brainstorm. `--gemini` uses Gemini 4 Carbon (`gemini-4-carbon-high`) through the Antigravity CLI, read-only, and this session implements the selection. `--codex` uses `gpt-6-astra`: `high` effort for the brainstorm (a fresh-perspective consult whose output the user selects from) and `xhigh` for the write-capable implementation run.
 
 ## Behavior
 
@@ -57,6 +57,23 @@ Do not implement. Present all approaches, then ask:
 ## After selection
 
 Implement the selected approach directly. If the user asks to synthesize, identify which elements are mechanically compatible and propose a brief hybrid plan before implementing.
+
+## Gemini mode (--gemini)
+
+With `--gemini`, Gemini 4 Carbon generates the approaches instead of you. You structure the prompt and present the results; you do not add approaches of your own.
+
+1. Take the task from `$ARGUMENTS` with `--gemini` stripped. Step 1 above (one round of goal questions) still applies before delegating.
+2. Fill the brainstorm prompt template below with the user's request verbatim, adding none of your own implementation preferences, and write it to a new file. Resolve `SKILL_DIR` as the directory containing this `SKILL.md`, then run:
+
+   ```bash
+   "$SKILL_DIR/scripts/agy-peer.sh" --model gemini-4-carbon-high -C "$PWD" --prompt-file <prompt-file>
+   ```
+
+   The driver runs `agy -p` in plan mode, which blocks file edits, and prints the answer. Never call `agy -p` bare: without plan mode a headless run edits files.
+3. Present the approaches verbatim, without paraphrasing, filtering, or reordering. Ask which to pursue, or whether to synthesize.
+4. After selection, implement the chosen approach yourself, as in "After selection". The Gemini driver is read-only by design.
+
+A non-zero exit or the driver's "no usable response" message is a Gemini failure: report it and offer plain `/diverge`. With both `--gemini` and `--codex`, run both brainstorms in the same turn, present the two lists separately under their model names, and let the user pick across them; Codex implements only if the user asks for it.
 
 ## Codex mode (--codex)
 

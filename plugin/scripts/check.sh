@@ -112,11 +112,14 @@ find plugin/skills -mindepth 2 -maxdepth 2 -name SKILL.md \
 # (e.g. model-committee's chair) -- and no command may share a skill's name.
 cat > "$tmpdir/aliases" <<'ALIASES'
 diverge-codex
+diverge-gemini
 fair-check
 model-committee-astra
+model-committee-carbon
 model-committee-opus
 model-committee-sol
 paper-review-lite-codex
+paper-review-lite-gemini
 post-ocr-cleanup
 survey-flow-audit
 verify
