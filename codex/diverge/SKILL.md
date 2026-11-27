@@ -17,7 +17,7 @@ Use it wherever more than one non-obvious solution exists — creative, architec
 
 When the task itself is still underspecified (goal, constraints, success criteria unsettled), interview before diverging. For research tasks, `research-grill` resolves the decision tree the approaches must answer to; it descends from Matt Pocock's `grill-me` (see `RECOMMENDED.md` in the library repository). Grilling settles the question, and diverge generates genuinely distinct answers to a settled one.
 
-**Model.** The default mode runs in the current session. For a demanding `--codex` brainstorm, use `gpt-6-astra` at `high` for the fresh worker if the tool exposes model and effort overrides (`xhigh` for the write-capable implementation turn); pass a self-contained brief with `fork_turns="none"` where supported. Otherwise the worker inherits the lead, and the report must name that limitation. A routine brainstorm can retain the current model. A fresh context reduces anchoring but does not establish independent model-family evidence. Claude Code's `/oss:diverge --codex` explicitly launches Astra through the CLI.
+**Model.** The default mode runs in the current session. For a demanding `--codex` brainstorm in Codex, use `gpt-6-astra` at `high` for the fresh worker if the tool exposes model and effort overrides (`xhigh` for the write-capable implementation turn); pass a self-contained brief with `fork_turns="none"` where supported. In Antigravity, start the worker with `invoke_subagent` at the `pro` tier with a self-contained prompt. Otherwise the worker inherits the lead, and the report must name that limitation. A routine brainstorm can retain the current model. A fresh context reduces anchoring but does not establish independent model-family evidence. Claude Code's `/oss:diverge --codex` explicitly launches Astra through the CLI.
 
 ## Behavior
 
@@ -61,7 +61,7 @@ Delegate only when the user passes `--codex` or asks for a subagent, an independ
 
 ### Phase 1: brief the brainstormer
 
-Extract the task, hard constraints, existing artifacts, and acceptance criteria. Spawn one fresh Codex subagent with only the task-local context it needs, withholding your own preferred solution or likely implementation. Give it this contract:
+Extract the task, hard constraints, existing artifacts, and acceptance criteria. Spawn one fresh subagent with only the task-local context it needs, withholding your own preferred solution or likely implementation. Give it this contract:
 
 ```text
 Generate 3–5 conceptually distinct approaches to TASK. Do not implement.

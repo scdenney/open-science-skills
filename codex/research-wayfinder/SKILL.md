@@ -39,7 +39,7 @@ Decisions live in their tickets — one file each in `planning/tickets/`, claime
 
 | Type | Driver | Research meaning | Resolve with |
 |---|---|---|---|
-| `research` | agent, runs while you are away | literature sweep, measure inventory, prior effect sizes, dataset scouting | `$literature-review`; parallelizable — one subagent per sweep |
+| `research` | agent, runs while you are away | literature sweep, measure inventory, prior effect sizes, dataset scouting | `literature-review`; parallelizable — one subagent per sweep |
 | `decision` | you + the researcher, live | a design decision only the researcher can make — estimand, population, trade-offs | the frontier-question interview below; the default type |
 | `prototype` | you + the researcher | raise fidelity with something concrete — power simulation, mock instrument, pilot analysis on simulated data | `conjoint-design`, `survey-design`, `figures`, simulation code |
 | `task` | either | unblocking logistics — IRB, data access, funding, panel quotes | plain work; close with the artifact |
@@ -83,7 +83,7 @@ Ask in rounds: the complete frontier of questions whose prerequisites are settle
 ➡️ Recommended — the subgroup; the mechanism is specific to it, and representativeness costs power you need.
 ```
 
-Facts get looked up, not asked — dispatch the lookup while the interview continues. Decisions go to the researcher, always. A round ends when its answers land in the ticket. `$research-grill` is the standalone, single-sitting version of this interview (its heritage is Matt Pocock's `grill-me`, see `RECOMMENDED.md`); pair it with `$diverge` when an answer needs genuinely distinct options on the table first.
+Facts get looked up, not asked — dispatch the lookup while the interview continues. Decisions go to the researcher, always. A round ends when its answers land in the ticket. `research-grill` is the standalone, single-sitting version of this interview (its heritage is Matt Pocock's `grill-me`, see `RECOMMENDED.md`); pair it with `diverge` when an answer needs genuinely distinct options on the table first.
 
 ## Exit
 

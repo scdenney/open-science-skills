@@ -11,7 +11,7 @@ Read [`references/protocol.md`](references/protocol.md) completely before runnin
 
 ## Pick the chair
 
-One skill, four chairs. Use `$model-committee` with `chair: fable` (the default), `chair: astra`, `chair: opus`, or `chair: sol`. The Claude slash commands `/model-committee-astra`, `-opus`, and `-sol` select these same rows; in Codex they are parameters, not additional skill names. Keep the protocol and the three rounds unchanged. Select the GPT member from the table before creating any member prompt.
+One skill, four chairs. Use `model-committee` with `chair: fable` (the default), `chair: astra`, `chair: opus`, or `chair: sol`. The Claude slash commands `/model-committee-astra`, `-opus`, and `-sol` select these same rows; in Codex they are parameters, not additional skill names. Keep the protocol and the three rounds unchanged. Select the GPT member from the table before creating any member prompt.
 
 | chair | GPT member | Claude member | Chair pin | Use |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ Score aggregation and the tie rule are mechanical whoever chairs; schema validat
 
 ## Gate the workflow
 
-Run only when the user invokes `$model-committee` or asks for these models to deliberate. Six external calls (seven with a delegated chair) draw plan credits or API spend on both providers — surface that and get confirmation unless the user has already accepted it. Apply the protocol's use-case gate first; if the task does not qualify, name the right alternative and call no model.
+Run only when the user invokes `model-committee` or asks for these models to deliberate. Six external calls (seven with a delegated chair) draw plan credits or API spend on both providers — surface that and get confirmation unless the user has already accepted it. Apply the protocol's use-case gate first; if the task does not qualify, name the right alternative and call no model.
 
 Before the first call:
 

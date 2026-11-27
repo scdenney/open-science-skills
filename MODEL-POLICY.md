@@ -14,6 +14,16 @@ Claude subagents take a per-call `model` and `effort` on the `Agent` tool (and i
 
 Use `gpt-6.1-sol` for bounded work and `gpt-6-luna` for mechanical or validated high-volume tasks; the GPT-5.6 tiers (Sol, Terra, Luna) are rollout holdovers and no longer defaults. Preserve user-selected models, named compatibility modes, frozen research runs, and historical examples. `/model-committee-sol` selects a `gpt-6.1-sol` chair with a `gpt-6-sol` member. The legacy `sol-advisor.sh` filename now defaults to Astra and accepts explicit overrides.
 
+## Google Antigravity
+
+Reviewed on 2026-11-27 against Antigravity's [models](https://antigravity.google/docs/models.md), [headless](https://antigravity.google/docs/cli/headless.md), [subagents](https://antigravity.google/docs/subagents.md), and [dynamic workflows](https://antigravity.google/docs/dynamic-workflows.md) pages, and against `agy` 1.5.18 by direct test.
+
+Gemini 4 Carbon is the premier tier, Neon the middle tier, and Hydrogen the fast tier. A model slug carries its thinking level: `gemini-4-carbon-high` is Carbon's ceiling (Carbon offers `low`, `medium`, `high`), while Neon and Hydrogen go to `xhigh`. Use `gemini-4-carbon-high` for an advisor consult, a cross-vendor check, and any pinned judgment call; `gemini-4-carbon-medium` for a bounded question with a checkable answer; Hydrogen for mechanical work. Gemini 4 Argon is removed on 2026-11-30 and is not a route. The Orchestrator rows pair a planner with a Hydrogen executor and take no effort flag; they are a session choice for the user, not something a skill selects.
+
+Inside a session, subagents and `/run-workflow` agents take a tier (`inherit`, `flash_lite`, `flash`, `pro`), not a slug or an effort, and a skill cannot read the session's own model from a shell. So a skill reports the lead as selected by the user and unverified, and sends anything that needs a pinned model through `agy-peer.sh`, which runs `agy -p --model <slug> --mode plan`. Three behaviors of `agy -p` were established by test and the driver depends on each. Plan mode is what makes a headless run read-only: without it the run edits files, and `--disable-slash-commands` silently removes it. The prompt is not read from stdin, so the driver stages it in a file and tells the model to read it. The JSON envelope reports no model, so provenance is the requested slug plus the fact that an unknown slug exits non-zero instead of falling back.
+
+## Migrating other repositories
+
 For other repositories, apply the same task-based migration:
 
 1. Inventory executable calls, defaults, wrappers, model selectors, skill instructions, examples, and tests. Distinguish active defaults from research provenance and deliberately named alternatives.
@@ -25,4 +35,4 @@ For other repositories, apply the same task-based migration:
 
 The OpenAI CLI wrappers in this library require Python 3 for portable deadlines. They preserve existing output paths; choose a new path for each run. Advisor and committee drivers publish the final answer only after successful completion. The peer driver streams a transcript, so a partial transcript after failure is diagnostic evidence, not a completed response.
 
-Install check dependencies with `python3 -m pip install -r plugin/scripts/requirements-check.txt`. Run `bash plugin/scripts/check.sh` and `python3 plugin/scripts/test-codex-wrappers.py` and `python3 plugin/scripts/test-install-codex.py` after changes. Keep the Claude flat mirrors synchronized. Review site copy separately: the AI for Research sync script preserves existing hand-authored descriptions and does not automatically rewrite model names in them.
+Install check dependencies with `python3 -m pip install -r plugin/scripts/requirements-check.txt`. Run `bash plugin/scripts/check.sh`, `python3 plugin/scripts/test-codex-wrappers.py`, `python3 plugin/scripts/test-install-codex.py`, and `python3 plugin/scripts/test-install-antigravity.py` after changes. Keep the Claude flat mirrors synchronized. Review site copy separately: the AI for Research sync script preserves existing hand-authored descriptions and does not automatically rewrite model names in them.

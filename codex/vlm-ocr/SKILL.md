@@ -1,6 +1,6 @@
 ---
 name: vlm-ocr
-description: "OCR scanned or image-only corpora with vision-language models in four phases: `triage` inventories the scans, identifies script and language, and shortlists models by script, hardware, and data constraints; `evaluate` picks a system by measured CER/WER against ground truth, using born-digital twins, a second reader, and decision rules set in advance; `run` builds the production pipeline; and `clean` removes model artifacts, audits what every cleaning rule deletes, corrects with rule-based and LLM passes, and records provenance. Born-digital documents with a text layer go to $doc-to-markdown; runs on Leiden's ALICE cluster add $vlm-ocr-alice."
+description: "OCR scanned or image-only corpora with vision-language models in four phases: `triage` inventories the scans, identifies script and language, and shortlists models by script, hardware, and data constraints; `evaluate` picks a system by measured CER/WER against ground truth, using born-digital twins, a second reader, and decision rules set in advance; `run` builds the production pipeline; and `clean` removes model artifacts, audits what every cleaning rule deletes, corrects with rule-based and LLM passes, and records provenance. Born-digital documents with a text layer go to doc-to-markdown; runs on Leiden's ALICE cluster add vlm-ocr-alice."
 ---
 
 # VLM-OCR: Scanned Corpora from Page Images to Research-Usable Text
@@ -9,7 +9,7 @@ description: "OCR scanned or image-only corpora with vision-language models in f
 
 This skill covers the whole path from a corpus of page images to text an analysis can consume: knowing what the scans are and which models can read them (`triage`), choosing an OCR system by measurement (`evaluate`), running the chosen model across the corpus (`run`), and correcting and documenting its output (`clean`).
 
-**Use this skill only for scanned or image-only documents.** Born-digital PDFs, Word files, and anything carrying an embedded text layer belong to `$doc-to-markdown`, which extracts the text directly and needs no model at all. A PDF yielding under ~300 extractable characters per page is a scan. So is a PDF whose text is an invisible layer over page-sized images: that is an earlier OCR, usually worse than a current model, and `triage` detects it.
+**Use this skill only for scanned or image-only documents.** Born-digital PDFs, Word files, and anything carrying an embedded text layer belong to `doc-to-markdown`, which extracts the text directly and needs no model at all. A PDF yielding under ~300 extractable characters per page is a scan. So is a PDF whose text is an invisible layer over page-sized images: that is an earlier OCR, usually worse than a current model, and `triage` detects it.
 
 Two bundled scripts carry the mechanics: `scripts/triage.py` (inventory, contact sheets, script and language profile) and `scripts/ocr_client.py` (resumable page OCR against any OpenAI-compatible endpoint: vLLM, SGLang, llama.cpp, Ollama, LM Studio, or a hosted API). The dated model shortlist is `references/model-routing.md`; it goes stale within months, so check its date and refresh it before relying on it.
 
@@ -24,7 +24,7 @@ Infer the phase from what the user brings:
 | A chosen model and a corpus to transcribe at scale | `run` |
 | Raw OCR output needing correction, quality diagnostics, or a provenance record | `clean` |
 
-Invoking `$vlm-ocr triage`, `$vlm-ocr evaluate`, `$vlm-ocr run`, or `$vlm-ocr clean` forces a phase. Otherwise infer it, and state which phase you are working in before you start.
+Invoking `vlm-ocr triage`, `vlm-ocr evaluate`, `vlm-ocr run`, or `vlm-ocr clean` forces a phase. Otherwise infer it, and state which phase you are working in before you start.
 
 ### Phase order and handoff
 
@@ -44,7 +44,7 @@ Moving backwards is legitimate and expected: a `run` whose diagnostics fail retu
 - **Never overwrite the previous stage's text.** Raw OCR survives every correction pass; each stage writes a new artifact and leaves its input intact, so a downstream researcher can choose a different normalization. Keep the per-page model output as the raw layer: every cleaning bug found later is then fixed by re-running CPU post-processing, not the OCR.
 - **Declare normalization once and reuse it.** The recipe declared in `evaluate` §4 is the same one `run` §6 reports against and `clean` §5 scores with. Two different recipes across phases make the numbers incomparable.
 - **Prefer locally-hosted open-weight models pinned to a revision** when publication-grade reproducibility is required; hosted APIs change underneath you (Barrie, Palmer & Spirling 2025).
-- For the methods-section disclosure of any phase, compose with `$methods-reporting`. For the hardest pages, where no single model is reliable, transcribe with several independent models and route disagreements to a human; agreement between models is not ground truth, since models trained on similar data fail on the same pages.
+- For the methods-section disclosure of any phase, compose with `methods-reporting`. For the hardest pages, where no single model is reliable, transcribe with several independent models and route disagreements to a human; agreement between models is not ground truth, since models trained on similar data fail on the same pages.
 
 ---
 
@@ -113,7 +113,7 @@ Before running any OCR model across a whole corpus, run a controlled comparison 
 - Human-transcribe a **stratified** sample, not a convenience sample. Stratify on the dimensions that actually drive OCR difficulty: language/script, era (a decade bracket), and content type — running body text, multi-column tables, illustrated or captioned pages, degraded or water-damaged print, and front matter / title pages. Build a page manifest tagging each page with `language`, `year`, `decade`, `subject`, and `content_type`, and sample across all of them.
 - Size: roughly **50–100 pages** is a workable default for a handful of candidate systems (a house default that balances transcription effort against per-stratum cell sizes, not a cited figure). More strata require more pages so that each cell holds enough pages to mean something.
 - Store ground truth as **one UTF-8 `.txt` per page**, keyed by a stable page id (`ground_truth/<page_id>.txt`), so scoring joins on the id rather than on file order. Transcribe faithfully — preserve the characters actually on the page (hanja alongside hangul, diacritics) — and decide up front how to render non-text regions (tables, figures) so the reference and the OCR output are scored on the same basis.
-- Transcribe **before** looking at any model output, so the reference is not anchored to a model's guesses. Two independent transcribers on a subset, with disagreements reconciled, guard against a single transcriber's systematic errors (the inter-coder logic in the `$text-classification` skill applies here too).
+- Transcribe **before** looking at any model output, so the reference is not anchored to a model's guesses. Two independent transcribers on a subset, with disagreements reconciled, guard against a single transcriber's systematic errors (the inter-coder logic in the `text-classification` skill applies here too).
 - **Without twins or human transcription, build a checked model read.** Several strong readers transcribe the gate pages blind from high-resolution crops under the prompt's rules, before any candidate runs; after the candidates run, every word where two or more of them agree against the reference is checked on the scan. In the Polish gate the reference stood in 122 of 123 such words, and the checks exposed what the models get wrong (modernized quotations, lost diacritics). Report it as a checked model read, and re-score the winner on human-corrected pages when they exist. Store the adjudicated reference as page files, not only as the blind read plus a decision table, so every later re-score uses the same text.
 - **Born-digital twins (`triage` §4) are ground truth for the strata they cover**, often whole books rather than sampled pages. Hand-transcribe only the strata they miss. A twin is usually a modern typeset edition, so it cannot reveal errors that turn old spellings into modern ones; the spelling check in §6 covers that gap.
 
@@ -160,7 +160,7 @@ The comparison picks a model; the gate decides the prompt and resolution for it 
 - **Report the full results table:** CER and WER, mean and median, `n`, broken down by model and by stratum (language, era, content type), with the normalization recipe stated alongside.
 - **Report speed per system** for cost context, with the pages-per-hour basis stated.
 - **Report per-model failure modes** — blank pages, repetition loops, garbled or hallucinated script. These are decision-relevant and invisible in an averaged CER.
-- Carry the chosen model, the registry, and the normalization recipe forward into the `run` phase; for the methods-section disclosure of the comparison, compose with `$methods-reporting`.
+- Carry the chosen model, the registry, and the normalization recipe forward into the `run` phase; for the methods-section disclosure of the comparison, compose with `methods-reporting`.
 
 ---
 
@@ -238,7 +238,7 @@ For a worked language-specific transcription prompt (pre-reform Cyrillic), a per
 - **Aggregate into a corpus-level batch summary.** A single CSV mapping all documents to their quality metrics, processing metadata, and tranche membership supports both quality monitoring and methods reporting.
 - **Archive the complete pipeline code and prompts**, with pinned dependencies and the hub commit hash for each model.
 - **Treat hosted-API non-determinism as a reproducibility hazard.** Levchenko (2025) measured coefficient-of-variation (CV) of daily word-accuracy over seven days and found roughly a 10x spread across models (e.g., CV=0.307 vs. 0.037). Commercial hosted APIs can silently change underneath you. Barrie, Palmer & Spirling (2025) generalize the point for political-science LM work: temperature=0 does not fix it, many LM-based pipelines fail the re-runnable and repeatable sub-standards of replication, and the disciplinary recommendation is locally-hosted, versioned open-weight models. Prefer local open-weight models pinned to a specific revision when publication-grade reproducibility is required; otherwise, report the evaluation window and replicate the pilot run before and after any bulk campaign.
-- **Hand off.** Pass raw per-page output to the `clean` phase (LLM-based correction, constrained decoding, Unicode normalization, provenance). Before publication, audit the pipeline documentation with the `$methods-reporting` skill (APSA/JARS/DA-RT standards for methods sections).
+- **Hand off.** Pass raw per-page output to the `clean` phase (LLM-based correction, constrained decoding, Unicode normalization, provenance). Before publication, audit the pipeline documentation with the `methods-reporting` skill (APSA/JARS/DA-RT standards for methods sections).
 
 ---
 
@@ -330,7 +330,7 @@ Post-processing is where a good OCR run loses text without anyone noticing. In t
 - **Log rule-fix details.** Which rules fired and how many characters each rule changed per page. This enables downstream researchers to assess whether rule fixes were aggressive or conservative for a given document.
 - **Produce a cleanup comparison artifact.** A CSV or JSON with page-level before/after text pairs and metrics (edit distance, change ratio, flagged status) enables downstream researchers to assess correction quality and choose their preferred text version.
 - **Record all thresholds and human review outcomes.** Sampling decisions, flagging thresholds, remediation actions, and human review results should be documented in a methods section alongside the corpus, not just in internal notes.
-- **Pre-register the correction strategy when downstream inference depends on cleaned text.** Correction pathways can substantially alter extracted entities — Guo & Wei 2026 show that raw, fully-corrected, and provenance-filtered variants of the same corpus yield materially different NER inventories (176 volatile entities in their pilot). Correction-stack flexibility (prompt wording, trust-policy threshold, model version) is a researcher-degrees-of-freedom problem in the Simmons et al. 2011 sense: each un-documented choice is a forking path that can shift downstream inferences. Pre-registration is the standard remedy (Nosek et al. 2018). When cleaned text feeds named-entity-based, topic-based, or embedding-based inferential analyses, pre-register the correction model, prompt, decoding configuration, and provenance-filter trust policy alongside the analysis plan (cross-reference the `$pre-registration-writing` skill).
+- **Pre-register the correction strategy when downstream inference depends on cleaned text.** Correction pathways can substantially alter extracted entities — Guo & Wei 2026 show that raw, fully-corrected, and provenance-filtered variants of the same corpus yield materially different NER inventories (176 volatile entities in their pilot). Correction-stack flexibility (prompt wording, trust-policy threshold, model version) is a researcher-degrees-of-freedom problem in the Simmons et al. 2011 sense: each un-documented choice is a forking path that can shift downstream inferences. Pre-registration is the standard remedy (Nosek et al. 2018). When cleaned text feeds named-entity-based, topic-based, or embedding-based inferential analyses, pre-register the correction model, prompt, decoding configuration, and provenance-filter trust policy alongside the analysis plan (cross-reference the `pre-registration-writing` skill).
 
 ---
 
@@ -366,7 +366,7 @@ Post-processing is where a good OCR run loses text without anyone noticing. In t
 - [ ] Spelling modernization counted with printed/modern pairs from the sample pages for any print older than the current orthography
 - [ ] Per-model failure modes (blank pages, repetition loops, garbled script) reported alongside CER
 - [ ] No single-best model assumed: fit-to-script documented and any per-script/era model split stated
-- [ ] Model registry, ground-truth set, normalization recipe, and seeds archived for reproducibility (compose with `$methods-reporting`)
+- [ ] Model registry, ground-truth set, normalization recipe, and seeds archived for reproducibility (compose with `methods-reporting`)
 
 ### `run`
 

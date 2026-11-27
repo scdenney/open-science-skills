@@ -7,7 +7,7 @@ description: "Reads a model's own uncertainty from token log-probabilities: coll
 
 ## Instructions
 
-This skill covers **within-model** confidence: how sure one model is about each decision, read from the token log-probabilities it emits, and whether that confidence is *calibrated* against ground truth. Agreement across several independent models is a different kind of evidence — when a pipeline uses both, report both. Codebook design and human-validation statistics (κ, F1) belong to `$text-classification`; cross-reference rather than re-derive them.
+This skill covers **within-model** confidence: how sure one model is about each decision, read from the token log-probabilities it emits, and whether that confidence is *calibrated* against ground truth. Agreement across several independent models is a different kind of evidence — when a pipeline uses both, report both. Codebook design and human-validation statistics (κ, F1) belong to `text-classification`; cross-reference rather than re-derive them.
 
 ### 1. What a Logprob Can and Cannot Tell You
 
@@ -36,7 +36,7 @@ This skill covers **within-model** confidence: how sure one model is about each 
   - `p < 0.65` → human review
 - These cut points are house planning defaults, not values from a cited study, and mean nothing until calibration is checked (§4). If the model is overconfident, a 0.90 cut admits too many errors. Re-derive the cuts from your own reliability diagram at the bin where empirical accuracy crosses the tolerated error rate.
 - Use the margin as a second trigger. A small gap to the runner-up (e.g., `p_top − p_second < 0.10`) marks a coin-toss between two specific labels even when `p` is high. Flagging on either signal catches more errors than absolute confidence alone, and the runner-up label shows which codebook boundary is ambiguous.
-- Route low-confidence items to humans; the tiers allocate scarce review time to genuine coin-tosses rather than a random sample. This is the within-model counterpart of disagreement-based flagging in `$text-classification`.
+- Route low-confidence items to humans; the tiers allocate scarce review time to genuine coin-tosses rather than a random sample. This is the within-model counterpart of disagreement-based flagging in `text-classification`.
 - Plan for roughly 10-20% of items in the low tier (house default). A much larger share usually means overlapping labels or an under-specified prompt — return to the codebook before spending review hours.
 
 ### 4. Calibration Assessment
@@ -53,7 +53,7 @@ A model is calibrated if, among items labeled with confidence `p`, a fraction `p
 ### 5. Using Uncertainty in the Pipeline
 
 - **Route, don't discard.** Dropping unsure items biases the remaining sample toward what the model finds easy, which is rarely random with respect to the construct.
-- **Propagate uncertainty.** When labels feed a regression or prevalence estimate, carry per-item confidence (observation weights, soft labels, or multiple-imputation draws over the label) instead of hard 0/1 labels. At minimum, rerun the downstream analysis without the low-confidence tier and report whether conclusions move. This connects to the measurement-error correction in `$text-classification`.
+- **Propagate uncertainty.** When labels feed a regression or prevalence estimate, carry per-item confidence (observation weights, soft labels, or multiple-imputation draws over the label) instead of hard 0/1 labels. At minimum, rerun the downstream analysis without the low-confidence tier and report whether conclusions move. This connects to the measurement-error correction in `text-classification`.
 - **Report the share of the corpus in each tier.** It is a corpus-level quality signal and sizes the review budget.
 
 ### 6. Caveats
@@ -67,7 +67,7 @@ A model is calibrated if, among items labeled with confidence `p`, a fraction `p
 - **Calibration:** reliability diagram, ECE with bin count, and Brier score on a held-out human-labeled set; direction and size of miscalibration; whether temperature scaling was applied.
 - **Triage:** thresholds and how they were derived from the diagram, per-tier shares, and the human-review rate.
 - **Ground-truth source** for calibration, stated explicitly.
-- For the broader methods checklist (model disclosure, archived prompts, DA-RT/JARS), use `$methods-reporting`; for codebook and human-validation metrics, `$text-classification`.
+- For the broader methods checklist (model disclosure, archived prompts, DA-RT/JARS), use `methods-reporting`; for codebook and human-validation metrics, `text-classification`.
 
 ## Quality Checks
 

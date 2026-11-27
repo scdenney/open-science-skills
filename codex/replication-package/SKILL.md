@@ -456,9 +456,9 @@ If paper source files cannot be included publicly, document whether they were us
 
 ## Compose with sibling skills
 
-- `$citation-check` — when repository objects need formal citation or DOI checks.
-- `$figure-table-audit` — to verify figures and tables trace to repository files or scripts.
-- `$methods-reporting` — for DA-RT, TOP, JARS, and CONSORT integration, so the methods section reports what the package documents.
-- `$text-classification`, `$topic-modeling`, `$vlm-ocr` — when FAIRness depends on prompts, models, corpora, or other derived computational objects.
-- `$research-repo` — for the surrounding project repository rather than the publication archive.
-- `$paper-review-lite` or `$presubmit` — for full pre-submission review after the audit's fixes are made.
+- `citation-check` — when repository objects need formal citation or DOI checks.
+- `figure-table-audit` — to verify figures and tables trace to repository files or scripts.
+- `methods-reporting` — for DA-RT, TOP, JARS, and CONSORT integration, so the methods section reports what the package documents.
+- `text-classification`, `topic-modeling`, `vlm-ocr` — when FAIRness depends on prompts, models, corpora, or other derived computational objects.
+- `research-repo` — for the surrounding project repository rather than the publication archive.
+- `paper-review-lite` or `presubmit` — for full pre-submission review after the audit's fixes are made.

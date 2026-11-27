@@ -36,11 +36,11 @@ Produce one unified diff across the wiki files (new files included) plus the dro
 
 ## Apply
 
-Once the author has seen the diff, apply the non-decision hunks and each decision they approved, then rename the capture to `*.done.md`. Do not edit any existing HANDOFF.md entry, today's included; the intake is recorded by the closure step (`$finished`) as `Intake: <capture> -> <n> decisions, <n> claims, <n> questions, <n> tasks, <n> dropped`, and if the session ends without closure the renamed capture and the wiki diff are the record. Record which capture paragraphs were promoted (a `<!-- promoted: ¶1,¶3 -->` line at the end of the `.done.md` file) so a partially accepted capture is never promoted twice. On refusal of any decision, leave that line out and keep the capture unrenamed until the author says otherwise.
+Once the author has seen the diff, apply the non-decision hunks and each decision they approved, then rename the capture to `*.done.md`. Do not edit any existing HANDOFF.md entry, today's included; the intake is recorded by the closure step (`finished`) as `Intake: <capture> -> <n> decisions, <n> claims, <n> questions, <n> tasks, <n> dropped`, and if the session ends without closure the renamed capture and the wiki diff are the record. Record which capture paragraphs were promoted (a `<!-- promoted: ¶1,¶3 -->` line at the end of the `.done.md` file) so a partially accepted capture is never promoted twice. On refusal of any decision, leave that line out and keep the capture unrenamed until the author says otherwise.
 
 ## Report
 
-Five lines: captures read; counts by class; UNRESOLVED items (each with what would resolve it); decisions applied; what to run next (`$deliverable-lint` if the wiki changed materially, otherwise nothing).
+Five lines: captures read; counts by class; UNRESOLVED items (each with what would resolve it); decisions applied; what to run next (`deliverable-lint` if the wiki changed materially, otherwise nothing).
 
 ## Notes
 
@@ -48,6 +48,6 @@ Five lines: captures read; counts by class; UNRESOLVED items (each with what wou
 - A reaction to a lint report is a capture like any other: dictate it into `inbox/`, then intake it; findings the author accepts become tasks, findings they reject go under a `Rejected findings` heading in `08-open-questions.md` (the authoritative wiki, not `NOTES.md`) with the finding id and one line of reason, so the next lint does not raise them again.
 - Register vocabulary as it appears: a proper noun the dictation mangled twice belongs in `~/.config/macwhspr/vocab.md` (offer, never append silently).
 
-## Codex notes
+## Codex and Antigravity notes
 
 Present the complete patch before applying anything; decision hunks go in only with explicit approval. Files and formats are identical to the Claude skill.

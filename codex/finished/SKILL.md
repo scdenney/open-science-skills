@@ -9,7 +9,7 @@ Write down what the next session would otherwise have to rediscover. The record 
 
 ## 0. Defer to the repository first
 
-`Glob` for `.codex/prompts/*finish*.md`, `.codex/prompts/*wrap*.md`, and the same patterns under `.claude/commands/` — they catch variants such as `finished.md` or `wrap-up.md`. If one matches, `Read` it, follow its instructions instead of the steps below, and say which file you used. Otherwise continue here.
+Search for `.codex/prompts/*finish*.md`, `.codex/prompts/*wrap*.md`, and the same patterns under `.claude/commands/` and `.agents/skills/` — they catch variants such as `finished.md` or `wrap-up.md`. If one matches, read it, follow its instructions instead of the steps below, and say which file you used. Otherwise continue here.
 
 ## 1. Learn the project's conventions
 

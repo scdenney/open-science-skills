@@ -15,7 +15,7 @@ A deck is read from the back of a room, then posted as a PDF. Every rule below s
 
 - A **course or project skill** owns facts and structure: dates, deadlines, objectives, checklists, the frame skeleton, the corpus, release rules. Read it first when one applies, and take any fact it generates from its output rather than retyping it.
 - **This skill** owns craft: wording, density, layout, type, figures, source hygiene, and QA.
-- Prose beyond slide text (handouts, READMEs, site pages) goes to the house editing skill (`$sci-edit` where installed).
+- Prose beyond slide text (handouts, READMEs, site pages) goes to the house editing skill (`sci-edit` where installed).
 
 ## Workflow
 

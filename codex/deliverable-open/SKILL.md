@@ -46,7 +46,7 @@ Round 2, from the answers:
 At the deliverable root:
 
 - `deliverable.yml` with every field the interview settled; comment the ones it did not.
-- A vendor-neutral `agent:` block at the top of the manifest (Claude runs `/oss:<name>`, Codex runs `$<name>`; the shared `deliverable_context.py` prints it at session start for both):
+- A vendor-neutral `agent:` block at the top of the manifest (Claude runs `/oss:<name>`, Codex runs `$<name>`, Antigravity runs `/<name>`; the shared `deliverable_context.py` prints it at session start for both):
   ```yaml
   agent:
     on_braindump: deliverable-intake
@@ -71,7 +71,7 @@ Then offer each of the following, and do it only on a yes, since each writes out
 
 ## Exit
 
-Run `python3 $DTOOL/scripts/check_deliverable.py --root <dir>` once and show the result. Name the next step in one line: dictate the first braindump into `inbox/`, then `$deliverable-intake`.
+Run `python3 $DTOOL/scripts/check_deliverable.py --root <dir>` once and show the result. Name the next step in one line: dictate the first braindump into `inbox/`, then `deliverable-intake`.
 
 ## Notes
 
@@ -79,6 +79,6 @@ Run `python3 $DTOOL/scripts/check_deliverable.py --root <dir>` once and show the
 - One manifest per deliverable; a course with six sessions is one deliverable with six sections, not six deliverables.
 - Overleaf submodules: the manifest and the other house files live in the parent repository beside the submodule, never inside it.
 
-## Codex notes
+## Codex and Antigravity notes
 
-Codex has no session hook: the `AGENTS.md` paragraph this skill offers is what makes the manifest, handoff, and commons index load at session start (`deliverable_context.py`). Skill calls are `$deliverable-intake`, `$deliverable-lint`, `$finished`, `$process-source`. Every file written here is the same file Claude writes; a deliverable opened in Codex is worked in Claude without translation.
+Neither runtime gets this library's session hook, and both read `AGENTS.md`: the `AGENTS.md` paragraph this skill offers is what makes the manifest, handoff, and commons index load at session start (`deliverable_context.py`). Skill calls are `deliverable-intake`, `deliverable-lint`, `finished`, `process-source`. Every file written here is the same file Claude writes; a deliverable opened in one runtime is worked in another without translation.

@@ -2,6 +2,17 @@
 
 Versions are the `version` field shared by `plugin/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; `plugin/scripts/check.sh` fails if they differ or if this file has no entry for the current version. Earlier history is in commit subjects and in `AUDITS.md`.
 
+## [2.42.0] — 2026-11-27
+
+Google Antigravity becomes the third supported platform. `agy` 1.5.18 already discovers `~/.agents/skills`, so it had been loading the Codex twins, including the ones that tell the model to use Codex tools.
+
+- **Shared tree plus overrides.** `codex/` is now the open Agent Skills tree for both Codex and Antigravity. A new `antigravity/` directory holds a full skill only where the body depends on the runtime: `orchestrate`, `advisor`, and `paper-review-lite`. `plugin/scripts/install-antigravity.py` links each skill into `~/.gemini/config/skills`, which Antigravity ranks above `~/.agents/skills`, taking the override where one exists. `--overrides-only` suits a machine that already has the Codex links.
+- **The shared twins no longer assume Codex.** 109 `$name` cross-references become plain skill names, since `$name` is Codex's invocation syntax and Antigravity's is `/name`. `journal-review`, `diverge`, `sitrep`, `finished`, and the three deliverable skills name the Antigravity equivalent wherever they named a Codex tool. `codex/orchestrate` and `codex/paper-review-lite` keep `$name`, because Antigravity never loads them.
+- **`agy-peer.sh`, a read-only Gemini driver.** It runs `agy -p --model <slug> --mode plan`, refuses to overwrite an output file, and writes a `.meta.json` with the requested slug, the `agy` version, and token usage. Three findings from testing shaped it: a headless run edits files unless plan mode is on, and `--disable-slash-commands` silently turns plan mode off; `agy -p` does not read a prompt from stdin; the JSON envelope does not report which model ran.
+- **`claude-peer.sh` is read-only and has a portable deadline.** The Codex-side Claude peer ran without `--permission-mode plan` or `--safe-mode`, and with no timeout at all where GNU `timeout` was missing. It now sets both flags, adds `--no-session-persistence`, and uses the same Python process-group timeout as the Codex drivers.
+- **`check.sh` covers what it used to miss.** Plugin and shared skill names must match apart from a declared exception list (`presubmit`); every override needs a shared skill of the same name; copies of one driver must be byte-identical; relative links in every `SKILL.md` must resolve from the skill directory (`check-links.py`); and the README version badge must match the manifests. The badge had read 2.35.1 since October.
+- **`MODEL-POLICY.md`** gains a Google section: Carbon, Neon, and Hydrogen, slug-encoded thinking levels, subagent tiers, and the three `agy -p` behaviors above. Gemini 4 Argon is removed on 2026-11-30 and is not routed to.
+
 ## [2.41.0] — 2026-11-14
 
 - **`open-text-validation` is withdrawn.** It is not ready for the published library. It moves to `archive/claude/open-text-validation/`, where it stays restorable.

@@ -7,7 +7,7 @@ description: "Draft a referee report on someone else's manuscript for a journal 
 
 ## Heritage and scope
 
-This is the in-session, Codex-native referee-drafting tool. It produces a **referee report you would send to a journal editor and the authors** — third-party referee work, not the author's own pre-submission audit.
+This is the in-session referee-drafting tool for Codex and Antigravity. It produces a **referee report you would send to a journal editor and the authors** — third-party referee work, not the author's own pre-submission audit.
 
 The eight-agent design is adapted from the [`presubmit`](https://github.com/scdenney/presubmit) pipeline (itself a port of `reviewer2` / isitcredible.com, Apache-2.0). Four adversarial finders (Breaker, Butcher, Shredder, Void) come from that lineage; **Situator**, the fifth, is added here because literature placement is typically the weakest element of automated reviews and the single most important judgment a human reviewer brings. Blue Team filters finder errors; Chief Reviewer writes the report; Tone Guard sanitizes for legal risk.
 
@@ -15,7 +15,7 @@ The claim ledger, the two-direction Blue Team, the burden rule, the robustness-s
 
 ## Delegation gate
 
-Run the multi-agent path only when the user explicitly invokes `$journal-review` or asks for subagents/parallel reviewers. If the skill loads implicitly, perform the review sequentially in the lead context or ask before spawning agents.
+Run the multi-agent path only when the user explicitly invokes `journal-review` or asks for subagents/parallel reviewers. If the skill loads implicitly, perform the review sequentially in the lead context or ask before spawning agents.
 
 ## What this produces
 
@@ -34,7 +34,7 @@ Not a long exhaustive issue list, and not a takedown.
 
 ## Phase 1 — Five finder agents in two waves
 
-**Runtime constraint.** Codex's subagent tool reports 4 concurrency slots *including the lead*, so at most 3 subagents run at once no matter how many are queued. Five finders therefore cannot be one parallel batch. Run them in two waves:
+**Runtime constraint.** Codex's subagent tool reports 4 concurrency slots *including the lead*, so at most 3 subagents run at once no matter how many are queued. Five finders therefore cannot be one parallel batch there. In Antigravity, start subagents with `invoke_subagent` and use the limit the runtime reports. Where fewer than five can run at once, run them in two waves:
 
 - **Wave A (3 slots):** Breaker, Butcher, Shredder — the three that read the manuscript's own machinery and do not depend on each other.
 - **Wave B (2 slots):** Void, Situator — launched once Wave A's agents have written their files and released their slots. Both are absence-and-placement judgments, so nothing is lost by their running second; do not pass them Wave A's findings, since blind finders are the point.
@@ -290,7 +290,7 @@ After reviewing the change log, **delete the HTML comments from `referee_report.
 
 After Tone Guard the report is legally clean but may still read as machine-drafted. Two routes:
 
-- **If the user has an academic prose linter installed** (Steven's `$sci-edit` at `~/.claude/skills/sci-edit/`, or any equivalent), run it on `<slug>/referee_report.md` and apply its suggestions to the Major Concerns paragraphs first; those are what the editor and authors read.
+- **If the user has an academic prose linter installed** (Steven's `sci-edit` at `~/.claude/skills/sci-edit/`, or any equivalent), run it on `<slug>/referee_report.md` and apply its suggestions to the Major Concerns paragraphs first; those are what the editor and authors read.
 - **Otherwise apply this inline pass yourself** and say in the final summary that no external linter ran. Read the Major Concerns and Suggestions paragraphs once each and fix: hedge stacks (keep one hedge per claim); negative parallelism ("not X but Y") and triadic lists used for rhythm rather than content; em dashes (replace with a period or a comma); colons and semicolons where a period would do; sentence-initial connectives (Moreover, Furthermore, Therefore, Notably); template phrases ("it is worth noting", "this raises the question", "the real question is"); significance inflation (crucial, critical, pivotal, underscore, delve, multifaceted, robust used as praise); synonym cycling of a key term; and any sentence that describes the paper instead of stating a concern. Keep the referee's claims, page citations, and quoted passages untouched.
 
 Then run the quote check, which finds every quoted span of 20 or more characters in the report in the manuscript text (an elided quote is checked part by part):
@@ -377,6 +377,6 @@ Save as `<slug>/editor_confidential.md`.
 
 ## When NOT to use this skill
 
-- **Self-audit of your own draft.** Use `$paper-review-lite` or the heavier external `presubmit` CLI.
+- **Self-audit of your own draft.** Use `paper-review-lite` or the heavier external `presubmit` CLI.
 - **Papers outside your expertise, or paper types the finders do not fit.** See "When to skip a finder agent" above; for a literature you do not know, decline the review.
 - **Conflicts.** If you know the authors personally, sit on a committee with them, or have a citation/funding relationship, the workflow cannot sanitize that.

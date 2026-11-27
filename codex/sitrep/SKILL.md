@@ -9,7 +9,7 @@ Answer one question: **where does this project actually stand right now?** The v
 
 ## 0. Defer to the repository first
 
-`Glob` for `.codex/prompts/*sitrep*.md`, `.codex/prompts/*status*.md`, and the same patterns under `.claude/commands/` — they catch variants such as `project-sitrep.md`. If one matches, `Read` it, follow its instructions instead of the steps below, and say which file you used. If several match, pick the closest name and say which. Otherwise continue here.
+Search for `.codex/prompts/*sitrep*.md`, `.codex/prompts/*status*.md`, and the same patterns under `.claude/commands/` and `.agents/skills/` — they catch variants such as `project-sitrep.md`. If one matches, read it, follow its instructions instead of the steps below, and say which file you used. If several match, pick the closest name and say which. Otherwise continue here.
 
 ## 1. Learn the project's conventions
 

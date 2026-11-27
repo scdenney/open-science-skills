@@ -8,7 +8,7 @@ argument-hint: "[describe the idea, design, or draft to grill; optionally: idea 
 
 An interview, not an evaluation. You ask; the researcher decides. The session ends when nothing about the project is left silently assumed and every decision is written down.
 
-**Related skills.** `$research-wayfinder` carries the same interview across many sessions as a ticket map; use it when a project has more open decisions than one conversation can hold, and use this skill for one sitting. `$diverge` puts several distinct options on the table when a question needs them before it can be answered. `$hypothesis-building`, `$survey-design`, `$conjoint-design`, `$list-experiment`, `$cross-national-design`, and `$pre-registration-writing` are where a settled decision goes to be worked out in full; name the relevant one in your recommended answer so the researcher can go deeper.
+**Related skills.** `research-wayfinder` carries the same interview across many sessions as a ticket map; use it when a project has more open decisions than one conversation can hold, and use this skill for one sitting. `diverge` puts several distinct options on the table when a question needs them before it can be answered. `hypothesis-building`, `survey-design`, `conjoint-design`, `list-experiment`, `cross-national-design`, and `pre-registration-writing` are where a settled decision goes to be worked out in full; name the relevant one in your recommended answer so the researcher can go deeper.
 
 ## Stage
 
@@ -27,12 +27,12 @@ Infer the stage from what the researcher brings; an argument forces it.
 Every decision branches into the decisions that hang off it. The tree for research, in the order prerequisites usually settle:
 
 1. **Question and estimand.** What quantity, for whom, under what counterfactual. A question without an estimand is a topic.
-2. **Theory and hypotheses.** The mechanism that yields a falsifiable if-then, the direction it predicts, and the smallest effect size that would matter (SESOI). `$hypothesis-building`.
-3. **Design and identification.** Random assignment or the identification strategy; what would break it; whether the treatment is the one the theory names. `$conjoint-design`, `$list-experiment` where they apply.
-4. **Population, sample, and power.** Who the claim covers, how they are recruited, N for the SESOI, and what is lost if the sample is a convenience sample. `$cross-national-design` when multi-country.
-5. **Measurement.** Instruments, scales, manipulation checks, attention checks, social-desirability exposure. `$survey-design`.
+2. **Theory and hypotheses.** The mechanism that yields a falsifiable if-then, the direction it predicts, and the smallest effect size that would matter (SESOI). `hypothesis-building`.
+3. **Design and identification.** Random assignment or the identification strategy; what would break it; whether the treatment is the one the theory names. `conjoint-design`, `list-experiment` where they apply.
+4. **Population, sample, and power.** Who the claim covers, how they are recruited, N for the SESOI, and what is lost if the sample is a convenience sample. `cross-national-design` when multi-country.
+5. **Measurement.** Instruments, scales, manipulation checks, attention checks, social-desirability exposure. `survey-design`.
 6. **Analysis plan.** Estimator matched to the design, covariates, multiple-comparison policy, what counts as a null.
-7. **Ethics, pre-registration, and logistics.** IRB or ethics review, consent, registry, timeline, budget. `$pre-registration-writing`.
+7. **Ethics, pre-registration, and logistics.** IRB or ethics review, consent, registry, timeline, budget. `pre-registration-writing`.
 8. **Output.** Thesis, working paper, journal, grant report; what the venue expects; who the reader is.
 
 For a student thesis the "done" criteria are the programme's assessment rubric, which the Leiden thesis rubrics carry (BAIS, BAKS, MAAS, MAIR). Ask which programme once, then read that rubric and treat its criteria as branches of node 8.
@@ -56,7 +56,7 @@ Rules for a round:
 - **Recommend every time.** A question with no recommended answer is homework, not an interview. The recommendation cites the method skill or the source it rests on.
 - **Plain language first.** A student must be able to answer without looking anything up. Give the technical term after the plain version, glossed once, and use it consistently afterward.
 - **One round, one frontier.** A question whose answer depends on another question still open in this round belongs to the next round.
-- **Facts are yours to find.** When a question needs a fact from the world (has this been done, what does the literature say the effect size is, does a dataset exist, what does the registry require), fetch it: `$literature-review` or web search for prior work and current tools, `grep` or `rg` for repository state, a fetch of the page for a registry or a journal's requirements. Dispatch the lookup and keep asking the rest of the frontier while it runs; only the questions downstream of that fact wait. Ask the researcher only for what they alone know, and look up any name, tool, or dataset you do not confidently recognize rather than answering from memory.
+- **Facts are yours to find.** When a question needs a fact from the world (has this been done, what does the literature say the effect size is, does a dataset exist, what does the registry require), fetch it: `literature-review` or web search for prior work and current tools, `grep` or `rg` for repository state, a fetch of the page for a registry or a journal's requirements. Dispatch the lookup and keep asking the rest of the frontier while it runs; only the questions downstream of that fact wait. Ask the researcher only for what they alone know, and look up any name, tool, or dataset you do not confidently recognize rather than answering from memory.
 - **Decisions are theirs.** Put every decision to the researcher and wait for the answer, including the ones whose answer seems obvious. The skill sharpens the researcher's claim; it never supplies the research question or the claim itself.
 - **Recompute after every round.** Settled decisions push the frontier outward and unblock what depended on them. A decision the researcher reverses later reopens its subtree.
 
@@ -64,13 +64,13 @@ Rules for a round:
 
 Decisions that exist only in the chat are lost at the end of the session, so write them to a file.
 
-- If the project has a `$research-wayfinder` map (`planning/map.md`), write each settled decision into the matching ticket and add new tickets for what the interview surfaced.
+- If the project has a `research-wayfinder` map (`planning/map.md`), write each settled decision into the matching ticket and add new tickets for what the interview surfaced.
 - Otherwise write and maintain `decisions.md` in the project root (or the path the researcher names): one entry per settled decision, with the decision, the rationale in the researcher's words, what would change it, and the round it was settled in. Update the file after every round, not at the end.
 - Facts you fetched go in the same file under a `Looked up` heading with the source, so the next session does not fetch them again.
 
 ## Exit
 
-The session is done when the frontier is empty for the chosen stage and the file is written. Then, in one line each, name what comes next and stop: `$hypothesis-building` after `idea`; `$pre-registration-writing` or `$research-wayfinder` after `design`; `$narrative-building`, `$paper-review-lite`, or the programme's thesis rubric after `defend`. Do not start the next skill unless asked.
+The session is done when the frontier is empty for the chosen stage and the file is written. Then, in one line each, name what comes next and stop: `hypothesis-building` after `idea`; `pre-registration-writing` or `research-wayfinder` after `design`; `narrative-building`, `paper-review-lite`, or the programme's thesis rubric after `defend`. Do not start the next skill unless asked.
 
 ## Notes
 
