@@ -2,8 +2,10 @@
 # Verify the model and reasoning effort actually running the current Codex turn.
 set -euo pipefail
 
-ASTRA_MODEL="gpt-6-astra"
-SOL_MODEL="gpt-6.1-sol"
+# Current leads first; the previous generation stays accepted so a session
+# that has not moved to 6.2 is not blocked.
+ASTRA_MODELS="gpt-6.2-astra,gpt-6-astra"
+SOL_MODELS="gpt-6.2-sol,gpt-6.1-sol"
 CODEX_STATE_ROOT="${CODEX_HOME:-$HOME/.codex}"
 THREAD_ID="${CODEX_THREAD_ID:-}"
 
@@ -21,12 +23,13 @@ shopt -u nullglob
 
 [[ ${#session_files[@]} -eq 1 ]] || die "expected exactly one rollout for current thread $THREAD_ID, found ${#session_files[@]}; stop rather than guessing"
 
-python3 - "${session_files[0]}" "$ASTRA_MODEL" "$SOL_MODEL" <<'PY'
+python3 - "${session_files[0]}" "$ASTRA_MODELS" "$SOL_MODELS" <<'PY'
 import json
 import sys
 
-session_path, astra_model, sol_model = sys.argv[1:]
-allowed_models = (astra_model, sol_model)
+session_path, astra_models, sol_models = sys.argv[1:]
+astra_models, sol_models = astra_models.split(","), sol_models.split(",")
+allowed_models = (*astra_models, *sol_models)
 latest = None
 reroute = None
 
@@ -76,10 +79,11 @@ if model not in allowed_models:
     raise SystemExit(
         "orchestrate preflight mismatch: "
         f"current runtime is {model} at {effort}; supported leads are "
-        f"{astra_model} and {sol_model}. Do not proceed. Ask the operator to select "
+        f"{', '.join(allowed_models)}. Do not proceed. Ask the operator to select "
         "Astra or Sol in /model while keeping the selected reasoning effort, verify with /status, "
         "and invoke $orchestrate again."
     )
 
-print(f"orchestrate preflight OK: {model} at {effort}")
+mode = "Astra-lead" if model in astra_models else "Sol-lead"
+print(f"orchestrate preflight OK: {model} at {effort} ({mode} mode)")
 PY

@@ -1,6 +1,6 @@
 ---
 name: diverge
-description: Generates 3-5 conceptually distinct approaches labeled Novel, Surprising, Diverse, or Conventional, and holds for the user's selection before implementing. The --gemini mode runs the brainstorm on Gemini 4 Carbon and implements the selection in session; the --codex mode runs it on GPT-6 Astra via codex exec, then has Codex implement the selected approach. Use before committing to an approach when a creative, architectural, or analytical task has more than one non-obvious solution; use --codex when another model family should widen the range.
+description: Generates 3-5 conceptually distinct approaches labeled Novel, Surprising, Diverse, or Conventional, and holds for the user's selection before implementing. The --gemini mode runs the brainstorm on Gemini 4 Carbon and implements the selection in session; the --codex mode runs it on GPT-6.2 Astra via codex exec, then has Codex implement the selected approach. Use before committing to an approach when a creative, architectural, or analytical task has more than one non-obvious solution; use --codex when another model family should widen the range.
 argument-hint: '[describe the task, problem, or design question to diverge on] [--gemini] [--codex]'
 allowed-tools:
 - Bash
@@ -24,7 +24,7 @@ Use it wherever more than one non-obvious solution exists — creative, architec
 
 When the task itself is still underspecified (goal, constraints, success criteria unsettled), interview before diverging. For research tasks, `research-grill` resolves the decision tree the approaches must answer to; it descends from Matt Pocock's `grill-me` (see `RECOMMENDED.md` in the library repository). Grilling settles the question, and diverge generates genuinely distinct answers to a settled one.
 
-**Model.** The default mode makes no external model call: it runs in whatever model and reasoning effort the session is already using, not a fixed pin. `--gemini` and `--codex` are the exceptions. Each shells out to a separate model family for the brainstorm. `--gemini` uses Gemini 4 Carbon (`gemini-4-carbon-high`) through the Antigravity CLI, read-only, and this session implements the selection. `--codex` uses `gpt-6-astra`: `high` effort for the brainstorm (a fresh-perspective consult whose output the user selects from) and `xhigh` for the write-capable implementation run.
+**Model.** The default mode makes no external model call: it runs in whatever model and reasoning effort the session is already using, not a fixed pin. `--gemini` and `--codex` are the exceptions. Each shells out to a separate model family for the brainstorm. `--gemini` uses Gemini 4 Carbon (`gemini-4-carbon-high`) through the Antigravity CLI, read-only, and this session implements the selection. `--codex` uses `gpt-6.2-astra`: `high` effort for the brainstorm (a fresh-perspective consult whose output the user selects from) and `xhigh` for the write-capable implementation run.
 
 ## Behavior
 
@@ -83,7 +83,7 @@ With `--codex`, the specification above is unchanged — Codex generates the app
 
 Plain Claude Code has no native `codex:codex-rescue` subagent. Every "ask Codex" step means calling `codex exec` through the `Bash` tool (the same mechanism `paper-review-lite --codex` uses):
 
-- **`--model gpt-6-astra -c model_reasoning_effort=<effort>`** — pins Codex explicitly (`high` to brainstorm, `xhigh` to implement) rather than relying on `codex exec`'s implicit default, which can drift upstream.
+- **`--model gpt-6.2-astra -c model_reasoning_effort=<effort>`** — pins Codex explicitly (`high` to brainstorm, `xhigh` to implement) rather than relying on `codex exec`'s implicit default, which can drift upstream.
 - **`< /dev/null`** — closes stdin. Without it, `codex exec` hangs on "Reading additional input from stdin…" even when the prompt is passed as a CLI argument; this is the most common failure.
 - **`--skip-git-repo-check`** so it runs regardless of git state, and **`--sandbox`** set per phase: `read-only` for brainstorming, `workspace-write` for implementation.
 - **`timeout: 600000`** (10 min) on the Bash call as a backstop.
@@ -97,7 +97,7 @@ The result returns on stdout — read it directly from the Bash output. Treat a 
 2. **Brainstorm via Codex**, substituting `TASK` with the user's request verbatim and adding none of your own implementation preferences:
 
    ```bash
-   codex exec --model gpt-6-astra -c model_reasoning_effort=high --sandbox read-only --skip-git-repo-check "$(cat <<'CODEXEOF'
+   codex exec --model gpt-6.2-astra -c model_reasoning_effort=high --sandbox read-only --skip-git-repo-check "$(cat <<'CODEXEOF'
    <brainstorm prompt template below, with TASK substituted>
    CODEXEOF
    )" < /dev/null
@@ -108,7 +108,7 @@ The result returns on stdout — read it directly from the Bash output. Treat a 
 4. **Implement via Codex** only after selection, switching the sandbox to `workspace-write` and setting `-C` to the project directory. The user's selection is the authorization for this write; the Codex plugin's "stop after presenting findings" guidance covers code-review handoffs, not this step:
 
    ```bash
-   codex exec --model gpt-6-astra -c model_reasoning_effort=xhigh --sandbox workspace-write --skip-git-repo-check -C "<project dir>" "$(cat <<'CODEXEOF'
+   codex exec --model gpt-6.2-astra -c model_reasoning_effort=xhigh --sandbox workspace-write --skip-git-repo-check -C "<project dir>" "$(cat <<'CODEXEOF'
    <implementation prompt template below, with TASK and SELECTED_APPROACH substituted>
    CODEXEOF
    )" < /dev/null

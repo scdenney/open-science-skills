@@ -2,6 +2,16 @@
 
 Versions are the `version` field shared by `plugin/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; `plugin/scripts/check.sh` fails if they differ or if this file has no entry for the current version. Earlier history is in commit subjects and in `AUDITS.md`.
 
+## [2.44.0] — 2026-11-27
+
+The GPT pins move to GPT-6.2. The currency check for 2.43.0 found OpenAI's latest-model and reasoning guides naming GPT-6.2 Astra for the most demanding tasks and GPT-6.2 Sol for complex work at lower cost, one generation past every GPT pin in the library.
+
+- **`gpt-6-astra` becomes `gpt-6.2-astra` and `gpt-6.1-sol` becomes `gpt-6.2-sol`** in every skill, driver default, alias command, and README row, on all three platforms. The Sol chair's member moves from `gpt-6-sol` to `gpt-6.1-sol`, so the chair still sits one tier above its member. `gpt-6-luna` is unchanged.
+- **Verified on this account before the change.** Both 6.2 models answered through `codex exec`. `gpt-6.2-astra` accepted `low`, `xhigh`, and `max` and rejected `none` with the same error as its predecessor, so the drivers' guard now refuses `none` for any Astra model.
+- **The Codex lead check accepts both generations.** `check-lead-runtime.sh` allowed exactly `gpt-6-astra` and `gpt-6.1-sol`, so `orchestrate` would have refused to start from a Codex session already on 6.2. It now accepts the 6.2 leads and the previous ones, and prints which mode the lead selects.
+- **Effort levels carried over unchanged.** OpenAI's guide starts a new GPT-6.2 integration at `medium`. The library's `high` for a consult and `xhigh` for a cross-check or committee member were set for the earlier generation and have not been re-benchmarked; `MODEL-POLICY.md` says so.
+- **Not moved:** the experimental Jev runtime under `experiments/jev-verifier/`, which maps its executors to `gpt-6-astra` and `gpt-6.1-sol` and installs separately. `AUDITS.md` and earlier changelog entries keep the names that were true when written.
+
 ## [2.43.0] — 2026-11-27
 
 Gemini joins the skills that consult more than one model. Claude and Gemini are the default pair; GPT is the third member.

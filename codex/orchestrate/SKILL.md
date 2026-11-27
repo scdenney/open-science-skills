@@ -1,11 +1,11 @@
 ---
 name: orchestrate
-description: Orchestrate complex work from an active gpt-6-astra or gpt-6.1-sol Codex session. The detected lead owns decomposition, integration, and verification; Astra keeps the hardest reasoning in the lead, while Sol escalates unusually difficult units to Astra. Both route bounded work to Sol at medium effort, mechanical work to Luna, and can use cross-vendor Claude and Gemini peers. Not for routine single-context work. Use when the user explicitly asks to orchestrate, delegate, fan out, parallelize, assign subagents, obtain independent checks, or have Codex act as tech lead.
+description: Orchestrate complex work from an active gpt-6.2-astra or gpt-6.2-sol Codex session. The detected lead owns decomposition, integration, and verification; Astra keeps the hardest reasoning in the lead, while Sol escalates unusually difficult units to Astra. Both route bounded work to Sol at medium effort, mechanical work to Luna, and can use cross-vendor Claude and Gemini peers. Not for routine single-context work. Use when the user explicitly asks to orchestrate, delegate, fan out, parallelize, assign subagents, obtain independent checks, or have Codex act as tech lead.
 ---
 
 # Orchestrate
 
-<p align="center"><img src="assets/architecture.svg" alt="orchestrate (Codex): an active GPT-6 Astra or GPT-6.1 Sol session leads; Astra keeps the hardest reasoning in the lead, Sol escalates unusually difficult units to Astra, and both route bounded work to lower tiers and can reach a Fable cross-vendor peer" width="900"></p>
+<p align="center"><img src="assets/architecture.svg" alt="orchestrate (Codex): an active GPT-6.2 Astra or GPT-6.2 Sol session leads; Astra keeps the hardest reasoning in the lead, Sol escalates unusually difficult units to Astra, and both route bounded work to lower tiers and can reach a Fable cross-vendor peer" width="900"></p>
 
 ## Preflight the lead runtime first
 
@@ -15,7 +15,7 @@ Before reading the task brief, inspecting the workspace, planning, or delegating
 "$SKILL_DIR/scripts/check-lead-runtime.sh"
 ```
 
-This verifies the current thread through `CODEX_THREAD_ID`, its latest `turn_context`, and any recorded reroute. Proceed when it reports `gpt-6-astra` or `gpt-6.1-sol` and the actual effort. Preserve the user's selected effort; `xhigh` is not required. Missing runtime metadata, another lead model, or a current-turn reroute blocks the workflow. Report the exact failure and ask the user to select Astra or Sol in `/model` while keeping their chosen effort. Do not infer the current runtime from configuration defaults, the newest session file, or model self-identification.
+This verifies the current thread through `CODEX_THREAD_ID`, its latest `turn_context`, and any recorded reroute. Proceed when it reports `gpt-6.2-astra` or `gpt-6.2-sol` and the actual effort; it also accepts the previous generation (`gpt-6-astra`, `gpt-6.1-sol`) and names the mode. Preserve the user's selected effort; `xhigh` is not required. Missing runtime metadata, another lead model, or a current-turn reroute blocks the workflow. Report the exact failure and ask the user to select Astra or Sol in `/model` while keeping their chosen effort. Do not infer the current runtime from configuration defaults, the newest session file, or model self-identification.
 
 Act as the lead orchestrator: own decomposition, coupled decisions, integration, and final verification. Use the mode reported by the gate:
 
@@ -42,17 +42,17 @@ Inspect the actual `spawn_agent` schema and session permissions before selecting
 
 | Role | Default | Use |
 |---|---|---|
-| Lead | active `gpt-6-astra` or `gpt-6.1-sol`, current session effort | Decomposition, coordination, integration, and final review. |
-| Premier worker | `gpt-6-astra`, `high` or `xhigh` | Compact hard reasoning under a Sol lead, or an unusually difficult independent unit under either lead. |
-| Demanding worker | `gpt-6.1-sol`, `high` | Separable difficult reasoning, implementation, and review under an Astra lead; parallel width under a Sol lead. |
-| Bounded worker | `gpt-6.1-sol`, `medium` | Independently checkable research, diagnosis, implementation, or verification; raise to `high` for a difficult unit. |
+| Lead | active `gpt-6.2-astra` or `gpt-6.2-sol`, current session effort | Decomposition, coordination, integration, and final review. |
+| Premier worker | `gpt-6.2-astra`, `high` or `xhigh` | Compact hard reasoning under a Sol lead, or an unusually difficult independent unit under either lead. |
+| Demanding worker | `gpt-6.2-sol`, `high` | Separable difficult reasoning, implementation, and review under an Astra lead; parallel width under a Sol lead. |
+| Bounded worker | `gpt-6.2-sol`, `medium` | Independently checkable research, diagnosis, implementation, or verification; raise to `high` for a difficult unit. |
 | Mechanical worker | `gpt-6-luna`, `high` | Fully specified, high-volume tasks with objective checks: extraction, classification, structured summaries. OpenAI's starting effort for Luna is `high`. |
 | Cross-vendor peers | `scripts/claude-peer.sh`, `scripts/agy-peer.sh` | A separate Claude (Fable) or Gemini 4 Carbon review for difficult, consequential judgments. Claude is the default; add Gemini for a third vendor. Both are read-only. Different vendors can still share errors. |
 
 Prefer a native worker when it supports the required model and interaction. Use a self-contained brief with `fork_turns="none"`: choose Astra/high or xhigh for a premier worker, Sol/high for demanding or wide work, Sol/medium for bounded work, and Luna/high for mechanical work. Full-history forks inherit the lead in runtimes that prohibit overrides; do not use them for model routing. Keep routine work local when briefing and integration cost more than execution. Otherwise, a bounded read-only CLI call can use:
 
 ```bash
-codex exec --model gpt-6.1-sol -c model_reasoning_effort=medium \
+codex exec --model gpt-6.2-sol -c model_reasoning_effort=medium \
   --sandbox read-only --skip-git-repo-check "<self-contained brief>" < /dev/null
 ```
 

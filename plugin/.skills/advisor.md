@@ -72,4 +72,4 @@ Give the Bash call `timeout: 900000` as a backstop; the script has its own timeo
 - The consult runs `--permission-mode plan` and `--no-session-persistence`: advisory only, not resumable.
 - The script clears `ANTHROPIC_API_KEY`, so the consult bills the subscription even if the shell exports a key.
 - The model defaults to the `fable` alias; `--model <id>` pins a version. If the alias is unavailable, report it and ask rather than substituting another family.
-- Companion: `codex/advisor/` is the same pattern for a Codex session, with `gpt-6-astra` in the advisor seat and the same effort ladder.
+- Companion: `codex/advisor/` is the same pattern for a Codex session, with `gpt-6.2-astra` in the advisor seat and the same effort ladder.

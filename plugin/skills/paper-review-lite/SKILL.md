@@ -1,6 +1,6 @@
 ---
 name: paper-review-lite
-description: Provides a pre-submission manuscript audit covering argument, numerical consistency, references and DOIs, writing, figures, CONSORT flow, pre-registration, and the replication archive. Use before paper submission or when a draft needs an adversarial, quote-grounded review with a journal-readiness checklist. Add `--gemini` to run the specification independently on Claude and Gemini 4 Carbon and cross-check findings, `--codex` to do the same with GPT-6 Astra, or both for three cohorts.
+description: Provides a pre-submission manuscript audit covering argument, numerical consistency, references and DOIs, writing, figures, CONSORT flow, pre-registration, and the replication archive. Use before paper submission or when a draft needs an adversarial, quote-grounded review with a journal-readiness checklist. Add `--gemini` to run the specification independently on Claude and Gemini 4 Carbon and cross-check findings, `--codex` to do the same with GPT-6.2 Astra, or both for three cohorts.
 argument-hint: '[path to paper or describe manuscript to review] [--gemini] [--codex]'
 context: fork
 allowed-tools:
@@ -24,7 +24,7 @@ Use a new output path or directory for each run; preserve earlier results and ex
 
 An 11-sub-agent pre-submission review that runs inside a Claude Code session — no extra install, billable against your Claude Code plan. Nine parallel dimension agents find issues, two cross-checkers verify each finding against the manuscript before it reaches the report, and the orchestrator synthesizes. This is the Claude-Code-native counterpart to [`presubmit`](https://github.com/scdenney/presubmit), our port of the [reviewer2](https://github.com/isitcredible/reviewer2) adversarial peer-review pipeline, and it inherits that lineage's two commitments: a critical-reviewer posture, and a verification cascade that drops any finding not pinned to a quoted passage. It is the fast in-flow check, not the full pipeline — see the last section for when to reach for `presubmit` instead. The claim ledger, the burden rule, the robustness-sentence check, and Agent 10's two-direction check are adapted from the same author's successor suite, [`research_skills`](https://github.com/isitcredible/research_skills) (MIT); the target-parameter check, the cheap-shot test, and the mechanism audit come from reviewer2's final release (v2.0.0).
 
-Two modes share one specification. The default mode runs the whole review inside one model family. **Cross-model mode** runs the same nine dimensions once per model family and has each family's findings verified by another: `--gemini` pairs Claude with Gemini 4 Carbon, `--codex` pairs Claude with GPT-6 Astra, and both together run three cohorts. Everything through § 4 applies to both modes; the cross-model section at the end adds only what is specific to running more than one model family.
+Two modes share one specification. The default mode runs the whole review inside one model family. **Cross-model mode** runs the same nine dimensions once per model family and has each family's findings verified by another: `--gemini` pairs Claude with Gemini 4 Carbon, `--codex` pairs Claude with GPT-6.2 Astra, and both together run three cohorts. Everything through § 4 applies to both modes; the cross-model section at the end adds only what is specific to running more than one model family.
 
 ## Instructions
 
@@ -193,7 +193,7 @@ Every issue in the report carries a file path and line number (or section name),
 
 Everything above still holds. This section replaces only the *who runs what* half of the workflow. It is written for the Claude and Codex pair. § "Gemini cohort" below gives what changes when the peer is Gemini, and how three cohorts run.
 
-Two reviewers — Claude (the orchestrator) and Codex (GPT-6 Astra at `xhigh` reasoning effort by default, invoked via Bash `codex exec`) — independently apply the § 2 specification to the same paper, then each plays Blue Team to the other's Red Team. Two model families have different blind spots, so both their agreements and their disagreements carry information; Phase 4 scores each combination. Neither team sees the other's findings during Phase 2.
+Two reviewers — Claude (the orchestrator) and Codex (GPT-6.2 Astra at `xhigh` reasoning effort by default, invoked via Bash `codex exec`) — independently apply the § 2 specification to the same paper, then each plays Blue Team to the other's Red Team. Two model families have different blind spots, so both their agreements and their disagreements carry information; Phase 4 scores each combination. Neither team sees the other's findings during Phase 2.
 
 Roughly 22 model calls total (9 Claude Red Team, 9 Codex Red Team, 4 cross-model Blue Team) plus orientation and synthesis by the orchestrator. Reach for it before submission when you want maximum adversarial pressure and a second model family's blind spots.
 
@@ -207,7 +207,7 @@ Claude Code has no native `codex:codex-rescue` subagent. Every "spawn Codex" ref
 
 ```bash
 codex exec \
-  --model gpt-6-astra \
+  --model gpt-6.2-astra \
   -c model_reasoning_effort=CODEX_EFFORT \
   --sandbox workspace-write \
   --skip-git-repo-check \
@@ -220,7 +220,7 @@ CODEXEOF
 
 **Required:**
 
-- **`--model gpt-6-astra -c model_reasoning_effort=CODEX_EFFORT`** — pins the peer explicitly rather than relying on `codex exec`'s own implicit default, so it does not silently drift if that default changes upstream. `CODEX_EFFORT` is the `--codex-effort` value, or `xhigh` when none was given.
+- **`--model gpt-6.2-astra -c model_reasoning_effort=CODEX_EFFORT`** — pins the peer explicitly rather than relying on `codex exec`'s own implicit default, so it does not silently drift if that default changes upstream. `CODEX_EFFORT` is the `--codex-effort` value, or `xhigh` when none was given.
 - **`< /dev/null`** — closes stdin. Without it, `codex exec` hangs indefinitely on "Reading additional input from stdin..." even when the prompt is passed as a CLI argument. This is the single most common failure mode.
 - **`run_in_background: true`** on every `Bash` call. Eleven parallel Codex calls per run (9 Phase 2 + 2 Phase 3) make foreground execution impractical.
 - **`timeout: 600000`** (10 minutes) as a harness backstop. If a call hangs for any reason, the harness kills it.

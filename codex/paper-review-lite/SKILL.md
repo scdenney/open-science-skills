@@ -168,7 +168,7 @@ Every issue in the report carries a file path and line number (or section name),
 
 Everything above still holds. This section replaces only the *who runs what* half of the workflow.
 
-For demanding manuscript audits, prefer an Astra lead (`gpt-6-astra`, `xhigh`). A skill cannot switch the running lead by declaration; record the actual runtime.
+For demanding manuscript audits, prefer an Astra lead (`gpt-6.2-astra`, `xhigh`). A skill cannot switch the running lead by declaration; record the actual runtime.
 
 Codex stays the lead and Claude Code's non-interactive CLI supplies the second model family. Two cohorts independently apply the § 2 specification to the same paper, then each verifies the other's findings. Two model families have different blind spots, so both their agreements and their disagreements carry information; the adjudication step scores each combination. Neither cohort sees the other's findings during the Red Team phase.
 

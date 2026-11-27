@@ -5,7 +5,7 @@ Google Antigravity reads skills in the open Agent Skills format, the same format
 | Skill | Why it differs |
 |---|---|
 | [`orchestrate`](orchestrate/SKILL.md) | Leads from the Antigravity session, routes work to subagents and `/run-workflow` scripts, and reaches Claude and Codex as cross-vendor peers. It has no Jev `--route` or `--verify` mode. |
-| [`advisor`](advisor/SKILL.md) | Escalates one decision to Gemini 4 Carbon through `agy -p`, where the Codex version calls GPT-6 Astra. |
+| [`advisor`](advisor/SKILL.md) | Escalates one decision to Gemini 4 Carbon through `agy -p`, where the Codex version calls GPT-6.2 Astra. |
 | [`paper-review-lite`](paper-review-lite/SKILL.md) | The session supplies the Gemini cohort. `--claude` adds a Claude cohort and `--codex` adds a GPT cohort as the third. |
 
 ## Install

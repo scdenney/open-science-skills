@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# codex-peer.sh — invoke Codex (GPT-6 Astra) as a peer engineer for /orchestrate.
+# codex-peer.sh — invoke Codex (GPT-6.2 Astra) as a peer engineer for /orchestrate.
 #
 # Codex is a different-vendor peer, not a reviewer. Use it two ways:
 #   consult   (default) — read-only. Ask a question / get a second approach. Prints the answer.
@@ -26,7 +26,7 @@
 #                   implement   workspace-write                                  (default effort: xhigh)
 #   -C DIR          working dir Codex sees (default: $PWD)
 #   --timeout SEC   hard kill after SEC seconds (default: 600)
-#   --model ID      default: gpt-6-astra; use gpt-6.1-sol for cheaper bounded work
+#   --model ID      default: gpt-6.2-astra; use gpt-6.2-sol for cheaper bounded work
 #   --effort LEVEL  low|medium|high|xhigh|max for Astra; overrides the mode default above
 #   --out FILE      also tee Codex's stdout+stderr here (for background reads)
 #   --prompt TEXT   prompt as a single argument
@@ -59,7 +59,7 @@ sys.exit(code if code >= 0 else 128 - code)
 }
 
 
-MODE="consult"; DIR="$PWD"; TIMEOUT=600; MODEL="gpt-6-astra"; EFFORT=""; OUT=""; PROMPT=""; PROMPT_SET=0
+MODE="consult"; DIR="$PWD"; TIMEOUT=600; MODEL="gpt-6.2-astra"; EFFORT=""; OUT=""; PROMPT=""; PROMPT_SET=0
 
 die(){ echo "codex-peer: $*" >&2; exit 2; }
 
@@ -97,7 +97,7 @@ case "$MODE" in
 esac
 EFFORT="${EFFORT:-$DEFAULT_EFFORT}"
 case "$EFFORT" in none|low|medium|high|xhigh|max) ;; *) die "bad --effort: $EFFORT" ;; esac
-[[ "$MODEL" != gpt-6-astra || "$EFFORT" != none ]] || die 'Astra does not support effort none'
+[[ "$MODEL" != *-astra || "$EFFORT" != none ]] || die 'Astra does not support effort none'
 
 run(){
   # `< /dev/null` is mandatory: prompt is already captured above; feeding
