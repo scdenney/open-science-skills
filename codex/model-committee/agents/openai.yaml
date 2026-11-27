@@ -1,6 +1,6 @@
 interface:
   display_name: "Model Committee"
-  short_description: "Astra and Opus deliberate; Fable chairs by default"
-  default_prompt: "Use $model-committee to have Astra and Claude Opus deliberate on this decision, with Fable as chair unless I select astra, opus, or sol."
+  short_description: "Opus, Carbon, and Astra deliberate; Fable chairs"
+  default_prompt: "Use $model-committee to have Claude Opus, Gemini Carbon, and GPT Astra deliberate on this decision, with Fable as chair unless I select carbon, astra, opus, or sol."
 policy:
   allow_implicit_invocation: true

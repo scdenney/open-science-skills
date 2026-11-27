@@ -1,7 +1,7 @@
 ---
 name: paper-review-lite
-description: Provides a pre-submission manuscript audit covering argument, numerical consistency, references and DOIs, writing, figures, CONSORT flow, pre-registration, and the replication archive. Use before paper submission or when a draft needs an adversarial, quote-grounded review with a journal-readiness checklist. Add `--codex` to run the specification independently on Claude and Codex, GPT-6 Astra, and cross-check findings.
-argument-hint: '[path to paper or describe manuscript to review] [--codex]'
+description: Provides a pre-submission manuscript audit covering argument, numerical consistency, references and DOIs, writing, figures, CONSORT flow, pre-registration, and the replication archive. Use before paper submission or when a draft needs an adversarial, quote-grounded review with a journal-readiness checklist. Add `--gemini` to run the specification independently on Claude and Gemini 4 Carbon and cross-check findings, `--codex` to do the same with GPT-6 Astra, or both for three cohorts.
+argument-hint: '[path to paper or describe manuscript to review] [--gemini] [--codex]'
 context: fork
 allowed-tools:
 - AskUserQuestion
@@ -24,7 +24,7 @@ Use a new output path or directory for each run; preserve earlier results and ex
 
 An 11-sub-agent pre-submission review that runs inside a Claude Code session — no extra install, billable against your Claude Code plan. Nine parallel dimension agents find issues, two cross-checkers verify each finding against the manuscript before it reaches the report, and the orchestrator synthesizes. This is the Claude-Code-native counterpart to [`presubmit`](https://github.com/scdenney/presubmit), our port of the [reviewer2](https://github.com/isitcredible/reviewer2) adversarial peer-review pipeline, and it inherits that lineage's two commitments: a critical-reviewer posture, and a verification cascade that drops any finding not pinned to a quoted passage. It is the fast in-flow check, not the full pipeline — see the last section for when to reach for `presubmit` instead. The claim ledger, the burden rule, the robustness-sentence check, and Agent 10's two-direction check are adapted from the same author's successor suite, [`research_skills`](https://github.com/isitcredible/research_skills) (MIT); the target-parameter check, the cheap-shot test, and the mechanism audit come from reviewer2's final release (v2.0.0).
 
-Two modes share one specification. The default mode runs the whole review inside one model family. **Cross-model mode (`--codex`)** runs the same nine dimensions twice — once on Claude, once on Codex — and has each model verify the other's findings. Everything through § 4 applies to both modes; the cross-model section at the end adds only what is specific to running two model families.
+Two modes share one specification. The default mode runs the whole review inside one model family. **Cross-model mode** runs the same nine dimensions once per model family and has each family's findings verified by another: `--gemini` pairs Claude with Gemini 4 Carbon, `--codex` pairs Claude with GPT-6 Astra, and both together run three cohorts. Everything through § 4 applies to both modes; the cross-model section at the end adds only what is specific to running more than one model family.
 
 ## Instructions
 
@@ -189,9 +189,9 @@ One row per `headline` and `supporting` claim from Agent 10's rulings: `Claim (l
 
 Every issue in the report carries a file path and line number (or section name), and objective errors (wrong numbers, broken references) are distinguished from subjective suggestions (writing style, framing). `reference/example-report.md` is a filled example of the whole report.
 
-## Cross-model mode (`--codex`)
+## Cross-model mode (`--gemini`, `--codex`)
 
-Everything above still holds. This section replaces only the *who runs what* half of the workflow.
+Everything above still holds. This section replaces only the *who runs what* half of the workflow. It is written for the Claude and Codex pair. § "Gemini cohort" below gives what changes when the peer is Gemini, and how three cohorts run.
 
 Two reviewers — Claude (the orchestrator) and Codex (GPT-6 Astra at `xhigh` reasoning effort by default, invoked via Bash `codex exec`) — independently apply the § 2 specification to the same paper, then each plays Blue Team to the other's Red Team. Two model families have different blind spots, so both their agreements and their disagreements carry information; Phase 4 scores each combination. Neither team sees the other's findings during Phase 2.
 
@@ -401,12 +401,37 @@ Process every finding in the input files end-to-end. Do not ask clarifying quest
 </default_follow_through_policy>
 ```
 
+### Gemini cohort (`--gemini`)
+
+With `--gemini` alone, run this section's protocol with Gemini 4 Carbon in the peer seat: read "Codex" as "Gemini" in Phases 2 to 4, use `.review-tmp/gemini/` and `gemini-checks-claude-*.md` / `claude-checks-gemini-*.md` for the files, and label findings `Mutual (Claude + Gemini)`. Three things differ.
+
+**Invocation.** Each Gemini call goes through the bundled driver, not `codex exec`. Write the filled Phase 2 or Phase 3 template to a prompt file, then run with `run_in_background: true`:
+
+```bash
+"$SKILL_DIR/scripts/agy-peer.sh" --check --model gemini-4-carbon-high   # once, before the first call
+"$SKILL_DIR/scripts/agy-peer.sh" --model gemini-4-carbon-high --timeout 900 \
+  -C "<directory holding the manuscript>" \
+  --prompt-file "<abs path>/.review-tmp/gemini/agent-N.prompt.md" \
+  --out "<abs path>/.review-tmp/gemini/agent-N-<dimension>.md"
+```
+
+The driver runs `agy -p` in plan mode, so the reviewer cannot edit the manuscript, and it writes the answer to `--out` itself. In the templates, replace the instruction to write `OUTPUT_PATH` with "return the findings as your final response". Set `-C` to the directory that holds the manuscript; a headless run reads files inside its workspace and may be refused elsewhere. `--codex-effort` does not apply: a Gemini slug carries its thinking level, and Carbon's ceiling is `high`.
+
+**Failure signals.** A non-zero exit from the driver, or no `--out` file, is a failed reviewer. The driver already rejects an empty response. There is no `~/.codex/sessions/` check; the `.meta.json` beside each output records the requested slug and token usage.
+
+**Shell and web access.** A headless Gemini run cannot ask for permission, so shell commands are denied. Give Gemini's Agent 4 (DOI audit) the same offline-only carve-out as Codex's, and keep live DOI resolution on the Claude side.
+
+**Three cohorts (`--gemini --codex`).** Run all three Red Teams in Phase 2, each blind to the others. In Phase 3 verify in a ring, two passes each (content and methods; technical): Claude checks Gemini's findings, Gemini checks Codex's, and Codex checks Claude's. Every cohort's findings are then verified by exactly one other family, and the cost grows by one cohort, not by every pairing. In Phase 4, a finding is `Mutual` when two or more cohorts flagged it and its cross-check confirmed; name the cohorts in the label (`Mutual (Claude + Gemini)`, `Mutual (all three)`). The other three adjudication rules apply unchanged, with "the other team's cross-checker" read as the cohort assigned to verify it. Roughly 33 model calls: 27 Red Team and 6 Blue Team.
+
+If a requested cohort cannot run, say which one and offer the remaining pair. Do not substitute a second cohort from a family that is already seated and call the result cross-model.
+
 ### Cross-model quality checks
 
 - [ ] For experimental manuscripts, `methods-reporting` invoked in audit mode and its 45-item checklist made the baseline for Agents 1, 2, 6, 7, and 8 on both teams. For conjoint, list-experiment, topic-modeling, text-classification, or VLM-OCR manuscripts, the sibling skill's checklist folded into Agent 9 on both teams.
 - [ ] Codex sub-agents called via `Bash` following § "Codex invocation mechanism" (`codex exec ... < /dev/null`, `run_in_background: true`, `timeout: 600000`). Absolute paths used for `PAPER_PATH` and `OUTPUT_PATH` in the prompt.
 - [ ] Agents 6 and 7 marked `NA` on both teams for non-experimental or non-preregistered manuscripts.
-- [ ] All 4 Phase 3 cross-checks launched only after all 18 Phase 2 output files exist. Any Codex agent failure logged in the report rather than silently reducing coverage.
+- [ ] All Phase 3 cross-checks (4 for two cohorts, 6 for three) launched only after every Phase 2 output file exists. Any peer agent failure logged in the report rather than silently reducing coverage.
+- [ ] Gemini calls made through `scripts/agy-peer.sh`, never bare `agy -p`, with `-C` set to the manuscript's directory.
 - [ ] Quote-failed findings dropped as hallucinations on the finder's side. Asymmetric, cross-refuted findings dropped unless the orchestrator re-read the manuscript and noted the override on the entry.
 - [ ] Adjudication produces one entry per underlying issue, each retained Critical / Recommended issue carrying a confidence label and a file path with line number, or a section name.
 - [ ] `.review-tmp/` deleted after the final report was delivered, unless the user asked to keep it.
@@ -426,5 +451,6 @@ Trade-off: `presubmit` bills per-token against an Anthropic API key (separate fr
 | Mode | Adversarial depth | Cost | When |
 |-------|-------------------|------|------|
 | Default | Single-model, 11 agents, in-session verification cascade | Lightest | Fast in-flow review during writing |
-| `--codex` | Cross-model, 18 agents plus 4 cross-checks, dual verification cascade | ~2× the calls of the default mode | Before submission, when you want maximum pressure and a second model family's blind spots |
+| `--gemini` or `--codex` | Cross-model, 18 agents plus 4 cross-checks, dual verification cascade | ~2× the calls of the default mode | Before submission, when you want a second model family's blind spots |
+| `--gemini --codex` | Three blind cohorts, 27 agents plus 6 ring cross-checks | ~3× the calls of the default mode, across three providers | The highest-stakes submission, when a third family is worth the cost |
 | [`presubmit`](https://github.com/scdenney/presubmit) | ~30 stages, dedicated Red Team personas, Blue Team defence, math and code-replication audits, resumable, cost-tracked | Heaviest, separate Anthropic API key | The review is the deliverable. Co-author feedback, pre-print critique, final pre-submission pass. |

@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Runs a multi-model orchestration workflow led by the session's Fable or Claude Opus model. Sends menial tool-calling work to Haiku subagents, judgment work to Opus subagents at an effort matched to each task, and high-stakes or fresh-perspective questions to a GPT-6 Astra Codex peer. Detects the lead from session context; `--lead fable` or `--lead opus` overrides. Use to orchestrate, delegate, fan out, get a decorrelated Codex opinion, run a blind Opus-Codex cross-check, or act as tech lead.
+description: Runs a multi-model orchestration workflow led by the session's Fable or Claude Opus model. Sends menial tool-calling work to Haiku subagents, judgment work to Opus subagents at an effort matched to each task, and high-stakes or fresh-perspective questions to a cross-vendor peer, Gemini 4 Carbon by default and GPT-6 Astra as the second. Detects the lead from session context; `--lead fable` or `--lead opus` overrides. Use to orchestrate, delegate, fan out, get a decorrelated Gemini or Codex opinion, run a blind cross-vendor check, or act as tech lead.
 allowed-tools:
 - Agent
 - Workflow
@@ -39,7 +39,8 @@ Switching model or effort mid-thread loses most prompt-cache reuse (controlled t
 | **you** (lead) | Opus | `medium`; `high` when your own turns will be mostly hard reasoning rather than routing and synthesis | the same |
 | **worker** | Haiku | `medium`; `low` only for a single lookup | menial tool calling: search, grep and collect, read and extract, format conversion, bulk edits from a frozen spec, run a command and report |
 | **thinker** | Opus | chosen per task (below) | anything that needs judgment, delegated for parallelism, context hygiene, or a blind second line |
-| **Codex peer** | `gpt-6-astra` | `high` for a consult, `xhigh` for the blind cross-check | fresh-perspective problems, unfamiliar stacks, disputed designs, high-stakes cross-checks |
+| **Gemini peer** (default) | `gemini-4-carbon-high` | fixed by the slug; Carbon tops out at `high` | fresh-perspective problems, unfamiliar stacks, disputed designs, high-stakes cross-checks; read-only |
+| **Codex peer** | `gpt-6-astra` | `high` for a consult, `xhigh` for the blind cross-check | the third reading on a high-stakes call or a Claude-Gemini disagreement, and the only peer that can edit files |
 
 Fable is not a subagent here. An Opus lead that wants Fable's read on a decision point runs `/oss:advisor`, one bounded consult in which the lead stays the main seat.
 
@@ -52,7 +53,7 @@ Fable is not a subagent here. An Opus lead that wants Fable's read on a decision
 | `high` | a hard design, debugging, or analysis problem; one of several wide parallel reasoning units |
 | `xhigh` | the blind line on the high-stakes path, where the answer decides the outcome |
 
-Anthropic's effort guidance is the basis: Opus 5.5 starts at `medium` with `xhigh`/`max` reserved for measured gains; Fable 5.1 starts at `high` and steps up for capability-sensitive agentic work; Haiku 5.5 starts at `medium`, and at `low` it is more likely to skip a search or a check in a long agent prompt. Haiku is priced far below Opus, so a menial unit that leaves your context is nearly free.
+Anthropic's effort guidance is the basis: Opus 5.5 starts at `medium` with `xhigh`/`max` reserved for measured gains; Fable 5.2 starts at `high` and steps up for capability-sensitive agentic work; Haiku 5.5 starts at `medium`, and at `low` it is more likely to skip a search or a check in a long agent prompt. Haiku is priced far below Opus, so a menial unit that leaves your context is nearly free.
 
 Delegating judgment work buys **parallelism** (many independent hard units at once), **context hygiene** (an investigation whose transcript would bloat your context), or **independence** (a blind second opinion). If none applies, compact hard work stays with you; briefing a peer-strength model costs more than thinking.
 
@@ -60,7 +61,7 @@ Delegating judgment work buys **parallelism** (many independent hard units at on
 
 - **Subagents.** `Agent(subagent_type: "general-purpose", model: "haiku" | "opus", effort: <level>, …)`. Both fields are per call, so no agent definitions need installing. Run slow work in the background (the default) and consume the subagent's **final message** — it is the return value, not a chat reply.
 - **Workflow**, when the session has it: `agent(prompt, {model, effort})` per stage. See "Structured fan-out".
-- **Codex peer.** Resolve `SKILL_DIR` as the directory containing this loaded `SKILL.md`, then run `"$SKILL_DIR/codex-peer.sh"`. Check `codex login status` once per machine.
+- **Peers.** Resolve `SKILL_DIR` as the directory containing this loaded `SKILL.md`, then run `"$SKILL_DIR/agy-peer.sh"` (Gemini, through the Antigravity CLI) or `"$SKILL_DIR/codex-peer.sh"`. Once per machine, run `agy-peer.sh --check` and `codex login status`. `--peer gemini|codex|both` in the invocation overrides the default, which is Gemini.
 
 **Brief every delegate with a contract**: inputs, constraints, interfaces, the acceptance check, and the return format (the artifact itself — a diff, a table, paths with line-anchored quotes — not a narrative). Tell workers to stop and return an unresolved design decision rather than guess it; that decision belongs to you or a thinker.
 
@@ -105,7 +106,7 @@ The default is the cheapest shape that works — **the work stays with you** —
 | **stays with the lead** | compact, sequential, coupled to context you hold | your own context budget |
 | **native subagent(s)** — `Agent` | independent units that can run at once, width that would bloat your context, or a blind second line | briefing, and a fan-in barrier you enforce |
 | **dynamic `Workflow`** | the same signals, plus enough stages that deterministic control flow, a concurrency cap, and `{isolation: "worktree"}` pay off | gated per session; a script that fails to compile costs a turn |
-| **one-shot peer** — `codex-peer.sh` | one bounded question whose value is a decorrelated prior | latency and usage for a peer with none of your repo context |
+| **one-shot peer** — `agy-peer.sh` or `codex-peer.sh` | one bounded question whose value is a decorrelated prior | latency and usage for a peer with none of your repo context |
 
 Six questions decide it, in order:
 
@@ -114,7 +115,7 @@ Six questions decide it, in order:
 3. **Parallelism** — are there two or more genuinely independent units? One unit needs no fan-out.
 4. **Isolation** — would concurrent writes collide? Use `{isolation: "worktree"}` inside a Workflow.
 5. **Persistence** — must the work outlive this session? Subagents cannot; tell the user it needs its own session rather than pretending a subagent will survive.
-6. **Harness support** — does this session actually have the mechanism? `Workflow` is gated per session and Codex needs the CLI plus a login. If it is absent, fall back to the next shape down and say so in one line.
+6. **Harness support** — does this session actually have the mechanism? `Workflow` is gated per session, and each peer needs its CLI plus a login. If it is absent, fall back to the next shape down and say so in one line.
 
 Isolation alone is not a reason to leave the session; a Workflow's worktree isolation covers it.
 
@@ -128,13 +129,13 @@ Isolation alone is not a reason to leave the session; a Workflow's worktree isol
 | 4 | **high-stakes**: high blast radius **and** hard to verify | **a blind, decorrelated cross-check**, reconciled by you (see the high-stakes path) |
 | 5 | menial tool calling with no design decision left and a checkable result | **Haiku worker** at `medium`, or a fan-out of workers |
 | 6 | judgment work that is wide (many independent hard units), would bloat your context, or wins from parallelism | **Opus thinker** per unit, effort chosen per unit |
-| 7 | a different prior is the point (novel problem, suspected blind spot, "am I framing this wrong?"), or you are looping | **Codex** |
+| 7 | a different prior is the point (novel problem, suspected blind spot, "am I framing this wrong?"), or you are looping | **a peer** (Gemini unless `--peer` says otherwise) |
 | 8 | anything left over | **you** |
 
 Row 3 reads slightly differently by lead:
 
 - **Fable lead:** holding a compact hard problem yourself keeps the completeness details that a synthesize-from-summaries pass drops. Reasoning leaves your hands only when row 6 or row 4 fires; on row 4 you reason it yourself and add the blind cross-check alongside.
-- **Opus lead:** a thinker is your own model, so reflexive delegation of hard thinking is pure overhead, and a second Opus is a weak independent check. On row 4 the two blind halves are an Opus thinker at `xhigh` and Codex, and you adjudicate.
+- **Opus lead:** a thinker is your own model, so reflexive delegation of hard thinking is pure overhead, and a second Opus is a weak independent check. On row 4 the blind halves are an Opus thinker at `xhigh` and a cross-vendor peer, and you adjudicate.
 
 **High blast radius** = an irreversible or expensive-to-undo wrong answer, security/auth/data-loss/correctness-critical work, or anything externally visible. Row 4 needs both conditions: if the result is cheaply verifiable (a test, a diff that applies, a ground truth), reason it yourself and add a verification step instead.
 
@@ -174,39 +175,45 @@ Set model and effort on every stage — a stage without them inherits the lead's
 
 Default to `pipeline()` so each item verifies as soon as its stage completes; use `parallel()` as a barrier only when a stage needs all prior results at once (dedup, early exit on zero, cross-item comparison). The canonical shape is **find → adversarially verify**. Prefer several small Workflows in sequence over one monolith. `agent()` spawns Claude subagents only; run a Codex consult at the lead level before or after the Workflow, or have a stage shell out to `codex-peer.sh`.
 
-### Consult Codex
+### Consult a peer
 
 ```bash
-# read-only consult; prints the answer
+# read-only consults; each prints the answer
+"$SKILL_DIR/agy-peer.sh" -C "$PWD" \
+  --prompt "Reply with exactly one word and nothing else: PONG"
 "$SKILL_DIR/codex-peer.sh" --mode consult -C "$PWD" \
   --prompt "Reply with exactly one word and nothing else: PONG"
 ```
 
-`--mode implement` lets Codex edit files (workspace-write). For a long turn, run it through Bash with `run_in_background: true` and `--out <file>`, then read the file when the notification fires.
+Gemini is the default peer and is always read-only. `codex-peer.sh --mode implement` lets Codex edit files (workspace-write) and is the only write-capable peer route. For a long turn, run the driver through Bash with `run_in_background: true` and `--out <file>`, then read the file when the notification fires. `agy-peer.sh --out` also writes `<file>.meta.json` with the requested slug and token usage.
 
-Route to Codex for a **decorrelated prior**, not more horsepower: its errors are uncorrelated with a Claude model's, while a second Opus call resamples the same distribution and tends to repeat the same error confidently. Under an Opus lead this matters more, because your reasoning and a thinker's come from the same model. Fire on any one signal:
+Route to a peer for a **decorrelated prior**, not more horsepower: another vendor's errors are less correlated with a Claude model's, while a second Opus call resamples the same distribution and tends to repeat the same error confidently. Under an Opus lead this matters more, because your reasoning and a thinker's come from the same model. Fire on any one signal:
 
 - **Unverifiable check** on a claim with no test or ground truth.
 - **Looping** — two or more rounds circling the same framing or repeating the same wrong fix.
 - **Disputed, expensive-to-undo design** — API shape, schema, concurrency model, migration strategy.
 - **High-stakes cross-check** (row 4).
 - **"Am I framing this wrong?"** — you suspect the decomposition, not the answer within it.
-- **Unfamiliar or recent ecosystem** where OpenAI's training mix may cover different ground.
-- **Adversarial cross-review** — ask Codex to falsify a confident conclusion, not merely review it.
+- **Unfamiliar or recent ecosystem** where another vendor's training mix may cover different ground.
+- **Adversarial cross-review** — ask the peer to falsify a confident conclusion, not merely review it.
 
-Skip Codex when the work is cheaply verifiable (verify instead), when it needs deep in-repo context Codex would have to re-acquire, or when it is mechanical. Wanting more confidence in something already verified is not a signal.
+Skip the peer when the work is cheaply verifiable (verify instead), when it needs deep in-repo context the peer would have to re-acquire, or when it is mechanical. Wanting more confidence in something already verified is not a signal.
 
 ### The high-stakes parallel path
 
 Launch a **decorrelated** cross-check on the **same** problem, **in one message, blind to each other**, then synthesize.
 
-- **Fable lead:** reason the problem yourself and, in the same turn, launch a blind Codex cross-check (optionally a blind Opus thinker at `xhigh`); reconcile your line against theirs.
-- **Opus lead:** the two blind halves are an Opus thinker at `xhigh` and Codex, and you adjudicate rather than supplying a half.
+- **Fable lead:** reason the problem yourself and, in the same turn, launch a blind Gemini cross-check (optionally a blind Opus thinker at `xhigh`); reconcile your line against theirs.
+- **Opus lead:** the two blind halves are an Opus thinker at `xhigh` and Gemini, and you adjudicate rather than supplying a half.
+- **Three vendors** (`--peer both`, or when the call is irreversible): launch the Codex cross-check in the same turn as the Gemini one, on the same frozen prompt.
 
 ```bash
-# Codex half, backgrounded, output to a file:
+# Gemini half, backgrounded, output to a file:
+"$SKILL_DIR/agy-peer.sh" -C "$PWD" \
+  --out gemini_out.md --prompt-file routing_q.txt
+# Codex half, when a third vendor is seated:
 "$SKILL_DIR/codex-peer.sh" --mode cross-check -C "$PWD" \
-  --out codex_out.txt --prompt "$(cat routing_q.txt)"
+  --out codex_out.txt --prompt-file routing_q.txt
 ```
 
 …issued in the same turn as `Agent(subagent_type: "general-purpose", model: "opus", effort: "xhigh", prompt: <same question>)`.
@@ -214,7 +221,7 @@ Launch a **decorrelated** cross-check on the **same** problem, **in one message,
 Reconciling:
 
 - Never show one half the other's answer during the round.
-- Do not break ties by confidence. Substantive disagreement is a stop condition: run **one** targeted reconcile round in which each sees the other's reasoning, and escalate to the human if it stays unresolved.
+- Do not break ties by confidence. Substantive disagreement is a stop condition. If Codex has not read the question yet, get its blind reading first, as evidence and not as a deciding vote. Then run **one** targeted reconcile round in which each sees the others' reasoning, and escalate to the human if it stays unresolved.
 - Accept agreement only when both point at the **same checkable artifact**; twin confident assertions can share a blind spot.
 
 ## Failure modes
@@ -230,6 +237,8 @@ Defenses, for every delegation:
 
 ## Gotchas
 
+- **A headless `agy` run edits files unless plan mode is on.** `agy-peer.sh` always sets it; never call `agy -p` bare for a consult, and never add `--disable-slash-commands`, which silently turns plan mode off. The driver stages the prompt in a file because `agy -p` does not read stdin.
+- **Gemini effort is in the slug.** `gemini-4-carbon-high` is the default and Carbon's ceiling; `--model gemini-4-carbon-medium` suits a bounded consult. An unknown slug fails instead of falling back, and the response envelope does not report which model ran.
 - **`codex exec` hangs without `< /dev/null`**, even with the prompt passed as an argument. `codex-peer.sh` always redirects it; never call `codex exec` bare in a background job.
 - **Codex effort follows `--mode`**: `consult` runs at `high`, `cross-check` and `implement` at `xhigh`; `--effort` overrides one call. `--out` refuses an existing path. The default timeout is 600 s.
 - **Verify the Codex runtime from CLI metadata**, not by asking the model to name itself. If `gpt-6-astra` is unavailable, report it and use only a replacement the user accepts; `--model gpt-6.1-sol` is the cheaper option for a bounded consult.
@@ -239,6 +248,7 @@ Defenses, for every delegation:
 
 ## Troubleshooting
 
+- **`agy-peer.sh: no usable response`** — the run returned nothing, usually a denied permission or an expired sign-in. Run `agy-peer.sh --check`, then `agy` once interactively to sign in.
 - **`codex-peer.sh: no prompt`** — pass `--prompt "…"`, `--prompt-file PATH`, or `-` (stdin).
 - **Codex output is only the header** — the turn timed out or hit an auth error. Check `codex login status`; raise `--timeout` for large `implement` jobs.
 - **`codex: command not found`** — install the Codex CLI and run `codex login`. This skill calls `codex exec` directly and does not need the `/codex:rescue` plugin.
@@ -247,5 +257,5 @@ Defenses, for every delegation:
 ## Notes
 
 - **Fable lead versus Opus lead.** Both reason in place and delegate execution and parallel work. Fable is the stronger and more expensive model, so a Fable lead holds more of the hard reasoning itself. Run an Opus lead when Opus is what you have; it leans harder on structured fan-out.
-- **Cost shape.** The lead's tokens are the most valuable in the run. Haiku workers make collection and mechanical execution cheap enough that width should land on them rather than in your context; Opus thinkers cost what their effort level costs, so choose it per unit. A row-4 cross-check is one extra Codex call (two halves under an Opus lead).
-- **Driver:** `codex-peer.sh` (`--help` for flags).
+- **Cost shape.** The lead's tokens are the most valuable in the run. Haiku workers make collection and mechanical execution cheap enough that width should land on them rather than in your context; Opus thinkers cost what their effort level costs, so choose it per unit. A row-4 cross-check is one extra peer call (two halves under an Opus lead, and one more with three vendors).
+- **Drivers:** `agy-peer.sh` and `codex-peer.sh` (`--help` for flags).

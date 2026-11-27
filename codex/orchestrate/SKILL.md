@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Orchestrate complex work from an active gpt-6-astra or gpt-6.1-sol Codex session. The detected lead owns decomposition, integration, and verification; Astra keeps the hardest reasoning in the lead, while Sol escalates unusually difficult units to Astra. Both route bounded work to Sol at medium effort, mechanical work to Luna, and can use a cross-vendor Claude peer. Not for routine single-context work. Use when the user explicitly asks to orchestrate, delegate, fan out, parallelize, assign subagents, obtain independent checks, or have Codex act as tech lead.
+description: Orchestrate complex work from an active gpt-6-astra or gpt-6.1-sol Codex session. The detected lead owns decomposition, integration, and verification; Astra keeps the hardest reasoning in the lead, while Sol escalates unusually difficult units to Astra. Both route bounded work to Sol at medium effort, mechanical work to Luna, and can use cross-vendor Claude and Gemini peers. Not for routine single-context work. Use when the user explicitly asks to orchestrate, delegate, fan out, parallelize, assign subagents, obtain independent checks, or have Codex act as tech lead.
 ---
 
 # Orchestrate
@@ -47,7 +47,7 @@ Inspect the actual `spawn_agent` schema and session permissions before selecting
 | Demanding worker | `gpt-6.1-sol`, `high` | Separable difficult reasoning, implementation, and review under an Astra lead; parallel width under a Sol lead. |
 | Bounded worker | `gpt-6.1-sol`, `medium` | Independently checkable research, diagnosis, implementation, or verification; raise to `high` for a difficult unit. |
 | Mechanical worker | `gpt-6-luna`, `high` | Fully specified, high-volume tasks with objective checks: extraction, classification, structured summaries. OpenAI's starting effort for Luna is `high`. |
-| Cross-vendor peer | `scripts/claude-peer.sh` | A separate Claude review for difficult, consequential judgments. Different vendors can still share errors. |
+| Cross-vendor peers | `scripts/claude-peer.sh`, `scripts/agy-peer.sh` | A separate Claude (Fable) or Gemini 4 Carbon review for difficult, consequential judgments. Claude is the default; add Gemini for a third vendor. Both are read-only. Different vendors can still share errors. |
 
 Prefer a native worker when it supports the required model and interaction. Use a self-contained brief with `fork_turns="none"`: choose Astra/high or xhigh for a premier worker, Sol/high for demanding or wide work, Sol/medium for bounded work, and Luna/high for mechanical work. Full-history forks inherit the lead in runtimes that prohibit overrides; do not use them for model routing. Keep routine work local when briefing and integration cost more than execution. Otherwise, a bounded read-only CLI call can use:
 
@@ -110,6 +110,8 @@ scripts/claude-peer.sh -C "$PWD" \
 ```
 
 The path is relative to this skill's own directory, the same convention `codex/advisor` uses for `scripts/sol-advisor.sh` — Codex resolves it when the skill is loaded, and there is no Codex-side equivalent of Claude Code's `${CLAUDE_PLUGIN_ROOT}`. For a long turn, run it via a backgrounded shell call plus `--out <file>` and read that file when it returns, the same discipline as a CLI worker, so a multi-minute Claude turn never blocks the lead.
+
+`scripts/agy-peer.sh` takes the same `-C`, `--prompt`, `--prompt-file`, and `--out` flags and runs Gemini through the Antigravity CLI in plan mode, which is what keeps a headless `agy` run from editing files. Its model is a slug that carries the thinking level (`--model gemini-4-carbon-high`, the default). Run `scripts/agy-peer.sh --check` first; it confirms the slug is available to this account. With `--out` it also writes `<file>.meta.json` recording the requested slug and token usage.
 
 ## Spawn subagents correctly
 
@@ -175,11 +177,11 @@ Send concise progress updates during long work so the user is not left without v
 
 For work that is both high blast radius and hard to verify:
 
-1. Launch two blind lines on the identical prompt in the same round: `claude-peer.sh` plus a Sol worker under an Astra lead, or `claude-peer.sh` plus an Astra worker under a Sol lead. The pairing crosses vendor and model tier. Two workers from one model provide separate samples, not independent model families. If `claude` is unavailable, use the designated GPT worker alone and say plainly that the cross-vendor check could not run.
+1. Launch two blind lines on the identical prompt in the same round: `claude-peer.sh` plus a Sol worker under an Astra lead, or `claude-peer.sh` plus an Astra worker under a Sol lead. The pairing crosses vendor and model tier. Two workers from one model provide separate samples, not independent model families. For an irreversible call, add `agy-peer.sh` on the same frozen prompt so three vendors read it. If `claude` is unavailable, use `agy-peer.sh` as the cross-vendor line; if neither is available, use the designated GPT worker alone and say plainly that the cross-vendor check could not run.
 2. Keep every line blind to the others' reasoning — do not relay one's output into another's task.
 3. Compare assumptions, evidence, and failure modes, not tone or confidence. Resolve disagreements through evidence, not model tier or provider.
 4. Accept agreement only when the lines point to the same checkable evidence.
-5. On substantive disagreement, run one targeted reconciliation round where each can see the competing reasoning.
+5. On substantive disagreement, get the blind reading of any vendor that has not yet read the question, as evidence and not as a deciding vote. Then run one targeted reconciliation round where each can see the competing reasoning.
 6. If disagreement survives or evidence remains insufficient, stop and ask the user; do not break the tie by confidence.
 
 If the environment cannot run a separate reviewer, report that limitation; do not present a lead-only answer as independently checked. Use one worker plus a direct verification step when the task is high impact but cheaply verifiable.
@@ -209,5 +211,5 @@ Complete only when every requested deliverable has authoritative evidence, integ
 - If an agent fails after editing, inspect the shared worktree before retrying.
 - If the runtime’s concurrency capacity is exhausted, queue dependent work rather than spawning redundant agents.
 - If a spawn fails outright, report the exact error rather than silently falling back to doing the work in the lead context — a silent fallback is what causes runaway lead-context token growth. If the failure is environmental, use an available authorized route or report the limitation and continue useful local work.
-- If `claude-peer.sh` fails with "claude CLI not found," the cross-vendor peer is unavailable here — report that and use the mode's designated GPT worker alone, stating explicitly that the fallback is same-vendor and weaker. Do not silently skip the second line.
+- If `claude-peer.sh` fails with "claude CLI not found," use `agy-peer.sh` as the cross-vendor line and say so. If both peers are unavailable, report that and use the mode's designated GPT worker alone, stating explicitly that the fallback is same-vendor and weaker. Do not silently skip the second line.
 - `claude-peer.sh` needs no `< /dev/null` redirect the way `codex exec` does (`claude -p` reads its prompt from the argument and exits after one turn), but it does need `claude` authenticated in the environment the lead's shell can see; if the peer call errors immediately, check auth before assuming a task-brief problem.

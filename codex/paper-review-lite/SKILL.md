@@ -278,6 +278,21 @@ If Claude cannot run, ask whether to continue with two blind Codex cohorts. If a
 
 If the user declines, run the default mode or stop as requested.
 
+### Third cohort (`--gemini`)
+
+When the user also asks for Gemini, add a Gemini 4 Carbon cohort beside the Codex and Claude cohorts. Run the same three review groupings as the Claude cohort, each through the bundled read-only driver, with `-C` set to the directory that holds the manuscript:
+
+```bash
+scripts/agy-peer.sh --check --model gemini-4-carbon-high
+scripts/agy-peer.sh --model gemini-4-carbon-high --timeout 900 -C /absolute/path/to/paper \
+  --prompt-file /absolute/path/to/prompt.txt \
+  --out /absolute/path/to/.review-tmp/gemini/review-N.md
+```
+
+The driver runs `agy -p` in plan mode, which is what keeps a headless run from editing files, and refuses to overwrite an output. A headless Gemini run cannot ask for permission, so it gets no shell or live DOI lookups.
+
+With three cohorts, cross-check in a ring, two passes each: Codex verifies Claude's findings, Claude verifies Gemini's, and Gemini verifies Codex's. A finding is `Mutual` when two or more cohorts flagged it and its cross-check confirmed; name the cohorts in the label. The other adjudication rules apply unchanged.
+
 ### Cross-model completion checks
 
 - Every retained critical or recommended issue has a verified quote, a location, and a confidence label.
