@@ -33,7 +33,7 @@ Resolve `SKILL_DIR` as the directory containing this `SKILL.md`. The three drive
 
 ```bash
 "$SKILL_DIR/scripts/claude-peer.sh" -C "$PWD" --out <new-file> --prompt-file <brief.md>   # Fable, high, read-only
-"$SKILL_DIR/scripts/codex-peer.sh" --mode cross-check -C "$PWD" --out <new-file> --prompt-file <brief.md>   # gpt-6-astra, xhigh, read-only
+"$SKILL_DIR/scripts/codex-peer.sh" --mode cross-check -C "$PWD" --out <new-file> --prompt-file <brief.md>   # gpt-6.2-astra, xhigh, read-only
 "$SKILL_DIR/scripts/agy-peer.sh" --model gemini-4-carbon-high -C "$PWD" --out <new-file> --prompt-file <brief.md>
 ```
 

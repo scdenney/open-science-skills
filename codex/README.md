@@ -7,7 +7,7 @@
 This directory contains 42 Open Science Skills in the open Agent Skills format. Codex reads them, and so does Google Antigravity, which takes its own version of three skills from [`../antigravity/`](../antigravity/README.md). Skill bodies name other skills by plain name (`citation-check`); type `$citation-check` in Codex or `/citation-check` in Antigravity to invoke one. They mirror the Claude Code library with two intentional differences:
 
 - `presubmit` is omitted.
-- [`orchestrate`](orchestrate/SKILL.md) is the Codex-native version of the plugin's lead-detecting `orchestrate`. It runs from an active `gpt-6-astra` or `gpt-6.1-sol` session at the selected effort. Astra keeps compact hard reasoning in the lead; Sol escalates unusually difficult units to Astra. Both modes route bounded work to Sol at medium effort and reserve Luna for tightly specified mechanical work. It was named `46-orchestrate` before v2.25.0.
+- [`orchestrate`](orchestrate/SKILL.md) is the Codex-native version of the plugin's lead-detecting `orchestrate`. It runs from an active `gpt-6.2-astra` or `gpt-6.2-sol` session at the selected effort. Astra keeps compact hard reasoning in the lead; Sol escalates unusually difficult units to Astra. Both modes route bounded work to Sol at medium effort and reserve Luna for tightly specified mechanical work. It was named `46-orchestrate` before v2.25.0.
 
 The Claude Code aliases for retired names (`diverge-codex`, `paper-review-lite-codex`, `survey-flow-audit`, `fair-check`, the three OCR names) have no Codex counterpart; use the merged skill and name the mode (`$diverge --codex`, `$qualtrics-ops audit`, `$vlm-ocr clean`, and so on).
 
@@ -58,7 +58,7 @@ Every skill is model-invocable. Invoke one directly as `$skill-name`, or ask for
 
 ## Variant notes
 
-**`$model-committee` and its chairs.** The default members are Claude Opus/high, Gemini 4 Carbon (`gemini-4-carbon-high`), and Astra/xhigh, chaired by Fable/high; `members: claude,gemini` seats two. Use `chair: carbon` for a Carbon chair with Gemini 4 Neon as the Gemini member. Use `chair: astra` for an Astra/xhigh chair with GPT-6.1 Sol/xhigh as the GPT member; `chair: opus` for the explicit Opus chair; or `chair: sol` for a GPT-6.1 Sol chair with a GPT-6 Sol member. Claude’s `-carbon`, `-astra`, `-opus`, and `-sol` command aliases map to these parameters in Codex. Chairs aggregate under the predeclared rule without adding a vote; different tiers do not establish independence.
+**`$model-committee` and its chairs.** The default members are Claude Opus/high, Gemini 4 Carbon (`gemini-4-carbon-high`), and Astra/xhigh, chaired by Fable/high; `members: claude,gemini` seats two. Use `chair: carbon` for a Carbon chair with Gemini 4 Neon as the Gemini member. Use `chair: astra` for an Astra/xhigh chair with GPT-6.2 Sol/xhigh as the GPT member; `chair: opus` for the explicit Opus chair; or `chair: sol` for a GPT-6.2 Sol chair with a GPT-6.1 Sol member. Claude’s `-carbon`, `-astra`, `-opus`, and `-sol` command aliases map to these parameters in Codex. Chairs aggregate under the predeclared rule without adding a vote; different tiers do not establish independence.
 
 Member drivers need authentication and the network/process access permitted by the parent. Restricted sandboxes have blocked earlier nested calls; headless execution or approval `never` alone does not prohibit them. Report real errors and never fabricate a member response.
 

@@ -1,9 +1,9 @@
 ---
 name: advisor
-description: Consult an independent, read-only GPT-6 Astra advisor before committing to a substantive interpretation, approach, or final result. Not for routine work, implementation, or file edits. Uses gpt-6-astra at an effort matched to the question.
+description: Consult an independent, read-only GPT-6.2 Astra advisor before committing to a substantive interpretation, approach, or final result. Not for routine work, implementation, or file edits. Uses gpt-6.2-astra at an effort matched to the question.
 ---
 
-# Advisor (GPT-6 Astra)
+# Advisor (GPT-6.2 Astra)
 
 This is the Codex-native advisor maintained in this library. It is a single-turn, independent, read-only consult — not delegated implementation and not a substitute for the lead's judgment.
 
@@ -13,7 +13,7 @@ Use a new output path or directory for each run; preserve earlier results and ex
 
 ## Choose the effort
 
-The advisor is `gpt-6-astra`. Pick its effort per consult from the difficulty and stakes of the question, and tell the user the level and reason in one line:
+The advisor is `gpt-6.2-astra`. Pick its effort per consult from the difficulty and stakes of the question, and tell the user the level and reason in one line:
 
 | Effort | Use for |
 |---|---|

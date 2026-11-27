@@ -33,7 +33,7 @@ One worker per selected section, all launched together and all awaited before st
 
 ## Stage 3: the global pass
 
-One worker (Claude: `model: "opus"`, `effort: "high"`; Codex: `gpt-6-astra` at `high`, as a fresh or limited-history fork), over the assembled deliverable in section order with the same argument map. Four questions: order and flow (does the sequence carry the claim; where does a section assume what a later one establishes; for a talk, do the timings fit the slot); spec conformance (is the manifest's claim made, is the done-test met, is the register right for the audience); repetition and contradiction across sections; release rules. It writes one JSON object `{"coverage": {"order":..,"spec":..,"repetition":..,"release":..}, "findings": [...]}` to `<run>/finders/global.json` with the same finding fields; a section-local defect it notices goes in as `dimension: global-local`.
+One worker (Claude: `model: "opus"`, `effort: "high"`; Codex: `gpt-6.2-astra` at `high`, as a fresh or limited-history fork), over the assembled deliverable in section order with the same argument map. Four questions: order and flow (does the sequence carry the claim; where does a section assume what a later one establishes; for a talk, do the timings fit the slot); spec conformance (is the manifest's claim made, is the done-test met, is the register right for the audience); repetition and contradiction across sections; release rules. It writes one JSON object `{"coverage": {"order":..,"spec":..,"repetition":..,"release":..}, "findings": [...]}` to `<run>/finders/global.json` with the same finding fields; a section-local defect it notices goes in as `dimension: global-local`.
 
 ## Stage 4: adjudicate
 

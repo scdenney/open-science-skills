@@ -217,7 +217,7 @@ claude --safe-mode -p \
   > /absolute/path/to/.review-tmp/claude/review-N.md < /dev/null
 
 # GPT cohort
-codex exec --ephemeral --model gpt-6-astra -c model_reasoning_effort=xhigh \
+codex exec --ephemeral --model gpt-6.2-astra -c model_reasoning_effort=xhigh \
   --sandbox read-only --skip-git-repo-check -C /absolute/path/to/paper \
   --output-last-message /absolute/path/to/.review-tmp/codex/review-N.md \
   "$(< /absolute/path/to/prompt.txt)" < /dev/null > /dev/null

@@ -1,6 +1,6 @@
 ---
 name: model-committee
-description: Runs a deliberative committee of Claude Opus, Gemini 4 Carbon, and GPT-6 Astra under a selectable chair, Fable by default, with `/model-committee-carbon`, `/model-committee-astra`, `/model-committee-opus`, and `/model-committee-sol` selecting the others. `--members claude,gemini` runs two members. Use when a consequential decision has several defensible options and the model families should propose, critique, revise, and cross-rank them against a predeclared rubric before converging, as in research design, interpretation, architecture, manuscript strategy, or evaluation design. Not for factual lookups, independent-coder reliability, brainstorming, routine implementation, or final professional judgment.
+description: Runs a deliberative committee of Claude Opus, Gemini 4 Carbon, and GPT-6.2 Astra under a selectable chair, Fable by default, with `/model-committee-carbon`, `/model-committee-astra`, `/model-committee-opus`, and `/model-committee-sol` selecting the others. `--members claude,gemini` runs two members. Use when a consequential decision has several defensible options and the model families should propose, critique, revise, and cross-rank them against a predeclared rubric before converging, as in research design, interpretation, architecture, manuscript strategy, or evaluation design. Not for factual lookups, independent-coder reliability, brainstorming, routine implementation, or final professional judgment.
 argument-hint: '[decision or problem for the committee to deliberate; optionally name the chair]'
 allowed-tools:
 - Read
@@ -12,7 +12,7 @@ allowed-tools:
 
 # Model Committee
 
-Run Claude Opus, Gemini 4 Carbon, and GPT-6 Astra as a deliberating committee under a chair that is chosen per run. This is not an inter-rater reliability design: independent blind raters measure disagreement, while this committee deliberately exposes each member to the others' arguments and returns one decision.
+Run Claude Opus, Gemini 4 Carbon, and GPT-6.2 Astra as a deliberating committee under a chair that is chosen per run. This is not an inter-rater reliability design: independent blind raters measure disagreement, while this committee deliberately exposes each member to the others' arguments and returns one decision.
 
 ## Pick the members
 
@@ -22,7 +22,7 @@ Three members run by default, one per vendor. `--members` names a subset of `cla
 | --- | --- | --- |
 | Claude | `opus`, effort `high` | `claude-member.sh` |
 | Gemini | `gemini-4-carbon-high` | `gemini-member.sh` |
-| GPT | `gpt-6-astra`, effort `xhigh` | `codex-member.sh` |
+| GPT | `gpt-6.2-astra`, effort `xhigh` | `codex-member.sh` |
 
 Read `reference/protocol.md` in this skill's directory completely before running a committee. It carries the use-case gate, the brief template, the three round contracts, the decision rule, and the `decision.md` schema.
 
@@ -35,8 +35,8 @@ The chair is a parameter, not a separate workflow. `/model-committee` and four c
 | Fable (default) | `/model-committee` | none | `claude-member.sh --model fable --effort high` |
 | Opus | `/model-committee-opus` | none (same model as the Claude member) | `claude-member.sh --model opus --effort high` |
 | Carbon | `/model-committee-carbon` | Gemini member runs `gemini-4-neon-xhigh` | `gemini-member.sh --model gemini-4-carbon-high` |
-| Astra | `/model-committee-astra` | GPT member runs `gpt-6.1-sol` | `codex-member.sh --model gpt-6-astra --effort xhigh` |
-| Sol | `/model-committee-sol` | GPT member runs `gpt-6-sol` | `codex-member.sh --model gpt-6.1-sol --effort xhigh` |
+| Astra | `/model-committee-astra` | GPT member runs `gpt-6.2-sol` | `codex-member.sh --model gpt-6.2-astra --effort xhigh` |
+| Sol | `/model-committee-sol` | GPT member runs `gpt-6.1-sol` | `codex-member.sh --model gpt-6.2-sol --effort xhigh` |
 
 If the user did not name a chair, use Fable. On a consequential call, reach for a premier chair that is not itself a member: Fable, Carbon, or Astra. With three vendors seated, every chair shares a vendor with one member, which is why no chair votes.
 
@@ -45,8 +45,8 @@ Score aggregation and the tie rule are mechanical whoever chairs; schema validat
 - **Fable** (default) is the premier Claude model and is neither member, so it cannot vote its own prior a third time and it brings the strongest synthesis to the one step that needs judgment rather than arithmetic. Its cost is one external Fable call per committee, unless the session is verifiably running Fable already.
 - **Opus** is normally the model already running in-session, so the chair step usually costs no extra external call — that is the reason to choose it. Its cost is dependence: the chair is the *same model* as the Claude member, which is precisely why it must not vote a third time. Prefer it for a cheap committee on a decision that is consequential but not close.
 - **Carbon** is the premier Gemini model. Under a Carbon chair the Gemini member steps down to Neon at `xhigh`. Choose it when the synthesis should come from the vendor least represented in the session's own reasoning.
-- **Astra** is the premier GPT model chairing from outside the Claude-family member. Under an Astra chair the GPT member steps down to `gpt-6.1-sol`, still near-frontier, so the GPT side of the deliberation stays strong. This is the GPT-side mirror of the Fable default, and the row to use when the deliberation should be adjudicated by the other vendor's premier model.
-- **Sol** (`gpt-6.1-sol`) is cross-family to the Opus member and a distinct tier from its `gpt-6-sol` member, but it is *not* independent of the GPT family. It is the cheaper GPT-side chair; prefer Astra for a close or high-stakes call.
+- **Astra** is the premier GPT model chairing from outside the Claude-family member. Under an Astra chair the GPT member steps down to `gpt-6.2-sol`, still near-frontier, so the GPT side of the deliberation stays strong. This is the GPT-side mirror of the Fable default, and the row to use when the deliberation should be adjudicated by the other vendor's premier model.
+- **Sol** (`gpt-6.2-sol`) is cross-family to the Opus member and a distinct tier from its `gpt-6.1-sol` member, but it is *not* independent of the GPT family. It is the cheaper GPT-side chair; prefer Astra for a close or high-stakes call.
 
 ## Gate the workflow
 
@@ -68,7 +68,7 @@ Resolve `SKILL_DIR` as the directory containing this `SKILL.md`, then run:
 "$SKILL_DIR/scripts/codex-member.sh" --check
 ```
 
-Run the check only for seated members and the chair. The Claude IDs are the CLI aliases `opus` and `fable`, which follow the current release; to record which version ran, rerun one call with `--output-format json` and read `modelUsage`. The GPT and Gemini IDs are explicit model IDs, not necessarily immutable snapshots. A Gemini slug carries its thinking level, and `gemini-member.sh` takes no `--effort`. Its `--check` confirms the slug is available to this account, and each run writes `<output>.meta.json` with the requested slug and token usage. The Claude and Codex checks only confirm the CLI is installed; whether a specific pin such as `gpt-6.1-sol` is available surfaces on the first real call, and the chair pin is untested until the chair step runs. If a pin is unavailable, report it and ask whether to stop or use a named replacement rather than substituting silently. In particular, do not fall back from a `gpt-6.1-sol` chair to `gpt-6-sol`, which is that row's member.
+Run the check only for seated members and the chair. The Claude IDs are the CLI aliases `opus` and `fable`, which follow the current release; to record which version ran, rerun one call with `--output-format json` and read `modelUsage`. The GPT and Gemini IDs are explicit model IDs, not necessarily immutable snapshots. A Gemini slug carries its thinking level, and `gemini-member.sh` takes no `--effort`. Its `--check` confirms the slug is available to this account, and each run writes `<output>.meta.json` with the requested slug and token usage. The Claude and Codex checks only confirm the CLI is installed; whether a specific pin such as `gpt-6.2-sol` is available surfaces on the first real call, and the chair pin is untested until the chair step runs. If a pin is unavailable, report it and ask whether to stop or use a named replacement rather than substituting silently. In particular, do not fall back from a `gpt-6.2-sol` chair to `gpt-6.1-sol`, which is that row's member.
 
 ## Run the committee
 
@@ -96,7 +96,7 @@ Invoke each member through the bundled read-only driver:
   --prompt-file <prompt.md> --out <output.md> --effort xhigh -C <working-directory>
 ```
 
-Under a chair that shares a member's model, pass the stepped-down pin from the chair table on every call for that member: `--model gemini-4-neon-xhigh` under Carbon, `--model gpt-6.1-sol` under Astra, `--model gpt-6-sol` under Sol.
+Under a chair that shares a member's model, pass the stepped-down pin from the chair table on every call for that member: `--model gemini-4-neon-xhigh` under Carbon, `--model gpt-6.2-sol` under Astra, `--model gpt-6.1-sol` under Sol.
 
 Launch every call in a round concurrently when the runtime supports it. Sequential execution is acceptable only if every prompt in the round was frozen before the first result arrived; otherwise round 1 stops being blind. A member that fails is rerun once. If it fails again, stop and report it. Do not continue with fewer members than were seated, and do not write its response yourself.
 
@@ -120,9 +120,9 @@ Delegation covers **only** the post-round-3 chair step — the members stay at t
 # Carbon chair: "$SKILL_DIR/scripts/gemini-member.sh" \
 #                --prompt-file chair.prompt.md --out decision.md --model gemini-4-carbon-high -C <working-directory>
 # Astra chair: "$SKILL_DIR/scripts/codex-member.sh" \
-#                --prompt-file chair.prompt.md --out decision.md --model gpt-6-astra --effort xhigh -C <working-directory>
+#                --prompt-file chair.prompt.md --out decision.md --model gpt-6.2-astra --effort xhigh -C <working-directory>
 # Sol chair:   "$SKILL_DIR/scripts/codex-member.sh" \
-#                --prompt-file chair.prompt.md --out decision.md --model gpt-6.1-sol --effort xhigh -C <working-directory>
+#                --prompt-file chair.prompt.md --out decision.md --model gpt-6.2-sol --effort xhigh -C <working-directory>
 ```
 
 The Codex plugin's result-handling guidance (stop after presenting review findings, change nothing) applies to code-review handoffs, not to the Codex member or the Astra and Sol chairs here: the chair step below is instructed to aggregate and synthesize per the protocol, and its output is a decision record, not an applied change.

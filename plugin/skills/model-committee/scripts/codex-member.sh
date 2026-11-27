@@ -26,7 +26,7 @@ sys.exit(code if code >= 0 else 128 - code)
 }
 
 
-MODEL="gpt-6-astra"
+MODEL="gpt-6.2-astra"
 WORKDIR="$PWD"
 PROMPT_FILE=""
 OUT=""
@@ -66,7 +66,7 @@ command -v codex >/dev/null || die 'codex CLI not found'
 [[ -d "$WORKDIR" ]] || die "working directory not found: $WORKDIR"
 [[ "$TIMEOUT_SECONDS" =~ ^[1-9][0-9]*$ ]] || die '--timeout must be a positive integer'
 case "$EFFORT" in none|low|medium|high|xhigh|max) ;; *) die "bad --effort: $EFFORT" ;; esac
-[[ "$MODEL" != gpt-6-astra || "$EFFORT" != none ]] || die 'Astra does not support effort none'
+[[ "$MODEL" != *-astra || "$EFFORT" != none ]] || die 'Astra does not support effort none'
 command -v python3 >/dev/null || die 'python3 is required to enforce --timeout'
 case "$PROMPT_FILE" in /*) ;; *) PROMPT_FILE="$PWD/$PROMPT_FILE" ;; esac
 case "$OUT" in /*) ;; *) OUT="$PWD/$OUT" ;; esac

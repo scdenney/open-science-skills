@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Runs a multi-model orchestration workflow led by the session's Fable or Claude Opus model. Sends menial tool-calling work to Haiku subagents, judgment work to Opus subagents at an effort matched to each task, and high-stakes or fresh-perspective questions to a cross-vendor peer, Gemini 4 Carbon by default and GPT-6 Astra as the second. Detects the lead from session context; `--lead fable` or `--lead opus` overrides. Use to orchestrate, delegate, fan out, get a decorrelated Gemini or Codex opinion, run a blind cross-vendor check, or act as tech lead.
+description: Runs a multi-model orchestration workflow led by the session's Fable or Claude Opus model. Sends menial tool-calling work to Haiku subagents, judgment work to Opus subagents at an effort matched to each task, and high-stakes or fresh-perspective questions to a cross-vendor peer, Gemini 4 Carbon by default and GPT-6.2 Astra as the second. Detects the lead from session context; `--lead fable` or `--lead opus` overrides. Use to orchestrate, delegate, fan out, get a decorrelated Gemini or Codex opinion, run a blind cross-vendor check, or act as tech lead.
 allowed-tools:
 - Agent
 - Workflow
@@ -12,7 +12,7 @@ allowed-tools:
 
 # orchestrate
 
-<p align="center"><img src="https://raw.githubusercontent.com/scdenney/open-science-skills/main/plugin/skills/orchestrate/assets/architecture.svg" alt="orchestrate: an orchestrator running on Fable at xhigh effort or on Opus at medium effort reasons on the hard problems itself in a main loop, and sends judgment work to Opus thinkers at an effort chosen per task, menial tool calls to Haiku workers, and a decorrelated cross-check to a GPT-6 Astra Codex peer" width="900"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/scdenney/open-science-skills/main/plugin/skills/orchestrate/assets/architecture.svg" alt="orchestrate: an orchestrator running on Fable at xhigh effort or on Opus at medium effort reasons on the hard problems itself in a main loop, and sends judgment work to Opus thinkers at an effort chosen per task, menial tool calls to Haiku workers, and a decorrelated cross-check to a GPT-6.2 Astra Codex peer" width="900"></p>
 
 You are the **orchestrator**. You plan, decompose, reason, delegate, and synthesize. You are also the strongest reasoner on the team, so the question on each task is never what to offload but whether to reason directly or fan the work out. You keep the design and the integration; execution and parallelizable reasoning go outward.
 
@@ -40,7 +40,7 @@ Switching model or effort mid-thread loses most prompt-cache reuse (controlled t
 | **worker** | Haiku | `medium`; `low` only for a single lookup | menial tool calling: search, grep and collect, read and extract, format conversion, bulk edits from a frozen spec, run a command and report |
 | **thinker** | Opus | chosen per task (below) | anything that needs judgment, delegated for parallelism, context hygiene, or a blind second line |
 | **Gemini peer** (default) | `gemini-4-carbon-high` | fixed by the slug; Carbon tops out at `high` | fresh-perspective problems, unfamiliar stacks, disputed designs, high-stakes cross-checks; read-only |
-| **Codex peer** | `gpt-6-astra` | `high` for a consult, `xhigh` for the blind cross-check | the third reading on a high-stakes call or a Claude-Gemini disagreement, and the only peer that can edit files |
+| **Codex peer** | `gpt-6.2-astra` | `high` for a consult, `xhigh` for the blind cross-check | the third reading on a high-stakes call or a Claude-Gemini disagreement, and the only peer that can edit files |
 
 Fable is not a subagent here. An Opus lead that wants Fable's read on a decision point runs `/oss:advisor`, one bounded consult in which the lead stays the main seat.
 
@@ -241,7 +241,7 @@ Defenses, for every delegation:
 - **Gemini effort is in the slug.** `gemini-4-carbon-high` is the default and Carbon's ceiling; `--model gemini-4-carbon-medium` suits a bounded consult. An unknown slug fails instead of falling back, and the response envelope does not report which model ran.
 - **`codex exec` hangs without `< /dev/null`**, even with the prompt passed as an argument. `codex-peer.sh` always redirects it; never call `codex exec` bare in a background job.
 - **Codex effort follows `--mode`**: `consult` runs at `high`, `cross-check` and `implement` at `xhigh`; `--effort` overrides one call. `--out` refuses an existing path. The default timeout is 600 s.
-- **Verify the Codex runtime from CLI metadata**, not by asking the model to name itself. If `gpt-6-astra` is unavailable, report it and use only a replacement the user accepts; `--model gpt-6.1-sol` is the cheaper option for a bounded consult.
+- **Verify the Codex runtime from CLI metadata**, not by asking the model to name itself. If `gpt-6.2-astra` is unavailable, report it and use only a replacement the user accepts; `--model gpt-6.2-sol` is the cheaper option for a bounded consult.
 - **Use the helper next to this skill.** An older hand-installed copy under `~/.claude/skills/` can shadow the plugin and lack model pins; inspect it before replacing anything.
 - **Keep your context lean.** Consume a subagent's final message, not its transcript file.
 - **Don't fan out for activity.** A barrier wastes wall-clock when one stage lags, and a compact hard problem is faster in your own head than briefed out.
