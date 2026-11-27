@@ -16,7 +16,7 @@ real respondents. It is not survey design or QSF construction; the question is
 how to change the definition without breaking what respondents see.
 
 Two modes. **Operations** (default): sections 2-8 govern any write to a live
-instrument. **Audit mode** (`$qualtrics-ops audit`) is the read-only
+instrument. **Audit mode** (`qualtrics-ops audit`) is the read-only
 pre-fielding assessment at the end.
 
 ### 2. Write safety and authorization
@@ -129,7 +129,7 @@ quota, get a real platform-exported QSF from the same account (ask the user;
 an old unrelated survey works) and diff your `Logic` against its quota
 objects byte for byte. This takes minutes and is the highest-value check
 available. Without a reference file, hand an independent model (the
-`$advisor` skill) the full evidence trail — what fired, what didn't, exact
+`advisor` skill) the full evidence trail — what fired, what didn't, exact
 JSON of both — and ask it to reason from first principles.
 
 **Simple vs. Cross — identify the type before reading `Logic`.** A `Simple`
@@ -307,7 +307,7 @@ that nobody could have been cut off.
 ## Audit mode (audit)
 
 Run this mode to *assess* a survey rather than change it, invoked as
-`$qualtrics-ops audit`. It reads the live
+`qualtrics-ops audit`. It reads the live
 instrument as it will actually run, not as its build files say, and produces
 findings, never fixes.
 

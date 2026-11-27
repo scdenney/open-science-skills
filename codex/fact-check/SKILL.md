@@ -28,10 +28,10 @@ Do not fact-check around the gap or fill missing sources from memory or the web.
 
 **Remediation to print on refusal:**
 
-- Build a per-source Markdown knowledge base — one file per cited source, e.g. produced by `scripts/convert-sources.sh` in a repo laid out by `$research-repo`, or by your own source-intake workflow. Each raw source becomes `sources/md/<author>-<year>-<slug>.md`, summarized if long.
+- Build a per-source Markdown knowledge base — one file per cited source, e.g. produced by `scripts/convert-sources.sh` in a repo laid out by `research-repo`, or by your own source-intake workflow. Each raw source becomes `sources/md/<author>-<year>-<slug>.md`, summarized if long.
 - Populate any cited work that has no file yet: locate the PDF, then run it through the same intake step.
 - Re-run `fact-check` once `sources/md/` covers the cited set and no raw files remain unconverted.
-- The knowledge-base layout and intake conventions are documented in the Open Science Skills repo (`github.com/scdenney/open-science-skills`) and in `$research-repo`.
+- The knowledge-base layout and intake conventions are documented in the Open Science Skills repo (`github.com/scdenney/open-science-skills`) and in `research-repo`.
 
 ### 2. Run citation-check first
 
@@ -102,7 +102,7 @@ Raw files needing conversion: <paths>
 ## To proceed
 1. Convert and file the raw files / missing sources listed above into the Markdown knowledge base
 2. Confirm each cited work has sources/md/<author>-<year>-<slug>.md
-3. Re-run `$fact-check`.
+3. Re-run `fact-check`.
 Best practices: github.com/scdenney/open-science-skills · the research-repo skill
 ```
 
@@ -137,6 +137,6 @@ Severity:
 
 ## Optional Jev verification
 
-`$fact-check --verify <task>` opts into experimental Jev verification; `$fact-check --verify jev <task>` is identical. Plain `$fact-check` is unchanged. This is an advisory check of one already-adjudicated claim/source pair, never a replacement for this workflow or its report labels.
+`fact-check --verify <task>` opts into experimental Jev verification; `fact-check --verify jev <task>` is identical. Plain `fact-check` is unchanged. This is an advisory check of one already-adjudicated claim/source pair, never a replacement for this workflow or its report labels.
 
 Run this skill's pre-flight gate **before any Jev call**, then run `citation-check` first as usual. Refer to that report rather than repeating provider checks or sending duplicate claim-support evidence. A lead may manually reuse a prior result only for the same complete evaluation input and model/contract version; this is not automatic caching. If source identity remains genuinely ambiguous, fact-check may request `citation-check --verify`, reusing the citation inventory and fetched records. Only on opt-in, read `${JEV_VERIFIER_HOME:-$HOME/.local/share/oss-experiments/jev-verifier/current}/FACT-CHECK.md`.

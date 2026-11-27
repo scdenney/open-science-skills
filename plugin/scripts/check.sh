@@ -18,7 +18,7 @@ for path in [Path("plugin/.claude-plugin/plugin.json"), Path(".claude-plugin/mar
         json.load(f)
 print("json ok")
 
-skills = sorted(Path("plugin/skills").glob("*/SKILL.md")) + sorted(Path("codex").glob("*/SKILL.md"))
+skills = [p for tree in ("plugin/skills", "codex", "antigravity") for p in sorted(Path(tree).glob("*/SKILL.md"))]
 for path in skills:
     text = path.read_text(encoding="utf-8")
     assert text.startswith("---\n"), f"missing frontmatter: {path}"
@@ -33,11 +33,39 @@ for path in Path("codex").glob("*/agents/openai.yaml"):
     yaml.safe_load(path.read_text(encoding="utf-8"))
 print(f"yaml ok: {len(skills)} skills and Codex UI metadata")
 
+# Three libraries, one catalog. codex/ is the open Agent Skills tree that Codex
+# and Antigravity share; antigravity/ holds an override only where the body must
+# differ, so every override needs a shared skill of the same name to replace.
+claude = {p.parent.name for p in Path("plugin/skills").glob("*/SKILL.md")}
+shared = {p.parent.name for p in Path("codex").glob("*/SKILL.md")}
+overrides = {p.parent.name for p in Path("antigravity").glob("*/SKILL.md")}
+assert overrides <= shared, f"antigravity override without a shared skill: {sorted(overrides - shared)}"
+# Skills that ship on one side by decision. Anything else missing a twin is drift.
+CLAUDE_ONLY = {"presubmit"}
+SHARED_ONLY = set()
+assert claude - shared == CLAUDE_ONLY, f"Claude skills without a shared twin: {sorted(claude - shared - CLAUDE_ONLY)}; stale exceptions: {sorted(CLAUDE_ONLY - (claude - shared))}"
+assert shared - claude == SHARED_ONLY, f"shared skills without a Claude twin: {sorted(shared - claude - SHARED_ONLY)}"
+print(f"parity ok: {len(claude)} Claude, {len(shared)} shared, {len(overrides)} Antigravity overrides")
+
+# A driver copied into several skills is one implementation. Each skill installs
+# as a standalone directory, so the copies cannot be a shared file; they must match.
+DRIVER_COPIES = [
+    ["agy-peer.sh", "gemini-member.sh"],
+    ["claude-peer.sh"],
+    ["codex-peer.sh"],
+]
+for names in DRIVER_COPIES:
+    copies = sorted(p for root in ("plugin/skills", "codex", "antigravity") for n in names for p in Path(root).rglob(n))
+    assert copies, f"no copies found: {names}"
+    for other in copies[1:]:
+        assert other.read_bytes() == copies[0].read_bytes(), f"driver copies differ: {copies[0]} vs {other}"
+print("driver copies identical")
+
 # Glob rather than a hardcoded list: a newly bundled helper must be guarded the
 # day it is added. SyncThing's 777 + core.fileMode false hides a bad mode locally,
 # so the tracked mode in the index is the only thing worth asserting.
 helpers = sorted(
-    str(p) for root in ("plugin/skills", "plugin/tools", "codex")
+    str(p) for root in ("plugin/skills", "plugin/tools", "codex", "antigravity")
     for pat in ("*.sh", "*.py") for p in Path(root).rglob(pat)
 )
 assert helpers, "no bundled helper scripts found -- glob is wrong"
@@ -179,6 +207,14 @@ if ! grep -q "Codex_skills-$codex_count-" README.md; then
   exit 1
 fi
 
+# Antigravity serves every shared skill, taking the override where one exists.
+if ! grep -q "Antigravity_skills-$codex_count-" README.md; then
+  echo "README Antigravity skills badge does not match count $codex_count" >&2
+  exit 1
+fi
+
+python3 plugin/scripts/check-links.py
+
 # The two manifests and the README prose must agree with the directory count.
 for f in plugin/.claude-plugin/plugin.json .claude-plugin/marketplace.json; do
   if ! grep -q "$count \(Claude Code \)\?skills" "$f"; then
@@ -192,9 +228,13 @@ if [ "$v1" != "$v2" ]; then
   echo "version mismatch: plugin.json $v1 vs marketplace.json $v2" >&2
   exit 1
 fi
+if ! grep -q "version-$v1-" README.md; then
+  echo "README version badge does not say $v1" >&2
+  exit 1
+fi
 if ! grep -q "^## \[$v1\]" CHANGELOG.md; then
   echo "CHANGELOG.md has no entry for $v1" >&2
   exit 1
 fi
 
-echo "package ok: $count Claude skills, $codex_count Codex skills, v$v1"
+echo "package ok: $count Claude skills, $codex_count Codex and Antigravity skills, v$v1"

@@ -8,11 +8,11 @@ argument-hint: "[paths to the referee reports and editor letter, plus the manusc
 
 Turns scattered reviewer comments into an ordered revision plan and a response letter the author fills in. The author writes every substantive answer, including the interpretation of a result and the reason a request is declined; this skill makes sure each point is found, ordered, answered somewhere, and formatted the way editors expect.
 
-**Related skills.** `$journal-review` writes a referee report for someone else's manuscript; this skill answers one written about yours. `$sci-edit` polishes the letter's prose after the author has written the answers. `$paper-review-lite` and `$citation-check` are useful before resubmission when a referee's point implies the manuscript needs a fresh audit.
+**Related skills.** `journal-review` writes a referee report for someone else's manuscript; this skill answers one written about yours. `sci-edit` polishes the letter's prose after the author has written the answers. `paper-review-lite` and `citation-check` are useful before resubmission when a referee's point implies the manuscript needs a fresh audit.
 
 ## Inputs
 
-One or more referee reports, the editor's decision letter if available, and the manuscript (current draft, and the submitted version if the two differ). If a report is a PDF or Word file, read it with `$doc-to-markdown` first. Ask once for anything missing that the steps below need; do not guess at a report's content.
+One or more referee reports, the editor's decision letter if available, and the manuscript (current draft, and the submitted version if the two differ). If a report is a PDF or Word file, read it with `doc-to-markdown` first. Ask once for anything missing that the steps below need; do not guess at a report's content.
 
 ## Modes
 
@@ -68,7 +68,7 @@ Once the author has written the responses:
 - Every point from step 1 has a non-placeholder response; list any that do not.
 - Every manuscript location cited in the letter exists in the current draft (section headings, table and figure numbers, page ranges); list any that do not resolve.
 - Every response that claims a change names where the change is; every reasoned decline gives a reason.
-- Tone: responses are courteous and specific, never defensive; flag sentences that argue with the referee rather than answer them, and leave the rewording to the author or to `$sci-edit`.
+- Tone: responses are courteous and specific, never defensive; flag sentences that argue with the referee rather than answer them, and leave the rewording to the author or to `sci-edit`.
 - Conflicting referees: the letter says which way the author went and why.
 
 Report the checks as a short list of what passed and what needs the author's attention.

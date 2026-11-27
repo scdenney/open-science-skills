@@ -13,10 +13,10 @@ Help the user design the analysis before fitting anything. Work through the deci
 
 Settle this first; it decides the rest.
 
-- Topic models are discovery tools: they show what respondents *discussed*. If the user already has categories and wants each document coded against them, that is classification — use `$text-classification`.
+- Topic models are discovery tools: they show what respondents *discussed*. If the user already has categories and wants each document coded against them, that is classification — use `text-classification`.
 - If the goal is to infer latent attitudes rather than categorize surface content, topics alone will not do it; complement them with an embeddings-based scaling of contextually common words or a supervised classifier (Hobbs & Green 2025).
 - A common sound design is two-stage: discover categories with a topic model, then write those categories into a codebook and measure them with validated supervised classification for confirmatory tests (Grimmer & Stewart 2013).
-- If topic-prevalence effects will be tested as hypotheses, pre-register them (`$pre-registration-writing`) so `estimateEffect()` output is confirmatory rather than exploratory by default (Nosek et al. 2018).
+- If topic-prevalence effects will be tested as hypotheses, pre-register them (`pre-registration-writing`) so `estimateEffect()` output is confirmatory rather than exploratory by default (Nosek et al. 2018).
 
 ### 2. Model Choice
 
@@ -72,7 +72,7 @@ Statistical fit does not show that a topic measures what its label claims. Valid
 
 ### 8. Reporting
 
-- Preprocessing pipeline (stopwords, stemming, thresholds, documents and terms retained after `prepDocuments`), K and its rationale, initialization, convergence (max EM iterations, final variational bound), seed, `stm` version, R session info. For the broader checklist see `$methods-reporting`.
+- Preprocessing pipeline (stopwords, stemming, thresholds, documents and terms retained after `prepDocuments`), K and its rationale, initialization, convergence (max EM iterations, final variational bound), seed, `stm` version, R session info. For the broader checklist see `methods-reporting`.
 - A topic summary table: number, label and definition, top FREX words, prevalence overall and by covariate group, and 1-2 example documents.
 - Human validation results: coder procedure, sample size, and agreement with the model's topic assignments.
 - Covariate effects as estimates with confidence intervals, with side-by-side prevalence plots by group.
@@ -81,7 +81,7 @@ Statistical fit does not show that a topic measures what its label claims. Valid
 
 ## Quality Checks
 
-- [ ] Discovery vs. measurement settled; categories already known routed to `$text-classification`
+- [ ] Discovery vs. measurement settled; categories already known routed to `text-classification`
 - [ ] Model type (STM, LDA, BERTopic) justified by data structure and question
 - [ ] Preprocessing choices documented and justified; retained counts reported
 - [ ] K chosen from multiple diagnostics (`searchK`/`selectModel`) plus interpretability; held-out vs. coherence conflicts resolved toward interpretability (Chang et al. 2009)

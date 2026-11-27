@@ -57,7 +57,7 @@ For any project that reads and archives a literature, this is the core. (For a c
 │   └── skills/
 │       └── process-source/
 │           └── SKILL.md    # repo-local per-PDF intake skill
-├── AGENTS.md               # canonical project conventions for Codex
+├── AGENTS.md               # canonical project conventions (Codex and Antigravity read it)
 ├── CLAUDE.md -> AGENTS.md  # optional cross-platform compatibility symlink
 ├── .gitignore
 └── .venv/                  # python env for opendataloader-pdf (created in setup)
@@ -177,7 +177,7 @@ Output a short report:
 1. Mode (scaffold / audit) and detected archetype.
 2. The tree created (scaffold) or the present/partial/missing diff (audit).
 3. For audits: orphan PDFs, bib drift, naming violations, and pipeline gaps, each with a one-line fix.
-4. The next three actions (typically: set up `.venv` and run `convert-sources.sh`; drop the first PDFs in `unprocessed/` and run `$process-source`; fill in `AGENTS.md` placeholders).
+4. The next three actions (typically: set up `.venv` and run `convert-sources.sh`; drop the first PDFs in `unprocessed/` and run `process-source`; fill in `AGENTS.md` placeholders).
 
 Do not commit unless asked.
 
@@ -337,7 +337,7 @@ The source library is the spine. See `sources/README.md` for the intake conventi
 ## Conventions
 
 - Source naming: `author-year-slug` (lowercase, hyphens).
-- New sources flow through the intake pipeline (`$process-source`), never dropped straight into `md/`.
+- New sources flow through the intake pipeline (`process-source`), never dropped straight into `md/`.
 - Read from `sources/md/`; cite from `sources/references.bib`.
 - Large data, original PDFs, `.venv/`, and secrets are gitignored.
 ```

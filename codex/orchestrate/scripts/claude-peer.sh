@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# claude-peer.sh — invoke Claude Code (Anthropic) as a cross-vendor peer for /orchestrate.
+# claude-peer.sh — invoke Claude Code (Anthropic) as a read-only cross-vendor peer for orchestrate.
 #
 # Runs a separate Claude CLI consult using a self-contained prompt.
 # The caller may pair it with an OpenAI worker for a blind cross-vendor review.
@@ -11,7 +11,7 @@
 #                  [--out FILE] (--prompt TEXT | --prompt-file PATH | -)
 #
 #   -C DIR          working dir Claude sees (default: $PWD)
-#   --timeout SEC   hard kill after SEC seconds (default: 600)
+#   --timeout SEC   hard kill after SEC seconds (default: 600); exit 124
 #   --model ID      default: fable; select a different Claude model explicitly
 #   --effort LEVEL  reasoning effort, passed to claude as --effort LEVEL
 #                   (default: high)
@@ -45,21 +45,41 @@ done
 
 command -v claude >/dev/null 2>&1 || die "claude CLI not found on PATH"
 
+# Python is already required by the library; enforce the deadline on macOS and
+# Linux alike (GNU `timeout` is not preinstalled on macOS).
+run_with_timeout() {
+  python3 -c '
+import os, signal, subprocess, sys
+seconds = int(sys.argv[1])
+process = subprocess.Popen(sys.argv[2:], stdin=subprocess.DEVNULL, start_new_session=True)
+try:
+    code = process.wait(timeout=seconds)
+except subprocess.TimeoutExpired:
+    os.killpg(process.pid, signal.SIGTERM)
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        pass
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    process.wait()
+    sys.exit(124)
+sys.exit(code if code >= 0 else 128 - code)
+' "$@"
+}
+
+command -v python3 >/dev/null 2>&1 || die "python3 is required to enforce --timeout"
+
 run() {
   cd "$DIR"
-  local cmd=(claude -p "$PROMPT" --model "$MODEL" --output-format text)
+  # Read-only consult: plan mode blocks edits, safe mode skips the caller's
+  # hooks and plugins, and the session is not saved.
+  local cmd=(claude --safe-mode -p "$PROMPT" --model "$MODEL" --permission-mode plan
+             --output-format text --no-session-persistence)
   if [ -n "$EFFORT" ]; then cmd+=(--effort "$EFFORT"); fi
-  # `timeout` is not preinstalled on macOS (only via GNU coreutils) — guard
-  # rather than assume, matching codex-peer.sh's own fix for the identical
-  # problem (confirmed missing on this machine 2026-07-18: neither `timeout`
-  # nor `gtimeout` is on PATH).
-  if command -v timeout >/dev/null 2>&1; then
-    timeout "${TIMEOUT}s" "${cmd[@]}" < /dev/null
-  elif command -v gtimeout >/dev/null 2>&1; then
-    gtimeout "${TIMEOUT}s" "${cmd[@]}" < /dev/null
-  else
-    "${cmd[@]}" < /dev/null
-  fi
+  run_with_timeout "$TIMEOUT" "${cmd[@]}"
 }
 
 if [ -n "$OUT" ]; then

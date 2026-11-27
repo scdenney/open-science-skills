@@ -1,19 +1,19 @@
 ---
 name: vlm-ocr-alice
-description: "Run the GPU part of a $vlm-ocr pipeline on Leiden University's ALICE cluster: decide whether a corpus needs ALICE, pick a GPU partition for the model, set up storage, a pinned vLLM environment and offline weights, ship code and scans, run a gate job and chained bulk jobs with the bundled SLURM template, and bring the page records home for post-processing. Use with $vlm-ocr when OCRing scans on ALICE or deciding whether to."
+description: "Run the GPU part of a vlm-ocr pipeline on Leiden University's ALICE cluster: decide whether a corpus needs ALICE, pick a GPU partition for the model, set up storage, a pinned vLLM environment and offline weights, ship code and scans, run a gate job and chained bulk jobs with the bundled SLURM template, and bring the page records home for post-processing. Use with vlm-ocr when OCRing scans on ALICE or deciding whether to."
 ---
 
 # VLM-OCR on ALICE
 
 ## Instructions
 
-This skill pairs with `$vlm-ocr`, which holds the method: `triage`, `evaluate`, `run`, `clean`. This skill covers where and how the GPU work runs on ALICE, Leiden University's SLURM cluster, and the failure modes met in a production run there (October 2026: about 36,600 pages of Korean textbooks with Qwen3.6-35B-A3B-FP8 on vLLM 0.19). Partition names, limits and paths below were checked on 17 Oct 2026; confirm them live before submitting (`sinfo -s`), and use the ALICE wiki and helpdesk (helpdesk@alice.leidenuniv.nl) for anything account-related.
+This skill pairs with `vlm-ocr`, which holds the method: `triage`, `evaluate`, `run`, `clean`. This skill covers where and how the GPU work runs on ALICE, Leiden University's SLURM cluster, and the failure modes met in a production run there (October 2026: about 36,600 pages of Korean textbooks with Qwen3.6-35B-A3B-FP8 on vLLM 0.19). Partition names, limits and paths below were checked on 17 Oct 2026; confirm them live before submitting (`sinfo -s`), and use the ALICE wiki and helpdesk (helpdesk@alice.leidenuniv.nl) for anything account-related.
 
-The bundled `scripts/serve_and_ocr.slurm` starts vLLM on the job's GPUs, runs `$vlm-ocr`'s `scripts/ocr_client.py` over a manifest, and stops vLLM. Copy both into the deployment's `code/` directory.
+The bundled `scripts/serve_and_ocr.slurm` starts vLLM on the job's GPUs, runs `vlm-ocr`'s `scripts/ocr_client.py` over a manifest, and stops vLLM. Copy both into the deployment's `code/` directory.
 
 ### 1. Decide whether the corpus needs ALICE
 
-- **Measure first.** `$vlm-ocr` `triage` §3 gives pages per hour for the shortlisted models on the machine you have. Divide the corpus page count by it and add about 30 % for retries.
+- **Measure first.** `vlm-ocr` `triage` §3 gives pages per hour for the shortlisted models on the machine you have. Divide the corpus page count by it and add about 30 % for retries.
 - **Go to ALICE when** the run would take more than a night on local hardware, or the model that won the comparison does not fit in local memory. A 35B mixture-of-experts model in FP8 needs about 35 GB for weights plus the KV cache; a 24 GB laptop runs 4–8B models only, one page at a time.
 - **Stay local** for triage, contact sheets, pilot reads with small models, and all post-processing. These are CPU or small-GPU work.
 - **Data:** ALICE is university infrastructure, so scans that may not go to a commercial API can usually go there. Personal data still needs to fit your data management plan; ask the data steward when unsure.
@@ -46,8 +46,8 @@ Time limits: 7 days on the public GPU partitions, 14 days on `gpu_lucdh`, 4 hour
 
 ### 5. Run the gate, then chained bulk jobs
 
-- **Submit the gate** (`$vlm-ocr` `evaluate` §6) as its own job: `sbatch --export=ALL,MODEL=...,MANIFEST=manifest_gate.csv,RUN=gate serve_and_ocr.slurm`. For a prompt × dpi grid, submit one job per combination, or loop over combinations in one job so the server loads once.
-- **Queue the bulk jobs on hold, and release them only after the gate is scored.** `afterok` only means the gate job finished; it knows nothing about CER thresholds or spelling counts. Submit bulk jobs with `--hold` and the settings the gate is expected to confirm, score the gate (`$vlm-ocr` `evaluate` §6), then `scontrol release <job id>`, or `scancel` if it failed. In 2026 the bulk jobs were queued behind the final gate and would have been cancelled had it failed; two were later moved to a free public A100 so they ran in parallel with the first.
+- **Submit the gate** (`vlm-ocr` `evaluate` §6) as its own job: `sbatch --export=ALL,MODEL=...,MANIFEST=manifest_gate.csv,RUN=gate serve_and_ocr.slurm`. For a prompt × dpi grid, submit one job per combination, or loop over combinations in one job so the server loads once.
+- **Queue the bulk jobs on hold, and release them only after the gate is scored.** `afterok` only means the gate job finished; it knows nothing about CER thresholds or spelling counts. Submit bulk jobs with `--hold` and the settings the gate is expected to confirm, score the gate (`vlm-ocr` `evaluate` §6), then `scontrol release <job id>`, or `scancel` if it failed. In 2026 the bulk jobs were queued behind the final gate and would have been cancelled had it failed; two were later moved to a free public A100 so they ran in parallel with the first.
 - **Resubmit the same command after a crash or a timeout.** Page-level resume skips finished pages made with the same model, prompt, dpi and decoding settings. The job exits 1 while pages are missing, failed or refused (resubmit), and 2 when only looping, truncated or empty pages remain (review them).
 
 ### 6. Watch without loading the login node
@@ -59,7 +59,7 @@ Time limits: 7 days on the public GPU partitions, 14 days on `gpu_lucdh`, 4 hour
 
 ### 7. Bring the records home
 
-- **`rsync` `output/<run>/` back** and post-process locally or in a `cpu-short` job (`$vlm-ocr` `clean`). Post-processing is CPU work and is re-run whenever a rule changes, so it belongs where you iterate.
+- **`rsync` `output/<run>/` back** and post-process locally or in a `cpu-short` job (`vlm-ocr` `clean`). Post-processing is CPU work and is re-run whenever a rule changes, so it belongs where you iterate.
 - **Keep the per-page JSONL** on ALICE and locally; it is the raw layer every later fix is rebuilt from.
 - **Leave nothing running:** `squeue -u $USER` is empty, and no `sleep infinity` or interactive jobs are holding GPUs.
 
