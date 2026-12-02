@@ -427,8 +427,24 @@ Walk the full flow tree at every nesting depth:
 
 ### Phase H — browser walk (optional, needs browser automation)
 
-- Use the LIVE distribution link, not the preview (preview banners change
-  rendering and skip embedded-data population), with a test vendor-ID value.
+- Use the LIVE distribution link with a test vendor-ID value. An inactive
+  survey has no working link, so before activation walk the full Preview
+  from its first page. Full Preview runs the survey flow: randomizers,
+  embedded data, and branches fire as they do for respondents.
+- Block and question previews skip the flow. Embedded data set in the flow
+  renders blank there, so a piped arm term shows as an empty gap, while
+  values that JavaScript inside the block sets still appear. Before
+  reporting a blank pipe as a defect, reproduce it in a full Preview.
+- Preview shows each Timing (page timer) question as a metrics box that
+  says it is not displayed to the respondent. Respondents never see it. A
+  "visible timer" seen in preview is this box, and deleting the timers
+  would lose the per-page timing data.
+- Pace the walk past the speeder cutoff. A scripted walk finishes in a few
+  minutes, trips the `Q_TotalDuration` branch, and exits as a screen-out,
+  so the complete path goes untested. Wait on pages until the elapsed time
+  clears the cutoff, or report that the complete redirect was not
+  exercised. Every exit, preview included, sends a hit to the vendor
+  redirect URL. Announce it.
 - Walk at minimum: one decline (screen-out redirect fires with the ID
   echoed), one complete per language arm (complete redirect fires), one
   mobile-viewport pass (conjoint tables and stacked layouts render without

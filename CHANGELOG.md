@@ -2,6 +2,14 @@
 
 Versions are the `version` field shared by `plugin/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; `plugin/scripts/check.sh` fails if they differ or if this file has no entry for the current version. Earlier history is in commit subjects and in `AUDITS.md`.
 
+## [2.45.1] — 2026-12-02
+
+`qualtrics-ops` corrects what it says about Qualtrics preview, from a pre-launch check of a three-arm conjoint survey. A coauthor reported that the randomized outcome term did not appear and that respondents could see a timer. Neither was a defect in the survey.
+
+- **Full Preview and block preview differ.** Phase H said preview skips embedded-data population. Full Preview runs the survey flow, and on a walk from the first page every arm piped its term. Block and question previews skip the flow, so flow-set embedded data renders blank. JavaScript-set values inside the block still appear. Phase H now says to reproduce a blank pipe in a full Preview before calling it a defect, and to walk the full Preview when the survey is inactive and has no live link.
+- **Timing questions show only in preview.** Preview draws each page timer as a metrics box labeled as hidden from the respondent. The skill now says so, because deleting the timers to fix a "visible timer" loses the per-page timing data.
+- **Pace the walk past the speeder cutoff.** A scripted walk took 226 seconds against a 300-second cutoff and exited through the speeder branch, so the complete redirect went untested and the vendor redirect received a screen-out hit. Phase H now says to wait on pages until the cutoff is cleared, and to announce redirect hits.
+
 ## [2.45.0] — 2026-11-27
 
 Three new skills, on all three platforms. Each was written from primary sources gathered for it and listed in `SOURCES.md`, then run once on a real project by an agent that had not seen it, and revised from what that run found. That is the step `open-text-validation` skipped before 2.40.0.
