@@ -213,7 +213,8 @@ claude --safe-mode -p \
   --permission-mode plan \
   --output-format text \
   --no-session-persistence \
-  "$(< /absolute/path/to/prompt.txt)" \
+  --settings '{"outputStyle":"default"}' \
+  -- "$(< /absolute/path/to/prompt.txt)" \
   > /absolute/path/to/.review-tmp/claude/review-N.md < /dev/null
 
 # GPT cohort

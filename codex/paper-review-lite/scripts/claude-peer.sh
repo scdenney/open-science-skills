@@ -76,9 +76,11 @@ run() {
   cd "$DIR"
   # Read-only consult: plan mode blocks edits, safe mode skips the caller's
   # hooks and plugins, and the session is not saved. The prompt goes after "--"
-  # so that a brief starting with a dash is not read as an option.
+  # so that a brief starting with a dash is not read as an option. The caller's
+  # output style is inherited even in safe mode, so reset it.
   local cmd=(claude --safe-mode -p --model "$MODEL" --permission-mode plan
-             --output-format text --no-session-persistence)
+             --output-format text --no-session-persistence
+             --settings '{"outputStyle":"default"}')
   if [ -n "$EFFORT" ]; then cmd+=(--effort "$EFFORT"); fi
   run_with_timeout "$TIMEOUT" "${cmd[@]}" -- "$PROMPT"
 }

@@ -134,6 +134,7 @@ class Wrappers(unittest.TestCase):
                     args = json.loads(self.record.read_text())['args']
                     self.assertEqual(args[-2:], ['--', brief])
                     self.assertEqual(args[args.index('--permission-mode') + 1], 'plan')
+                    self.assertIn('{"outputStyle":"default"}', args)
                     if code == 0:
                         self.assertEqual(out.read_text(), 'review complete\n')
 

@@ -48,7 +48,10 @@ case "$OUT" in /*) ;; *) OUT="$PWD/$OUT" ;; esac
 WORKDIR="$(cd "$WORKDIR" && pwd -P)"
 mkdir -p "$(dirname "$OUT")"
 
-cmd=(claude --safe-mode -p --model "$MODEL" --permission-mode plan --output-format text --no-session-persistence)
+# The caller's output style is inherited even in safe mode. Reset it: its extra
+# blocks would identify the Claude member in the blinded rounds.
+cmd=(claude --safe-mode -p --model "$MODEL" --permission-mode plan --output-format text --no-session-persistence
+     --settings '{"outputStyle":"default"}')
 [[ -n "$EFFORT" ]] && cmd+=(--effort "$EFFORT")
 cmd+=('Follow the complete committee instructions supplied on stdin. Return only the requested structured response.')
 
