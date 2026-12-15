@@ -742,14 +742,18 @@ def walk_numbers(obj, path, out):
             walk_numbers(v, "%s[%d]" % (path, i), out)
 
 
-def check_numbers(cfg, m, root, rep):
-    cfg = cfg if isinstance(cfg, dict) else {}
-    srcs = cfg.get("source", "")
-    srcs = srcs if isinstance(srcs, list) else [srcs]
-    files = []
-    for s_ in srcs:
+def number_files(cfg, root):
+    """Files named by checks.numbers.source: one path or glob, or a list of them."""
+    srcs, files = cfg.get("source") or [], []
+    for s_ in srcs if isinstance(srcs, list) else [srcs]:
         hits = sorted(root.glob(str(s_))) if any(ch in str(s_) for ch in "*?[") else [rel(root, s_)]
         files.extend(h for h in hits if h.exists())
+    return files
+
+
+def check_numbers(cfg, m, root, rep):
+    cfg = cfg if isinstance(cfg, dict) else {}
+    files = number_files(cfg, root)
     if not files:
         rep.add("numbers", "FAIL", "numbers source not found: %s" % cfg.get("source"))
         return
@@ -1064,8 +1068,10 @@ def sections(m, root):
 
 def input_files(m, root):
     files = [root / MANIFEST_NAME]
-    for p in m.get("sources_of_truth") or []:
-        files.append(rel(root, p))
+    listed = [s.get("file") for s in m.get("sections") or [] if isinstance(s, dict)]
+    for p in (m.get("sources_of_truth") or []) + (m.get("sections_files") or []) + listed:
+        if p:
+            files.append(rel(root, p))
     ch = m.get("checks") or {}
     cit = ch.get("citations") if isinstance(ch.get("citations"), dict) else {}
     for p in cit.get("scan") or []:
@@ -1073,9 +1079,14 @@ def input_files(m, root):
     if cit.get("bib"):
         files.append(rel(root, cit["bib"]))
     num = ch.get("numbers") if isinstance(ch.get("numbers"), dict) else {}
-    if num.get("source"):
-        files.append(rel(root, num["source"]))
-    return sorted({f for f in files if f.exists()})
+    files.extend(number_files(num, root))
+    out = set()
+    for f in files:
+        if f.is_dir():  # a source of truth can be a folder
+            out.update(p for p in f.rglob("*") if p.is_file() and not p.name.startswith(".") and not excluded(p, root, DEFAULT_EXCLUDE))
+        elif f.exists():
+            out.add(f)
+    return sorted(out)
 
 
 def input_hash(m, root):
