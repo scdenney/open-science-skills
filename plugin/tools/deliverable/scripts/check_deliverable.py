@@ -1202,6 +1202,8 @@ def main(argv=None):
                     rep.add("ship", sev, "latest lint (%s) predates the current inputs; rerun deliverable-lint" % name)
                 if v and not v.get("coverage_complete", True):
                     rep.add("ship", sev, "latest lint (%s) has incomplete coverage" % name)
+                if v.get("fast_gate", "passed") != "passed":
+                    rep.add("ship", sev, "latest lint (%s) ran without a passing fast gate (%s)" % (name, v["fast_gate"]))
                 p0 = [f for f in fj.get("findings", []) if f.get("severity") == "P0" and f.get("disposition", "open") == "open"]
                 if p0:
                     rep.add("ship", "FAIL", "%d open P0 finding(s) in %s" % (len(p0), name))
