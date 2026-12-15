@@ -61,6 +61,8 @@ On Codex and Antigravity there is no plugin. Install the skills library instead 
 
 Every skill is model-invocable. Name one, with `/oss:skill-name` in Claude Code, `$skill-name` in Codex, or `/skill-name` in Antigravity, at the start of a message, in the middle of one, or in an earlier turn, or ask for what it does in plain words, and the session reads it into context and runs it. Until then only its description is loaded.
 
+Claude Code caps the list of descriptions at 1 percent of the context window, about 30,000 characters on a model with a 1M-token window. This library uses about 26,000 of them. With other plugins installed the list overflows, and Claude Code then shows the skills you use least by name only. Naming such a skill still works, but a request in plain words may not reach it. To keep every description, add `"skillListingBudgetFraction": 0.02` to your user or project `settings.json`. `/skill-doctor` shows what each skill costs and how often you use it.
+
 The orchestration and delegated-review skills (`orchestrate`, `advisor`, `model-committee` and its chair variants, `diverge --gemini` or `--codex`, and `paper-review-lite --gemini` or `--codex`) start subagents or an external model. Their descriptions tie them to an explicit request; name them rather than leaving a session to infer them, since each one spends tokens on other models.
 
 ---
@@ -155,7 +157,7 @@ The installer links the Antigravity version of a skill where one exists and the 
 
 ## Skills
 
-Every skill in the library is model-invocable. A session loads the skill descriptions, about 6,000 tokens for the full library, and reads a skill’s body only when it runs. Invoke one by name (`/oss:conjoint-design`) anywhere in a message, or ask for what it does in plain words.
+Every skill in the library is model-invocable. A session loads the skill descriptions, about 6,000 tokens for the full library if they fit the [list budget](#how-skills-trigger), and reads a skill’s body only when it runs. Invoke one by name (`/oss:conjoint-design`) anywhere in a message, or ask for what it does in plain words.
 
 Versions before 2.39.0 hid most skills behind `disable-model-invocation: true` to keep that baseline near zero. The flag does more than hide a description: Claude Code rejects the Skill-tool call itself unless `/name` was typed as a standalone token in the current turn, so a skill named mid-message, in an earlier turn, by dictation, or from inside another skill failed with an error and had to be retyped. The descriptions cost less than the failed invocations did. No skill carries the flag now, every Codex twin sets `allow_implicit_invocation: true` (see [`codex/README.md`](codex/README.md)), and `plugin/scripts/check.sh` fails if either side drifts.
 
