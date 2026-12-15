@@ -2,10 +2,6 @@
 # Verify the model and reasoning effort actually running the current Codex turn.
 set -euo pipefail
 
-# Current leads first; the previous generation stays accepted so a session
-# that has not moved to 6.2 is not blocked.
-ASTRA_MODELS="gpt-6.2-astra,gpt-6-astra"
-SOL_MODELS="gpt-6.2-sol,gpt-6.1-sol"
 CODEX_STATE_ROOT="${CODEX_HOME:-$HOME/.codex}"
 THREAD_ID="${CODEX_THREAD_ID:-}"
 
@@ -23,13 +19,15 @@ shopt -u nullglob
 
 [[ ${#session_files[@]} -eq 1 ]] || die "expected exactly one rollout for current thread $THREAD_ID, found ${#session_files[@]}; stop rather than guessing"
 
-python3 - "${session_files[0]}" "$ASTRA_MODELS" "$SOL_MODELS" <<'PY'
+python3 - "${session_files[0]}" <<'PY'
 import json
+import re
 import sys
 
-session_path, astra_models, sol_models = sys.argv[1:]
-astra_models, sol_models = astra_models.split(","), sol_models.split(",")
-allowed_models = (*astra_models, *sol_models)
+# The oldest generation of each tier that may lead. This is a minimum, not a list
+# of IDs, so a session on a new release is not refused until this file is edited.
+MINIMUM = {"astra": (6,), "sol": (6, 1)}
+session_path = sys.argv[1]
 latest = None
 reroute = None
 
@@ -75,15 +73,16 @@ if not model or not effort:
         "stop rather than guessing"
     )
 
-if model not in allowed_models:
+match = re.fullmatch(r"gpt-(\d+(?:\.\d+)*)-(astra|sol)", model)
+if not match or tuple(map(int, match[1].split("."))) < MINIMUM[match[2]]:
     raise SystemExit(
         "orchestrate preflight mismatch: "
-        f"current runtime is {model} at {effort}; supported leads are "
-        f"{', '.join(allowed_models)}. Do not proceed. Ask the operator to select "
+        f"current runtime is {model} at {effort}; supported leads are Astra from GPT-6 on "
+        "and Sol from GPT-6.1 on. Do not proceed. Ask the operator to select "
         "Astra or Sol in /model while keeping the selected reasoning effort, verify with /status, "
         "and invoke $orchestrate again."
     )
 
-mode = "Astra-lead" if model in astra_models else "Sol-lead"
+mode = f"{match[2].capitalize()}-lead"
 print(f"orchestrate preflight OK: {model} at {effort} ({mode} mode)")
 PY
