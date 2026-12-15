@@ -15,7 +15,8 @@
 #   --model ID      default: fable; select a different Claude model explicitly
 #   --effort LEVEL  reasoning effort, passed to claude as --effort LEVEL
 #                   (default: high)
-#   --out FILE      also tee Claude's stdout+stderr here (for background reads)
+#   --out FILE      also tee Claude's stdout+stderr here (for background reads);
+#                   refused if FILE already has content
 #   --prompt TEXT   prompt as a single argument
 #   --prompt-file P read prompt from file P
 #   -               read prompt from stdin
@@ -44,6 +45,8 @@ done
 [ -n "$PROMPT" ] || die "empty prompt rejected"
 
 command -v claude >/dev/null 2>&1 || die "claude CLI not found on PATH"
+# Keep an earlier answer. An empty file left by a failed run can be reused.
+[ ! -s "$OUT" ] || die "output already exists: $OUT"
 
 # Python is already required by the library; enforce the deadline on macOS and
 # Linux alike (GNU `timeout` is not preinstalled on macOS).

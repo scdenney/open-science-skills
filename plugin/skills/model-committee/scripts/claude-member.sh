@@ -45,6 +45,8 @@ if [[ -n "$EFFORT" ]]; then
 fi
 case "$PROMPT_FILE" in /*) ;; *) PROMPT_FILE="$PWD/$PROMPT_FILE" ;; esac
 case "$OUT" in /*) ;; *) OUT="$PWD/$OUT" ;; esac
+# Keep an earlier answer. An empty file left by a failed run can be reused.
+[[ ! -s "$OUT" ]] || die "output already exists: $OUT"
 WORKDIR="$(cd "$WORKDIR" && pwd -P)"
 mkdir -p "$(dirname "$OUT")"
 

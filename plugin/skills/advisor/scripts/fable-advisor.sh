@@ -16,7 +16,8 @@
 #   fable-advisor.sh --check
 #
 #   --prompt-file FILE  the self-contained briefing (task, progress, question)
-#   --out FILE          where Fable's advice is written
+#   --out FILE          where Fable's advice is written; refused if it
+#                        already has content
 #   -C DIR              working dir Fable sees (default: $PWD)
 #   --model ID          model alias or full name (default: fable)
 #   --effort LEVEL      low|medium|high|xhigh|max (default: high, Anthropic's
@@ -68,6 +69,8 @@ command -v claude >/dev/null || die 'Claude Code CLI not found'
 case "$EFFORT" in low|medium|high|xhigh|max) ;; *) die "bad --effort: $EFFORT (low|medium|high|xhigh|max)" ;; esac
 case "$PROMPT_FILE" in /*) ;; *) PROMPT_FILE="$PWD/$PROMPT_FILE" ;; esac
 case "$OUT" in /*) ;; *) OUT="$PWD/$OUT" ;; esac
+# Keep an earlier answer. An empty file left by a failed run can be reused.
+[[ ! -s "$OUT" ]] || die "output already exists: $OUT"
 WORKDIR="$(cd "$WORKDIR" && pwd -P)"
 mkdir -p "$(dirname "$OUT")"
 

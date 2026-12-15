@@ -58,7 +58,7 @@ Weigh the advice as evidence, not authority: primary sources and empirical failu
 ```bash
 "${CLAUDE_SKILL_DIR}/scripts/fable-advisor.sh" \
   --prompt-file <briefing-path> \
-  --out <output-path> \
+  --out <new-output-path> \
   --effort <high|xhigh|max> \
   -C "$PWD"
 ```

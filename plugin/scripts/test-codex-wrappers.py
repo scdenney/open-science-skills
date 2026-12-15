@@ -138,6 +138,22 @@ class Wrappers(unittest.TestCase):
                     if code == 0:
                         self.assertEqual(out.read_text(), 'review complete\n')
 
+    def test_claude_drivers_keep_an_earlier_answer(self):
+        (self.work / 'codex').rename(self.work / 'claude')
+        drivers = sorted(p for tree in ('plugin/skills', 'codex', 'antigravity')
+                         for name in ('claude-peer.sh', 'claude-member.sh', 'fable-advisor.sh')
+                         for p in ROOT.glob(f'{tree}/*/scripts/{name}'))
+        self.assertGreaterEqual(len(drivers), 6)
+        for driver in drivers:
+            for before, code in [('earlier answer', 2), ('', 0)]:
+                with self.subTest(driver=str(driver.relative_to(ROOT)), before=before):
+                    self.clean_run()
+                    (self.work / 'result with spaces.md').write_text(before)
+                    result, out = self.invoke(driver.relative_to(ROOT))
+                    self.assertEqual(result.returncode, code, result.stderr)
+                    self.assertEqual(self.record.exists(), code == 0)
+                    self.assertEqual(out.read_text(), before or 'review complete\n')
+
     def test_runtime_gate_checks_current_thread_and_reroutes(self):
         sessions = self.work / 'sessions/2026/09/05'
         sessions.mkdir(parents=True)
