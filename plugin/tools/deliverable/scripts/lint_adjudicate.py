@@ -41,11 +41,15 @@ def anchor(f):
     if not lines: return None
     q = norm(f.get("quote", ""))
     if not q: return None
-    ln = int(f.get("line") or 0)
-    cand = list(range(max(1, ln - 3), min(len(lines), ln + 3) + 1)) + list(range(1, len(lines) + 1))
-    for n in cand:
-        L = norm(lines[n - 1])
-        if q in L or (len(q) > 25 and L and L in q): return fn, n
+    ln = int((re.match(r"\d+", str(f.get("line") or "")) or ["0"])[0])  # a worker may write "12-14"
+    near, whole = range(max(1, ln - 3), min(len(lines), ln + 3) + 1), range(1, len(lines) + 1)
+    for cand in (near, whole):
+        for span in range(1, 5):  # a quote can run over wrapped lines
+            for n in cand:
+                if q in norm(" ".join(lines[n - 1:n - 1 + span])): return fn, n
+        for n in cand:  # or differ at one end while it holds a whole line
+            L = norm(lines[n - 1])
+            if len(L) > 25 and L in q: return fn, n
     return None
 def relfile(path):
     try: return str(Path(path).resolve().relative_to(D))
