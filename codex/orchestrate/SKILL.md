@@ -24,17 +24,17 @@ Act as the lead orchestrator: own decomposition, coupled decisions, integration,
 
 The mode is detected, not claimed. Plain `$orchestrate` works from either supported session; it cannot change the running model.
 
-## Optional Jev routing (`--route`)
+## Optional Jev routing (--route) and verification (--verify)
 
-`$orchestrate --route <task>` asks Jev for an experimental pre-work plan: which lead and effort, and which workstreams go to Luna or Sol workers, Astra reasoners, or a Claude cross-check. Jev is the default and only supported provider (`--route jev <task>` is equivalent). `--effort auto` is implicit for routing; a user-specified effort or model pins the lead and takes precedence. Parse `--route`, `--verify`, optional provider names, `--model`, and `--effort` from the invocation prefix before the task, so `$orchestrate --route --verify <task>` enables both against the same task. Without `--route`, follow this skill's normal routing rules and make no Jev route call.
+Both options are experimental and opt-in. Without one of them, make **no** Jev call. Naming an option while discussing it is not a request to use it.
 
-After the lead-runtime preflight, when routing is requested, read `${JEV_VERIFIER_HOME:-$HOME/.local/share/oss-experiments/jev-verifier/current}/ROUTE.md` and follow its availability, disclosure, and checkpoint instructions, with `harness: codex`. Use advisory mode for this explicit route request. One request sends only the task's objective, acceptance criteria, and scope constraints; Jev answers six questions about the task, and the runtime maps them to executors locally, so no model name is sent. Report the lead exactly as the preflight verified it, and mark an executor available only where this session can launch it with the requested permissions — inspect the live `spawn_agent` schema and the availability of any CLI path. Record your own plan first, then show the proposed plan beside it and let the user change it before dispatch. Apply `proposed` items; decide `review` items yourself; never launch an `unavailable` item under another executor. For `NOT_CHECKED`, run your own plan and say Jev did not shape it. The recommendation never changes the current lead's model or effort; a different lead requires a new session. Jev routing is an uncalibrated experiment, not proof the plan is optimal.
+- `$orchestrate --route <task>` (or `$orchestrate --route jev <task>`) asks Jev to profile the task and propose a plan before any work starts. Read `${JEV_VERIFIER_HOME:-$HOME/.local/share/oss-experiments/jev-verifier/current}/ROUTE.md`.
+- `$orchestrate --verify <task>` (or `$orchestrate --verify jev <task>`) adds a completion check after the work. Read `${JEV_VERIFIER_HOME:-$HOME/.local/share/oss-experiments/jev-verifier/current}/ORCHESTRATE.md`.
+- `$orchestrate --route --verify <task>` does both. The two are independent and composable: separate runs, separate results, separate claims. A routing recommendation is never evidence that work was completed.
 
-## Optional Jev verification (`--verify`)
+Parse `--route`, `--verify`, a provider name, `--model`, and `--effort` from the front of the request, before the task. They are skill arguments, not flags to any executable. Check the lead first, then follow the runtime file beside this skill. That file is authoritative for what is sent, the commands, and what a result means; `${JEV_VERIFIER_HOME:-$HOME/.local/share/oss-experiments/jev-verifier/current}/README.md` covers installation and credentials. Record your own plan or verdict before you read a Jev result, and show the user the plan before anything launches. The user's `--model` and `--effort` take precedence over a recommendation, and a recommendation cannot switch the model this session is already running on.
 
-`$orchestrate --verify <task>` adds Jev completion verification; `$orchestrate --verify jev <task>` is an explicit equivalent. Jev is the default and only supported provider. Without this option, do not run Jev verification. `--route` and `--verify` are independent and composable: route first, execute, then verify. Neither option is a flag to the Codex executable.
-
-After the lead-runtime preflight, when verification is requested, read `${JEV_VERIFIER_HOME:-$HOME/.local/share/oss-experiments/jev-verifier/current}/ORCHESTRATE.md` and follow its checkpoint instructions alongside this skill. If the shared verifier is missing or credentials are unavailable, report that verification is blocked; never silently substitute a mock or claim a Jev check passed. This opt-in permits the documented, minimized Jev API requests, not arbitrary data export or automated repair.
+If the runtime or `TYPESAFE_API_KEY` is missing, or a call fails, report that option as **blocked** and do the work without it. Never substitute a mock.
 
 ## Model and effort calibration
 

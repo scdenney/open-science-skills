@@ -49,12 +49,12 @@ Store the key once, out of band, in the keychain (macOS Keychain Access, or `sec
 
 ## What the opt-in does and does not authorize
 
-- **Does:** the documented, minimized request to the fixed TypeSafe endpoint — selected task requirements or claim/entry fields, the worker claim, lead observations, and deliberately selected, hash-verified artifact excerpts. `--route` sends the task objective, acceptance criteria, and scope constraints, plus one minimized profile per eligible candidate, in one request each.
-- **Does not:** whole-transcript export, a corpus or bibliography scan, unrelated file reads, automated repair, or any write to your credentials. The Jev request itself launches nothing; after receiving a valid `RECOMMENDED` route, the orchestrator may apply it using Claude's own supported mechanism and within the user's task authorization.
+- **Does:** the documented, minimized request to the fixed TypeSafe endpoint — selected task requirements or claim/entry fields, the worker claim, lead observations, and deliberately selected, hash-verified artifact excerpts. `--route` sends only the task objective, acceptance criteria, and scope constraints, in one request.
+- **Does not:** whole-transcript export, a corpus or bibliography scan, unrelated file reads, automated repair, or any write to your credentials. The Jev request itself launches nothing; after receiving a `PLAN_PROPOSED` route, the orchestrator may apply its `proposed` items using Claude's own supported mechanism and within the user's task authorization.
 
 ### The routing boundary
 
-Jev is never asked about models. One request sends only the task — objective, acceptance criteria, and scope constraints — with no model name, and Jev answers six questions about the work: how hard its hardest judgment is, how much of it is mechanical, whether it parallelizes, whether it is reading-heavy, whether it outlasts the session, and how costly an undetected error would be. The runtime maps those answers to executors through a fixed local table that uses the `fable`, `opus`, and `sonnet` aliases, so a new model release changes nothing on the wire.
+Jev is never asked about models. One request sends only the task — objective, acceptance criteria, and scope constraints — with no model name, and Jev answers six questions about the work: how hard its hardest judgment is, how much of it is mechanical, whether it parallelizes, whether it is reading-heavy, whether it outlasts the session, and how costly an undetected error would be. The runtime maps those answers to executors through a fixed local table that uses the `fable`, `opus`, and `haiku` aliases, so a new model release changes nothing on the wire.
 
 **Claude Code declares which executors it can launch** this session — the premier lead, the fast worker, the deep reasoner, `Workflow`, a spawned peer, and the Codex peer — and reports the running lead as its model line states it. That declaration stays on the machine. An executor the plan needs but the session did not confirm comes back `unavailable`, never swapped for another one; an unclear signal marks its item for review.
 

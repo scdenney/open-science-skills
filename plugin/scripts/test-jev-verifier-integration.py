@@ -14,8 +14,13 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 DOC = ROOT / "docs" / "jev-verifier-claude-code.md"
 BUNDLE = ROOT / "experiments" / "jev-verifier"
-HEADING = "## Optional Jev verification (--verify)"
-ROUTE_HEADING = "## Optional Jev routing (--route)"
+ROUTE_HEADING = "## Optional Jev routing (--route) and verification (--verify)"
+VERIFY_HEADING = "## Optional Jev verification (--verify)"
+HEADINGS = {
+    "orchestrate": ROUTE_HEADING,
+    "fact-check": VERIFY_HEADING,
+    "citation-check": VERIFY_HEADING,
+}
 RUNTIME_DEFAULT = "${JEV_VERIFIER_HOME:-$HOME/.local/share/oss-experiments/jev-verifier/current}"
 # skill -> the shared-runtime file that is authoritative for its contract
 SKILLS = {
@@ -39,9 +44,7 @@ def section_of(text, heading, label):
 class Sections(unittest.TestCase):
     def section(self, skill):
         text = read(ROOT / "plugin" / "skills" / skill / "SKILL.md")
-        self.assertIn(HEADING, text, f"{skill}: no opt-in section")
-        body = text.split(HEADING, 1)[1]
-        return re.split(r"\n## ", body, maxsplit=1)[0]
+        return section_of(text, HEADINGS[skill], skill)
 
     def test_opt_in_syntax_is_claude_native(self):
         for skill in SKILLS:
@@ -121,11 +124,16 @@ class Sections(unittest.TestCase):
 
 
 class RouteSection(unittest.TestCase):
-    """The opt-in routing surface, which orchestrate alone carries."""
+    """The opt-in routing surface, which orchestrate alone carries.
+
+    The skill keeps what decides whether and how to opt in. Everything that
+    matters only after opting in is checked in the runtime file it points to.
+    """
 
     def setUp(self):
         self.skill = read(ROOT / "plugin" / "skills" / "orchestrate" / "SKILL.md")
         self.section = section_of(self.skill, ROUTE_HEADING, "orchestrate")
+        self.route = read(BUNDLE / "ROUTE.md").replace("*", "")
 
     def test_routing_is_offered_by_orchestrate_only(self):
         for skill in set(SKILLS) - {"orchestrate"}:
@@ -156,34 +164,36 @@ class RouteSection(unittest.TestCase):
         self.assertIn("independent and composable", self.section)
         self.assertIn("/oss:orchestrate --route --verify <task>", self.section)
         self.assertIn("never evidence that work was completed", self.section)
-        # And the completion section says the same thing from its own side.
-        verify_section = section_of(self.skill, HEADING, "orchestrate")
-        self.assertIn("separate state, contract, and checkpoint", verify_section)
-        self.assertIn("Parse `--route`, `--verify`", self.skill)
+        self.assertIn("Parse `--route`, `--verify`", self.section)
+        # And the completion contract says the same thing from its own side.
+        verify = read(BUNDLE / "ORCHESTRATE.md")
+        self.assertIn("a routing recommendation does not satisfy a completion check", verify)
 
     def test_jev_profiles_the_task_and_no_model_name_is_sent(self):
-        plain = self.section.replace("*", "")
-        self.assertIn("Jev profiles the task; the plan is built locally", plain)
-        self.assertIn("No model name leaves the machine", plain)
-        self.assertIn("fable`/`opus`/`haiku` aliases", plain)
+        self.assertIn("profile the task", self.section)
+        self.assertIn("The mapping is local arithmetic", self.route)
+        self.assertIn("Nothing about models is sent", self.route)
+        self.assertIn("CLI aliases (`fable`, `opus`, `haiku`)", self.route)
+        # The setup pages carry the same disclosure.
+        self.assertIn("No model name", read(BUNDLE / "README.md"))
+        self.assertIn("with no model name", read(DOC))
 
     def test_availability_is_the_harness_s_and_fails_closed(self):
-        plain = self.section.replace("*", "")
-        self.assertIn("You declare what this session can launch", plain)
-        self.assertIn("comes back `unavailable`", plain)
-        self.assertIn("never launch one under another executor's name", plain)
+        self.assertIn("The availability declaration is yours", self.route)
+        self.assertIn("comes back `unavailable`", self.route)
+        self.assertIn("under another executor's name", self.route)
 
     def test_the_plan_is_shown_before_anything_launches(self):
-        plain = self.section.replace("*", "")
-        self.assertIn("Record your own plan before reading the result", plain)
-        self.assertIn("let the user change it before anything launches", plain)
-        self.assertIn("Apply `proposed` items", plain)
+        self.assertIn("Record your own plan or verdict before you read", self.section)
+        self.assertIn("show the user the plan before anything launches", self.section)
+        self.assertIn("let them edit it before anything launches", self.route)
+        self.assertIn("Apply only `proposed` items", self.route)
 
     def test_user_pins_win_and_the_live_lead_is_not_switchable(self):
         plain = self.section.replace("*", "").replace("`", "")
         self.assertIn("take precedence", plain)
-        self.assertIn("--effort auto is implicit only while routing", plain)
         self.assertIn("cannot switch the model this session is already running on", plain)
+        self.assertIn("`--effort auto`, the default while routing", self.route)
 
     def test_missing_runtime_or_credential_is_blocked(self):
         self.assertIn("TYPESAFE_API_KEY", self.section)
