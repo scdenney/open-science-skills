@@ -294,7 +294,7 @@ This skill covers most in-flow review needs. The heavier [`presubmit`](https://g
 - You want a **standalone deliverable** — a single `report.txt` and optional editor's note, produced outside your Antigravity session. Useful when the review is the product: feedback to a co-author, a pre-print critique, or a final pass before external peer review.
 - You want **resumability + cost tracking** — `presubmit` checkpoints every stage to disk; deleting a stage file forces that stage to re-run. Tracks per-stage API cost.
 - You want a **math audit** — `presubmit` has an optional Mathpix-backed equation audit (`--math`); this skill doesn't.
-- You want a **code-replication audit** — `presubmit` can ingest a replication archive and compare claims against the code (`--code`); this skill stops at the "does the archive look complete" question in Agent 9.
+- You want a **code-replication audit** — `presubmit` can ingest a replication archive and compare claims against the code (`--code-dir`). This skill runs the static package check and reviews the archive's documentation; `results-trace` compares each reported number with the output that produced it.
 
 Trade-off: `presubmit` bills per-token against an Anthropic API key (separate from any subscription). See `presubmit/README.md` for install, cost considerations, and known trade-offs vs. the upstream Gemini implementation.
 
