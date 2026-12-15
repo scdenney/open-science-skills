@@ -63,6 +63,9 @@ respondents** before any margin. At 1,000 respondents the smallest interaction
 detectable with 80% power is about 0.08, twice the SESOI. A design with two
 levels on each attribute would need N_eff ≈ 19,600, or ~1,400 respondents, which
 is four times its own main-effect requirement (Schuessler and Freitag 2020).
+These figures size the contrast among four named cells. The AMIE in the plan
+below is measured from the average over all levels and shrunk by a penalty, so
+its power needs a simulation with `CausalANOVA()`.
 
 **Diagnostic cross-checks:**
 - N_eff at 1,000 respondents = 14,000, above the 9,800 the hardest main-effect
@@ -80,7 +83,7 @@ is four times its own main-effect requirement (Schuessler and Freitag 2020).
 |-------------|-----------------------------------------------------------------------------------------------|-----------|
 | **Primary (locked)**   | AMCE of each of the 4 attributes on forced-choice selection, over uniform distribution, with Benjamini-Hochberg correction across the family of AMCEs. | Core theoretical claims; pre-specification controls family-wise error (Liu and Shiraito 2023; Gelman and Loken 2014; Simmons, Nelson, and Simonsohn 2011). |
 | **Primary (locked)**   | AMCE of "Undocumented" vs. "Documented with visa" has a negative sign and magnitude ≥ 0.04 (SESOI).                                                     | Directional hypothesis on the legal-status attribute. |
-| **Secondary (conditional)** | If the main-effect AMCE for "Unemployed" is statistically significant and negative, estimate the Occupation × Legal Status AMIE via `FindIt::CausalANOVA()` (Egami and Imai 2019). | Underpowered at 1,000 respondents unless the interaction is at least 0.08. Report the estimate with its interval and do not read a null as no interaction. A confirmatory test of a 0.04 interaction needs ~4,200 respondents. |
+| **Secondary (conditional)** | If the main-effect AMCE for "Unemployed" is statistically significant and negative, estimate the Occupation × Legal Status AMIE via `FindIt::CausalANOVA()` (Egami and Imai 2019). | At 1,000 respondents even the four-cell contrast reaches 80% power only at about 0.08, so this stays secondary. Report the AMIE with its interval and do not read a null as no interaction. Simulate power for the AMIE itself before making it confirmatory. |
 | **Secondary (conditional)** | Marginal means (Leeper, Hobolt, and Tilley 2020) reported alongside AMCEs for subgroup visualization across pre-registered respondent ideology tertiles. | Subgroup comparison as robustness. |
 | **Secondary**          | Target-distribution AMCE weighted to match U.S. Census immigrant-stock distribution via `factorEx` (De la Cuesta, Egami, and Imai 2022).                 | External-validity variant of the primary estimand. |
 | **Exploratory**        | `cjbart` heterogeneity scan of IMCEs by respondent covariates (Robinson and Duch 2024); `CRTConjoint` assumption-free factor tests (Ham, Imai, and Janson 2024). | Hypothesis-generating; results labeled exploratory unless moderators were pre-registered. |
