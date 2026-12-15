@@ -2,6 +2,35 @@
 
 Versions are the `version` field shared by `plugin/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; `plugin/scripts/check.sh` fails if they differ or if this file has no entry for the current version. Earlier history is in commit subjects and in `AUDITS.md`.
 
+## [2.47.0] — 2026-12-15
+
+One new skill and a smaller library. Two skills merge into their neighbors, one is archived, ten alias commands are retired, and an experiment that has ended leaves the skill texts. Every skill now exists on all three platforms.
+
+- **New skill: `submission-check`.** It checks a manuscript package against the target journal's current rules before upload, and again when the editorial office sends the package back. It reads the live author pages and records each rule as a dated quotation with a verdict. A bundled script measures the files: words on the journal's own basis, the authors' names in the text, properties, links, file names, and hidden content, leftovers such as unresolved references, and whether the title, abstract, and word count agree from file to file. A check that could not be made is reported as NOT CHECKED. The skill assembles the upload set and drafts the form answers. The authors log in, answer the declarations, and submit.
+- **What the trial runs changed.** Sessions that had not seen the skill tried it before release, on a LaTeX package and a Word package.
+  - The first run listed the failures and kept no record of the other rules. One with a condition dropped out: the caption of a figure must say so if AI tools made it. Every rule now gets a row, and a condition that the files cannot settle becomes a question for the authors.
+  - A rule can stand only inside a template, such as a fixed sentence for the main text. The skill now reads the instructions in a template as rules. It also opens each place that a completed checklist points to, because the text may not be there.
+  - A search of a home page for "closed" and "pause" missed a "winter hiatus", and the record said there was no notice. An empty search no longer counts as evidence that a rule or notice is absent.
+  - One run guessed a wrong name in the settings file, and another read the whole script to find the right ones. The skill now lists them.
+  - Where a publisher refused automated readers, the run kept those rules as NOT CHECKED, used search extracts only as leads, and asked for the page.
+- **`research-grill` is now the interview mode of `research-wayfinder`.** Both skills interviewed the researcher about the same design decisions, from two versions of one list. "Grill me" still starts it. The map template no longer lists a blocked ticket as open.
+- **`vlm-ocr-alice` is now a reference file of `vlm-ocr`.** The skill reads it when a run goes to the cluster.
+- **`presubmit` moves to `archive/claude/`.** It only installed and started a separate command-line tool. The tool still works on its own, and `paper-review-lite` links to it.
+- **Ten alias commands are retired.** The modes are unchanged. Name the mode after the skill:
+
+  | Retired command | Use |
+  |---|---|
+  | `/oss:diverge-codex`, `/oss:diverge-gemini` | `/oss:diverge --codex`, `--gemini` |
+  | `/oss:paper-review-lite-gemini` | `/oss:paper-review-lite --gemini` |
+  | `/oss:model-committee-carbon`, `-astra`, `-sol` | `/oss:model-committee --chair carbon`, `astra`, `sol` |
+  | `/oss:vlm-ocr-evaluation`, `/oss:vlm-ocr-pipeline`, `/oss:post-ocr-cleanup` | `/oss:vlm-ocr evaluate`, `run`, `clean` |
+  | `/oss:fair-check` | `/oss:replication-package`, asking for a FAIR check |
+
+  `verify`, `survey-flow-audit`, `model-committee-opus`, and `paper-review-lite-codex` stay.
+- **The Jev options are gone from `orchestrate`, `citation-check`, and `fact-check`.** The experiment has ended. Its runtime and notes are in `archive/experiments/jev-verifier/`, and 2.46.0 is the last version with `--route` and `--verify`.
+- **The installers remove links to retired skills.** `install-codex.py` and `install-antigravity.py` only added links, so a retired skill left a dead one behind. Run the installer again after this update.
+- **Counts:** 44 Claude skills, 44 shared skills for Codex and Antigravity.
+
 ## [2.46.0] — 2026-12-15
 
 A review of the whole library against the papers it cites, the logged sessions that used it, and the command-line tools as they work in December 2026. It adds no skill and removes none. The two most serious errors were a conjoint power formula that asked for half the sample a design needs, and a referee skill that could start without the user's request.
