@@ -63,6 +63,15 @@ class Verifier(unittest.TestCase):
         self.write('docs/concept.pdf', 'drawing')
         self.assertEqual(self.verify('--run')[1]['crosswalk']['status'], 'pass')
 
+    def test_a_caption_does_not_make_an_item_hand_made(self):
+        self.write('docs/fig01.pdf', 'never rewritten')
+        self.write('master.py', "open('log.txt', 'w').write('x')\n")
+        for caption in ('Conceptual framework', 'Respondents drawn in three waves'):
+            self.write('docs/crosswalk.md', HEAD + f'| 1 | {caption} | `code/fig01.R` | `docs/fig01.pdf` |\n')
+            self.assertEqual(self.verify('--run')[1]['crosswalk']['status'], 'fail')
+        self.write('docs/crosswalk.md', HEAD + '| Figure 1 (conceptual) | Framework | — | `docs/fig01.pdf` |\n')
+        self.assertEqual(self.verify('--run')[1]['crosswalk']['status'], 'pass')
+
     def test_build_analyze_layout(self):
         self.write('build/data/raw.csv', 'x')
         self.write('analyze/data/clean.csv', 'x')

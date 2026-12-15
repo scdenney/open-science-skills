@@ -47,7 +47,12 @@ CRED_PAT = re.compile(
     r"|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}", re.I)
 OUTPUT_PAT = re.compile(r"[\w./-]+\.(?:pdf|png|svg|eps|jpe?g|tiff?|tex|csv|xlsx|docx|rds|html)\b", re.I)
 # Crosswalk rows for items no script writes, as in the template's "hand-drawn; not generated".
-BY_HAND_PAT = re.compile(r"not generated|not re-?run|hand-?(?:drawn|made|formatted)|conceptual|typeset|typed in|drawn in", re.I)
+BY_HAND_PAT = re.compile(r"not generated|not re-?run|hand-?(?:drawn|made|formatted)|typed in|drawn in", re.I)
+# These words mean "made by hand" only in a row that names no script.
+MAYBE_HAND_PAT = re.compile(r"conceptual|typeset", re.I)
+SCRIPT_PAT = re.compile(r"[\w./-]+\.(?:R|py|Rmd|qmd|do|ipynb|sh)\b", re.I)
+# Crosswalk columns that hold the exhibit's own words, which say nothing about how it was made.
+CAPTION_COL_PAT = re.compile(r"caption|label|title", re.I)
 # Crosswalk columns that name code, sources, or captions instead of an output file.
 OTHER_COL_PAT = re.compile(r"script|\bby\b|referenced|source|caption|label|title|\bwhy\b", re.I)
 RULE_PAT = re.compile(r"[\s|:]*-[\s|:-]*")  # the |---|---| line under a table header
@@ -139,19 +144,21 @@ def data_manifest(root):
 
 
 def crosswalk_rows(text):
-    """(row, the part of it that can name an output): table cells by column, or whole lines without a table."""
+    """(row without its caption, the part that can name an output): table cells by column, or whole lines without a table."""
     lines = text.splitlines()
     if not any(line.lstrip().startswith("|") for line in lines):
         return [(line, line) for line in lines]
-    rows, other = [], set()
+    rows, other, captions = [], set(), set()
     for line, following in zip(lines, lines[1:] + [""]):
         if not line.lstrip().startswith("|") or RULE_PAT.fullmatch(line):
             continue
         cells = line.strip().strip("|").split("|")
         if RULE_PAT.fullmatch(following):  # this row is the header
             other = {i for i, c in enumerate(cells) if OTHER_COL_PAT.search(c)}
+            captions = {i for i, c in enumerate(cells) if CAPTION_COL_PAT.search(c)}
             continue
-        rows.append((line, " ".join(c for i, c in enumerate(cells) if i not in other)))
+        rows.append(("|" + "|".join(c for i, c in enumerate(cells) if i not in captions),
+                     " ".join(c for i, c in enumerate(cells) if i not in other)))
     return rows
 
 
@@ -162,7 +169,8 @@ def crosswalk_targets(root):
         if p.exists():
             made, by_hand, no_file = set(), set(), 0
             for row, claim in crosswalk_rows(p.read_text(encoding="utf-8", errors="replace")):
-                files, hand = OUTPUT_PAT.findall(claim), BY_HAND_PAT.search(row)
+                files = OUTPUT_PAT.findall(claim)
+                hand = BY_HAND_PAT.search(row) or (MAYBE_HAND_PAT.search(row) and not SCRIPT_PAT.search(row))
                 (by_hand if hand else made).update(files)
                 no_file += row.lstrip().startswith("|") and not files and not hand
             return sorted(made), sorted(by_hand - made), no_file, name
