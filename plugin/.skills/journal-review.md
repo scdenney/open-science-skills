@@ -31,12 +31,6 @@ Not a long exhaustive issue list, and not a takedown.
 
 ## Setup (do this yourself before launching agents)
 
-**First, the journal's rule on AI in peer review.** Look for it in the request, `context.md`, the invitation, and the review form before you open the manuscript. Reading the manuscript sends its text to the model's provider, so a rule found later is found too late.
-
-- **The material bars AI tools, and the request does not address that:** stop, quote the rule, and say that the review needs an explicit go-ahead.
-- **The user has already decided to go ahead:** do the review, and quote in your final message what the journal asks reviewers to confirm.
-- **No rule in the material:** do the review, and say in your final message that the rule was not found and needs a check before the report is submitted.
-
 1. Identify a slug for the manuscript: `<first-author-surname>_<short-title>_<submission-id>`. Example: `Kim_divided_views_JAS-26-0243`.
 2. Settle the working folder, written `<slug>/` below. Use the one the request names, or the manuscript's own folder if it already holds files for this review. Otherwise create `<slug>/` in the reviews folder the request or `CLAUDE.md` names, or beside the manuscript if neither names one. Leave files you did not create as they are. If `referee_report.md` is already there, the user may have written it: name yours `referee_report_2.md`, and use that name in every later step.
 3. Copy the manuscript PDF in as `manuscript.pdf` if it is not there. Save the editor's invitation letter and the user's notes as `context.md`, adding to an existing one. If the folder or the request includes the journal's review form, answer its items in its own order and treat the report as the comments to the authors.

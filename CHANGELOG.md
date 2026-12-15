@@ -28,6 +28,7 @@ One new skill and a smaller library. Two skills merge into their neighbors, one 
 
   `verify`, `survey-flow-audit`, `model-committee-opus`, and `paper-review-lite-codex` stay.
 - **The Jev options are gone from `orchestrate`, `citation-check`, and `fact-check`.** The experiment has ended. Its runtime and notes are in `archive/experiments/jev-verifier/`, and 2.46.0 is the last version with `--route` and `--verify`.
+- **`journal-review` no longer looks for a journal's rule on AI tools.** The check that 2.46.0 added before the manuscript is opened is removed.
 - **The installers remove links to retired skills.** `install-codex.py` and `install-antigravity.py` only added links, so a retired skill left a dead one behind. Run the installer again after this update.
 - **Counts:** 44 Claude skills, 44 shared skills for Codex and Antigravity.
 
