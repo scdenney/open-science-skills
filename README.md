@@ -315,7 +315,7 @@ Pull requests are welcome. To add a skill:
 3. Mirror the skill to `plugin/.skills/<name>.md`, byte-identical.
 4. Add the shared package at `codex/<name>/` (`SKILL.md` and `agents/openai.yaml`), unless the skill is intentionally platform-specific. Codex and Antigravity both read it, so write it without Codex-only tool names. Add `antigravity/<name>/` only if the body must differ there.
 5. Add sources to `SOURCES.md`.
-6. Update the catalogs and badges. Install check dependencies with `python3 -m pip install -r plugin/scripts/requirements-check.txt`, then run `bash plugin/scripts/check.sh`, `python3 plugin/scripts/test-codex-wrappers.py`, `python3 plugin/scripts/test-gemini-wrappers.py`, `python3 plugin/scripts/test-install-codex.py`, and `python3 plugin/scripts/test-install-antigravity.py`. CI runs all five.
+6. Update the catalogs and badges. Install check dependencies with `python3 -m pip install -r plugin/scripts/requirements-check.txt`, then run `bash plugin/scripts/check.sh` and each `plugin/scripts/test-*.py`. CI runs them all.
 
 ## License
 

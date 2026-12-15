@@ -16,7 +16,8 @@ code execution on this machine. It is off unless asked for, and the calling
 skill must obtain the user's explicit authorization first.
 
 Emits JSON on stdout (--json) or a short human summary, and exits non-zero if
-any check fails, so it can gate a pipeline.
+any check fails, so it can gate a pipeline. A check that could not be made is
+reported as not_checked, never as a pass.
 """
 
 import argparse
@@ -25,14 +26,18 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 import time
 from pathlib import Path
 
-MASTERS = ["master.R", "master.r", "run_all.R", "master.py", "run_all.py", "Makefile"]
-CODE_SUFFIXES = {".R", ".r", ".py", ".Rmd", ".qmd", ".do", ".ipynb"}
+MASTERS = [f"{stem}{ext}" for ext in (".R", ".r", ".py", ".sh", ".do")
+           for stem in ("master", "run_all", "run_replication")] + ["Makefile"]
+CODE_SUFFIXES = {".R", ".r", ".py", ".Rmd", ".qmd", ".do", ".ipynb", ".sh"}
+DATA_DIRS = {"data", "input", "inputs"}
+CROSSWALKS = ("docs/crosswalk.md", "analyze/docs/crosswalk.md", "crosswalk.md", "docs/figure-table-crosswalk.md")
 LOCKFILES = ["renv.lock", "requirements.txt", "environment.yml", "Pipfile.lock", "uv.lock", "DESCRIPTION"]
 SEED_PAT = re.compile(r"set\.seed\s*\(|np\.random\.seed\s*\(|random\.seed\s*\(|default_rng\s*\(|set\s+seed\s", re.I)
 SESSION_PAT = re.compile(r"sessionInfo\s*\(|session_info\s*\(|sessioninfo::|pip\s+freeze|platform\.platform\s*\(", re.I)
@@ -40,11 +45,21 @@ ABS_PAT = re.compile(r"""["'](/(?:Users|home|mnt|media)/[^"']+|[A-Z]:\\\\[^"']+)
 CRED_PAT = re.compile(
     r"(?:api[_-]?key|secret|passwd|password|token|bearer)\s*[=:]\s*[\"'][^\"']{8,}[\"']"
     r"|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}", re.I)
+OUTPUT_PAT = re.compile(r"[\w./-]+\.(?:pdf|png|svg|eps|jpe?g|tiff?|tex|csv|xlsx|docx|rds|html)\b", re.I)
+# Crosswalk rows for items no script writes, as in the template's "hand-drawn; not generated".
+BY_HAND_PAT = re.compile(r"not generated|not re-?run|hand-?(?:drawn|made|formatted)|conceptual|typeset|typed in|drawn in", re.I)
+# Crosswalk columns that name code, sources, or captions instead of an output file.
+OTHER_COL_PAT = re.compile(r"script|\bby\b|referenced|source|caption|label|title|\bwhy\b", re.I)
+RULE_PAT = re.compile(r"[\s|:]*-[\s|:-]*")  # the |---|---| line under a table header
 
 
 def add(findings, ok, check, detail, severity="fail"):
     findings.append({"check": check, "status": "pass" if ok else severity, "detail": detail})
     return ok
+
+
+def not_checked(findings, check, detail):
+    findings.append({"check": check, "status": "not_checked", "detail": detail})
 
 
 def code_files(root):
@@ -108,11 +123,11 @@ def static_checks(root, findings):
 
 
 def data_manifest(root):
+    """Hash every file in the data folders of either layout (compact or build/analyze)."""
     manifest = {}
-    for name in ("data", "Data", "input", "inputs"):
-        d = root / name
-        if not d.is_dir():
-            continue
+    dirs = [d for base in (root, root / "build", root / "analyze") if base.is_dir()
+            for d in sorted(base.iterdir()) if d.is_dir() and d.name.lower() in DATA_DIRS]
+    for d in dirs:
         for p in sorted(d.rglob("*")):
             if p.is_file():
                 h = hashlib.sha256()
@@ -123,61 +138,105 @@ def data_manifest(root):
     return manifest
 
 
+def crosswalk_rows(text):
+    """(row, the part of it that can name an output): table cells by column, or whole lines without a table."""
+    lines = text.splitlines()
+    if not any(line.lstrip().startswith("|") for line in lines):
+        return [(line, line) for line in lines]
+    rows, other = [], set()
+    for line, following in zip(lines, lines[1:] + [""]):
+        if not line.lstrip().startswith("|") or RULE_PAT.fullmatch(line):
+            continue
+        cells = line.strip().strip("|").split("|")
+        if RULE_PAT.fullmatch(following):  # this row is the header
+            other = {i for i, c in enumerate(cells) if OTHER_COL_PAT.search(c)}
+            continue
+        rows.append((line, " ".join(c for i, c in enumerate(cells) if i not in other)))
+    return rows
+
+
 def crosswalk_targets(root):
-    """Filenames the package claims it produces, read from a crosswalk if present."""
-    for name in ("docs/crosswalk.md", "crosswalk.md", "docs/figure-table-crosswalk.md"):
+    """Files the crosswalk says a script writes, files it marks as made by hand, rows naming no file, its path."""
+    for name in CROSSWALKS:
         p = root / name
         if p.exists():
-            text = p.read_text(encoding="utf-8", errors="replace")
-            return sorted(set(re.findall(r"[\w./-]+\.(?:pdf|png|tex|csv|rds|html)", text))), name
-    return [], None
+            made, by_hand, no_file = set(), set(), 0
+            for row, claim in crosswalk_rows(p.read_text(encoding="utf-8", errors="replace")):
+                files, hand = OUTPUT_PAT.findall(claim), BY_HAND_PAT.search(row)
+                (by_hand if hand else made).update(files)
+                no_file += row.lstrip().startswith("|") and not files and not hand
+            return sorted(made), sorted(by_hand - made), no_file, name
+    return [], [], 0, None
+
+
+def absent(claims, files):
+    """Claims with no match in files. A claim matches on its whole path, so a bare name matches anywhere."""
+    paths = ["/" + f for f in files]
+    return [c for c in claims if not any(p.endswith("/" + c.removeprefix("./").lstrip("/")) for p in paths)]
+
+
+def snapshot(folder):
+    return {str(p.relative_to(folder)): (p.stat().st_mtime_ns, p.stat().st_size)
+            for p in folder.rglob("*") if p.is_file()}
 
 
 def execute(root, master, findings, timeout):
     if master is None:
-        add(findings, False, "clean-room-run", "no master script to run")
+        not_checked(findings, "clean-room-run", "no master script to run")
+        return
+    if master.endswith(".do"):
+        not_checked(findings, "clean-room-run", "run Stata yourself: its batch mode exits 0 even when the script fails")
         return
     with tempfile.TemporaryDirectory(prefix="replication-verify-") as tmp:
         dest = Path(tmp) / root.name
-        shutil.copytree(root, dest, ignore=shutil.ignore_patterns(".git", "renv/library", "__pycache__", ".venv"))
-        before = {p for p in dest.rglob("*") if p.is_file()}
+        shutil.copytree(root, dest, ignore=shutil.ignore_patterns(".git", "__pycache__", ".venv"))
+        before = snapshot(dest)
         if master == "Makefile":
             cmd = ["make"]
         elif master.lower().endswith(".r"):
             cmd = ["Rscript", master]
+        elif master.endswith(".sh"):
+            cmd = ["bash", master]
         else:
             cmd = [sys.executable, master]
         if shutil.which(cmd[0]) is None:
-            add(findings, False, "clean-room-run", f"interpreter not installed: {cmd[0]}")
+            not_checked(findings, "clean-room-run", f"interpreter not installed: {cmd[0]}")
             return
         t0 = time.time()
+        # Own process group, so a timeout also stops whatever the master script started.
+        proc = subprocess.Popen(cmd, cwd=dest, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                errors="replace", env={**os.environ, "CI": "1"}, start_new_session=True)
         try:
-            proc = subprocess.run(cmd, cwd=dest, capture_output=True, text=True, timeout=timeout,
-                                  env={**os.environ, "CI": "1"})
+            out, err = proc.communicate(timeout=timeout)
         except subprocess.TimeoutExpired:
+            os.killpg(proc.pid, signal.SIGKILL)
+            proc.communicate()
             add(findings, False, "clean-room-run", f"timed out after {timeout}s")
             return
         secs = round(time.time() - t0, 1)
         ok = proc.returncode == 0
-        tail = (proc.stderr or proc.stdout or "").strip().splitlines()
+        tail = (err or out or "").strip().splitlines()
         add(findings, ok, "clean-room-run",
             f"{' '.join(cmd)} exited {proc.returncode} in {secs}s"
             + ("" if ok else f"; last line: {tail[-1][:200] if tail else '(no output)'}"))
 
-        produced = sorted(str(p.relative_to(dest)) for p in dest.rglob("*") if p.is_file() and p not in before)
-        add(findings, bool(produced), "outputs-produced",
-            f"{len(produced)} new file(s) written" if produced else "the run wrote no new files",
+        # Packages usually ship their outputs, so count files the run rewrote as well as new ones.
+        after = snapshot(dest)
+        written = sorted(f for f, state in after.items() if before.get(f) != state)
+        add(findings, bool(written), "outputs-produced",
+            f"{len(written)} file(s) written or rewritten" if written else "the run wrote no files",
             severity="warn")
 
-        targets, src = crosswalk_targets(root)
-        if targets:
-            names = {Path(p).name for p in produced}
-            missing = [t for t in targets if Path(t).name not in names]
+        made, by_hand, no_file, src = crosswalk_targets(root)
+        if made or by_hand:
+            missing = absent(made, written) + absent(by_hand, after)
             add(findings, not missing, "crosswalk",
-                f"all {len(targets)} outputs in {src} were produced" if not missing
-                else f"{len(missing)} of {len(targets)} missing from the run, first: {missing[0]}")
+                (f"{len(made)} output(s) in {src} were written by the run; {len(by_hand)} made by hand are present"
+                 if not missing else f"{len(missing)} of {len(made) + len(by_hand)} file(s) in {src} "
+                 f"not written by the run, or made by hand and absent: {', '.join(missing[:5])}")
+                + (f"; {no_file} row(s) name no file" if no_file else ""))
         else:
-            add(findings, True, "crosswalk", "no crosswalk found; output coverage NOT CHECKED", severity="warn")
+            not_checked(findings, "crosswalk", f"{src} names no output files" if src else "no crosswalk found")
 
 
 def main():
@@ -196,22 +255,25 @@ def main():
     findings = []
     master = static_checks(root, findings)
     manifest = data_manifest(root)
-    add(findings, True, "data-manifest",
-        f"{len(manifest)} data file(s) hashed" if manifest else "no data directory found", severity="warn")
+    if manifest:
+        add(findings, True, "data-manifest", f"{len(manifest)} data file(s) hashed")
+    else:
+        not_checked(findings, "data-manifest", "no files in a data directory")
     if a.run:
         execute(root, master, findings, a.timeout)
     else:
-        add(findings, True, "clean-room-run", "not run; pass --run to execute (NOT CHECKED)", severity="warn")
+        not_checked(findings, "clean-room-run", "not run; pass --run to execute")
 
     failed = [f for f in findings if f["status"] == "fail"]
-    report = {"root": str(root), "executed": a.run, "verdict": "fail" if failed else "pass",
+    skipped = [f["check"] for f in findings if f["status"] == "not_checked"]
+    report = {"root": str(root), "executed": a.run, "verdict": "fail" if failed else "pass", "not_checked": skipped,
               "findings": findings, "data_manifest": manifest}
     if a.json:
         print(json.dumps(report, indent=2))
     else:
         for f in findings:
-            print(f"  {f['status'].upper():5} {f['check']:18} {f['detail']}")
-        print(f"\nverdict: {report['verdict']} ({len(failed)} failed)")
+            print(f"  {f['status'].upper().replace('_', ' '):11} {f['check']:18} {f['detail']}")
+        print(f"\nverdict: {report['verdict']} ({len(failed)} failed, {len(skipped)} not checked)")
     sys.exit(1 if failed else 0)
 
 

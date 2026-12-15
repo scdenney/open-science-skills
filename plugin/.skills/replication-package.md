@@ -111,11 +111,11 @@ Read everything in the target directory. Grade it against the **Pre-Release Chec
 
 Grading a package by reading it cannot establish whether it reproduces. `scripts/verify_package.py` answers the part reading cannot.
 
-**Static tier, safe to run unasked.** `python3 scripts/verify_package.py --root <dir>` reads files only. It reports whether a seed is set, whether session or environment information is recorded, whether a dependency lockfile exists, whether any absolute path will fail on another machine, whether anything credential-shaped is committed, and a sha256 manifest of the data directory. Fold each result into the Pre-Release Checklist rather than restating it separately.
+**Static tier, safe to run unasked.** `python3 scripts/verify_package.py --root <dir>` reads files only. It reports whether a seed is set, whether session or environment information is recorded, whether a dependency lockfile exists, whether any absolute path will fail on another machine, whether anything credential-shaped is committed, and a sha256 manifest of the data directories. Fold each result into the Pre-Release Checklist rather than restating it separately.
 
-**Execution tier, only on an explicit choice to run.** `--run` copies the package to a temporary directory, executes its master script there, and compares what appeared against the figure-table crosswalk. That executes the package author's code on this machine, and a request for an audit is not authorization to do so. Ask with `AskUserQuestion` (headed `Clean-room run`, naming the master script), offering `Run it now` (state the timeout) and `Skip, record NOT CHECKED`, and say up front that a long or failing run is normal for a package that was never made portable. If the user declines, no master script exists, or the interpreter is missing, record the clean-room run as **NOT CHECKED** in the report.
+**Execution tier, only on an explicit choice to run.** `--run` copies the package to a temporary directory, executes its master script there, and compares the files the run wrote, new or rewritten, with the figure-table crosswalk. That executes the package author's code on this machine, and a request for an audit is not authorization to do so. Ask with `AskUserQuestion` (headed `Clean-room run`, naming the master script), offering `Run it now` (state the timeout) and `Skip, record NOT CHECKED`, and say up front that a long or failing run is normal for a package that was never made portable. If the user declines, no master script exists, or the interpreter is missing, record the clean-room run as **NOT CHECKED** in the report.
 
-Report the script's verdict rather than re-deriving it. A failure on `crosswalk` means the package claims outputs its own code did not produce, which is a blocking issue.
+Report the script's verdict rather than re-deriving it. A failure on `crosswalk` means that the package claims outputs its own code did not write, or lists a hand-made item that is not in the package. Either is a blocking issue. A `NOT CHECKED` line is a gap to report, not a pass.
 
 ### Step 7. FAIR block — inventory research objects
 
@@ -360,7 +360,7 @@ cat(
 ```markdown
 # Figure and Table Crosswalk
 
-In paper order. Every figure and table in the article and supplementary information must appear in this table. Mark conceptual or hand-made items explicitly.
+In paper order. Every figure and table in the article and supplementary information must appear in this table. Mark conceptual or hand-made items `not generated`, so the verifier looks for the file instead of expecting a script to write it.
 
 | # | Type | Label / Caption (short) | Script | Output path |
 |---|------|-------------------------|--------|-------------|
