@@ -240,7 +240,7 @@ Defenses, for every delegation:
 - **A headless `agy` run edits files unless plan mode is on.** `agy-peer.sh` always sets it; never call `agy -p` bare for a consult, and never add `--disable-slash-commands`, which silently turns plan mode off. The driver stages the prompt in a file because `agy -p` does not read stdin.
 - **Gemini effort is in the slug.** `gemini-4-carbon-high` is the default and Carbon's ceiling; `--model gemini-4-carbon-medium` suits a bounded consult. An unknown slug fails instead of falling back, and the response envelope does not report which model ran.
 - **`codex exec` hangs without `< /dev/null`**, even with the prompt passed as an argument. `codex-peer.sh` always redirects it; never call `codex exec` bare in a background job.
-- **Codex effort follows `--mode`**: `consult` runs at `high`, `cross-check` and `implement` at `xhigh`; `--effort` overrides one call. `--out` refuses an existing path. The default timeout is 600 s.
+- **Codex effort follows `--mode`**: `consult` runs at `high`, `cross-check` and `implement` at `xhigh`; `--effort` overrides one call. `--out FILE` holds the final answer and `FILE.log` the transcript; both must be new paths. The default timeout is 600 s.
 - **Verify the Codex runtime from CLI metadata**, not by asking the model to name itself. If `gpt-6.2-astra` is unavailable, report it and use only a replacement the user accepts; `--model gpt-6.2-sol` is the cheaper option for a bounded consult.
 - **Use the helper next to this skill.** An older hand-installed copy under `~/.claude/skills/` can shadow the plugin and lack model pins; inspect it before replacing anything.
 - **Keep your context lean.** Consume a subagent's final message, not its transcript file.

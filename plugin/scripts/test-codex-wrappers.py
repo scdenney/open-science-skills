@@ -58,7 +58,7 @@ class Wrappers(unittest.TestCase):
         return result, out
 
     def clean_run(self):
-        for p in (self.work / 'result with spaces.md', self.record):
+        for p in (self.work / 'result with spaces.md', self.work / 'result with spaces.md.log', self.record):
             p.unlink(missing_ok=True)
 
     def test_defaults_overrides_and_literal_prompt(self):
@@ -84,7 +84,8 @@ class Wrappers(unittest.TestCase):
                     self.assertEqual(args[args.index('--sandbox') + 1], 'read-only')
                     if 'codex-peer' in wrapper:
                         self.assertEqual(call['stdin'], '')
-                        self.assertEqual(args[-1], self.brief.read_text().rstrip('\n'))
+                        self.assertEqual(args[-2:], ['--', self.brief.read_text().rstrip('\n')])
+                        self.assertTrue(Path(f'{out}.log').exists())
                     else:
                         self.assertEqual(call['stdin'], self.brief.read_text())
                     self.assertEqual(out.read_text(), 'review complete\n')
@@ -107,14 +108,11 @@ class Wrappers(unittest.TestCase):
     def test_failures_and_timeouts_do_not_publish_final_results(self):
         for wrapper in WRAPPERS:
             for mode, code in [('failure', 7), ('timeout', 124), ('empty', 2)]:
-                if 'codex-peer' in wrapper and mode == 'empty':
-                    continue  # Peer output is a transcript, not a final-message contract.
                 with self.subTest(wrapper=wrapper, mode=mode):
                     self.clean_run()
                     result, out = self.invoke(wrapper, '--timeout', '1', mode=mode)
                     self.assertEqual(result.returncode, code, result.stderr)
-                    if 'codex-peer' not in wrapper:
-                        self.assertFalse(out.exists())
+                    self.assertFalse(out.exists())
                     self.assertEqual(list(self.work.glob('.codex-result.*')), [])
 
     def test_implement_mode_is_explicit(self):

@@ -6,16 +6,15 @@
 #   implement           — workspace-write. Let Codex edit files in a directory.
 #
 # VERIFIED pattern (this is the whole reason the wrapper exists):
-#   codex exec --sandbox <mode> --skip-git-repo-check -C <dir> "<prompt>" < /dev/null
+#   codex exec --sandbox <mode> --skip-git-repo-check -C <dir> -- "<prompt>" < /dev/null
 # The `< /dev/null` is LOAD-BEARING: without it, codex exec prints
 # "Reading additional input from stdin..." and hangs forever even when the
-# prompt is passed as an argument. `timeout` is a second backstop.
+# prompt is passed as an argument. The timeout is a second backstop. The `--`
+# lets a brief start with a dash, as one with YAML front matter does.
 #
-# The orchestrator runs this via the Bash tool with run_in_background:true so a
-# long Codex turn does not block the loop — then reads the --out file when the
-# task-notification fires. For the high-stakes path, launch this AND a
-# deep-reasoner (Opus) subagent on the SAME prompt in one message, blind to
-# each other, then synthesize.
+# A long Codex turn is run in the background, and its --out file is read when the
+# turn ends. That file holds Codex's answer only. The transcript, which can reach
+# hundreds of KB, goes to FILE.log; read it only to diagnose a failed run.
 #
 # Usage:
 #   codex-peer.sh [--mode consult|cross-check|implement] [-C DIR] [--timeout SEC]
@@ -28,7 +27,7 @@
 #   --timeout SEC   hard kill after SEC seconds (default: 600)
 #   --model ID      default: gpt-6.2-astra; use gpt-6.2-sol for cheaper bounded work
 #   --effort LEVEL  low|medium|high|xhigh|max for Astra; overrides the mode default above
-#   --out FILE      also tee Codex's stdout+stderr here (for background reads)
+#   --out FILE      write the final answer here and the transcript to FILE.log; neither may exist yet
 #   --prompt TEXT   prompt as a single argument
 #   --prompt-file P read prompt from file P
 #   -               read prompt from stdin (the wrapper handles the /dev/null dance)
@@ -99,17 +98,32 @@ EFFORT="${EFFORT:-$DEFAULT_EFFORT}"
 case "$EFFORT" in none|low|medium|high|xhigh|max) ;; *) die "bad --effort: $EFFORT" ;; esac
 [[ "$MODEL" != *-astra || "$EFFORT" != none ]] || die 'Astra does not support effort none'
 
-run(){
+run(){  # extra arguments are codex exec options
   # `< /dev/null` is mandatory: prompt is already captured above; feeding
   # /dev/null gives codex an immediate EOF on stdin so it does not block.
-  local cmd=(codex exec --model "$MODEL" -c "model_reasoning_effort=$EFFORT" --sandbox "$SANDBOX" --skip-git-repo-check -C "$DIR" "$PROMPT")
+  local cmd=(codex exec --model "$MODEL" -c "model_reasoning_effort=$EFFORT" --sandbox "$SANDBOX" --skip-git-repo-check -C "$DIR" "$@" -- "$PROMPT")
   run_with_timeout "$TIMEOUT" "${cmd[@]}" < /dev/null
 }
 
 if [ -n "$OUT" ]; then
+  case "$OUT" in /*) ;; *) OUT="$PWD/$OUT" ;; esac
+  LOG="$OUT.log"
+  [ ! -e "$OUT" ] && [ ! -L "$OUT" ] || die "output already exists: $OUT"
   mkdir -p "$(dirname "$OUT")"
-  (set -o noclobber; : > "$OUT") || die "output already exists or cannot be created: $OUT"
-  run 2>&1 | tee -a "$OUT"
+  (set -o noclobber; : > "$LOG") || die "log already exists or cannot be created: $LOG"
+  RESULT_DIR="$(mktemp -d "$(dirname "$OUT")/.codex-result.XXXXXX")"
+  trap 'rm -rf "$RESULT_DIR"' EXIT
+  CODE=0
+  run --output-last-message "$RESULT_DIR/answer.md" > "$LOG" 2>&1 || CODE=$?
+  if [ "$CODE" -ne 0 ]; then
+    tail -n 5 "$LOG" >&2
+    echo "codex-peer: Codex exited $CODE (124 is a timeout); transcript: $LOG" >&2
+    exit "$CODE"
+  fi
+  [ -s "$RESULT_DIR/answer.md" ] || die "Codex returned no final message; transcript: $LOG"
+  # link(2) fails if another run has claimed OUT, preserving that run's result.
+  python3 -c 'import os, sys; os.link(sys.argv[1], sys.argv[2])' "$RESULT_DIR/answer.md" "$OUT" || die "cannot publish output without replacing an existing file: $OUT"
+  cat "$OUT"
 else
   run
 fi
