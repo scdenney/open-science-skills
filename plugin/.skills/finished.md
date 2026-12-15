@@ -10,7 +10,7 @@ Write down what the next session would otherwise have to rediscover. The record 
 
 ## 0. Defer to the repository first
 
-`Glob` for `.claude/commands/*finish*.md` and `.claude/commands/*wrap*.md` — the patterns catch variants such as `finished.md` or `wrap-up.md`. If one matches, `Read` it, follow its instructions instead of the steps below, and say which file you used. Otherwise continue here.
+`Glob` for `*finish*` and `*wrap*` as `.claude/skills/<pattern>/SKILL.md` and `.claude/commands/<pattern>.md` — the patterns catch variants such as `finished.md` or `wrap-up.md`. If one matches, `Read` it, follow its instructions instead of the steps below, and say which file you used. Otherwise continue here.
 
 ## 1. Learn the project's conventions
 
