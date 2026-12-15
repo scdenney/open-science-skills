@@ -60,7 +60,7 @@ Statistical fit does not show that a topic measures what its label claims. Valid
 - Label topics descriptively ("economic contribution concerns"), from both word lists and documents. Write each label with a one-sentence definition so the labels work as a codebook others can apply.
 - Test the labels against human coders. Have coders blind to the model assign a random sample of documents to the labeled topics (or to none) and report agreement with the model's dominant topic, using Krippendorff's α or κ (Krippendorff 2019; Landis & Koch 1977). Human word-intrusion and topic-intrusion tasks test whether topics are interpretable at all (Chang et al. 2009). Low agreement means the labels or K need revision before any substantive claim.
 - Estimate covariate effects on prevalence with `estimateEffect()` and plot them with confidence intervals (Roberts et al. 2014). When testing many topics against a treatment, report FDR or similar corrections alongside uncorrected estimates.
-- Guard against spurious treatment effects with `permutationTest()`, which reassigns one binary covariate at random, refits the model, and shows how large an effect chance alone produces (Roberts, Stewart & Tingley 2014; 2019). Run it once per two-arm contrast. It draws a new value for each document independently at the observed share, so it does not reproduce a blocked or clustered assignment. For those designs, write the loop yourself and permute within blocks or by cluster, including by respondent when one person wrote several documents.
+- Guard against spurious treatment effects with `permutationTest()`, which reassigns one binary covariate at random, refits the model, and shows how large an effect chance alone produces (Roberts, Stewart & Tingley 2014; 2019). It accepts only a numeric 0/1 treatment and stops on a factor. For each two-arm contrast, keep those two arms, code the treatment 0/1, and refit the model before testing. It draws a new value for each document independently at the observed share, so it does not reproduce a blocked or clustered assignment. For those designs, write the loop yourself and permute within blocks or by cluster, including by respondent when one person wrote several documents.
 - For construct validation in survey experiments, check whether topics tied to the intended construct rise among respondents exposed to the relevant treatment. A null is *suggestive* of a construct-validity problem, not proof: first rule out low power, a K that splits or merges the construct topic, a content-covariate effect (the treatment changed *how* the topic was framed, not *whether* it was discussed), and preprocessing that dropped construct vocabulary.
 
 ### 7. Robustness
@@ -90,7 +90,7 @@ Statistical fit does not show that a topic measures what its label claims. Valid
 - [ ] Topics interpreted from probability and FREX words plus `findThoughts()` documents, and labeled with definitions
 - [ ] Topic labels validated against blind human coding with agreement reported (Grimmer & Stewart 2013)
 - [ ] Prevalence effects from `estimateEffect()` with confidence intervals and multiple-comparison adjustment
-- [ ] `permutationTest()` run for each two-arm contrast, or a permutation that follows the blocked or clustered assignment
+- [ ] `permutationTest()` run for each two-arm contrast on a model refitted with a 0/1 treatment, or a permutation that follows the blocked or clustered assignment
 - [ ] Robustness: neighboring K, preprocessing variants, covariate structure, `topicCorr()`
 - [ ] Discovery vs. confirmation stated; confirmatory prevalence hypotheses pre-registered where feasible
 - [ ] Seed, initialization, convergence, `stm` version, session info, and replication materials archived
@@ -124,8 +124,9 @@ candidates <- selectModel(prepped$documents, prepped$vocab, K = k_chosen,
 plotModels(candidates)
 fit <- candidates$runout[[1]]  # replace 1 with the run you chose from the plot
 
-# (d) Treatment effects on prevalence (Section 6); follow with a permutation test
-# (permutationTest needs a two-level treatment) and topicCorr.
+# (d) Treatment effects on prevalence (Section 6); follow with topicCorr and a
+# permutation test. permutationTest() needs a numeric 0/1 treatment, so refit on
+# two arms at a time first.
 effects <- estimateEffect(1:k_chosen ~ treatment_arm, fit,
                           metadata = prepped$meta, uncertainty = "Global")
 summary(effects)
