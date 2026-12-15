@@ -54,5 +54,5 @@ One worker (Claude: `model: "opus"`, `effort: "high"`; Codex: `gpt-6.3-astra` at
 ## Notes
 
 - `sci-edit manuscript` is the serial, guarded path for fixes; never put the whole deliverable into one rewrite prompt.
-- `paper-review-lite` fans out over review dimensions and `presubmit` runs the adversarial pipeline; both are for a manuscript at a submission milestone. This skill is the cheaper, section-anchored pass for any deliverable at any milestone, and it feeds them: run it first.
+- `paper-review-lite` fans out over review dimensions, for a manuscript at a submission milestone. This skill is the cheaper, section-anchored pass for any deliverable at any milestone, and it feeds that review: run it first.
 - The author reacts by dictating into `inbox/` and running `deliverable-intake`; accepted findings become tasks, rejected ones go under `Rejected findings` in the declared wiki's `08-open-questions.md` so they are not raised again.

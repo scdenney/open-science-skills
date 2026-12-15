@@ -1,6 +1,6 @@
 ---
 name: journal-review
-description: "Draft a referee report on someone else's manuscript for a journal editor, using a claim ledger, five adversarial finders, a Blue Team that tests their evidence in both directions, a Chief Reviewer synthesis, a Tone Guard legal pass, and a quote check. Use when the user has been asked to referee a manuscript; self-audits go to paper-review-lite or presubmit, author responses to referee-response."
+description: "Draft a referee report on someone else's manuscript for a journal editor, using a claim ledger, five adversarial finders, a Blue Team that tests their evidence in both directions, a Chief Reviewer synthesis, a Tone Guard legal pass, and a quote check. Use when the user has been asked to referee a manuscript; self-audits go to paper-review-lite, author responses to referee-response."
 ---
 
 # Journal Article Peer Review
@@ -383,6 +383,6 @@ Save as `<slug>/editor_confidential.md`.
 
 ## When NOT to use this skill
 
-- **Self-audit of your own draft.** Use `paper-review-lite` or the heavier external `presubmit` CLI.
+- **Self-audit of your own draft.** Use `paper-review-lite`.
 - **Papers outside your expertise, or paper types the finders do not fit.** See "When to skip a finder agent" above; for a literature you do not know, decline the review.
 - **Conflicts.** If you know the authors personally, sit on a committee with them, or have a citation/funding relationship, the workflow cannot sanitize that.

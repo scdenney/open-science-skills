@@ -461,4 +461,4 @@ If paper source files cannot be included publicly, document whether they were us
 - `methods-reporting` — for DA-RT, TOP, JARS, and CONSORT integration, so the methods section reports what the package documents.
 - `text-classification`, `topic-modeling`, `vlm-ocr` — when FAIRness depends on prompts, models, corpora, or other derived computational objects.
 - `research-repo` — for the surrounding project repository rather than the publication archive.
-- `paper-review-lite` or `presubmit` — for full pre-submission review after the audit's fixes are made.
+- `paper-review-lite` — for full pre-submission review after the audit's fixes are made.

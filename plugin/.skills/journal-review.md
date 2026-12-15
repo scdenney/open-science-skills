@@ -1,6 +1,6 @@
 ---
 name: journal-review
-description: Drafts a referee report for a journal editor. Builds a ledger of the manuscript's load-bearing claims, runs five parallel adversarial finders against it (Breaker, Butcher, Shredder, Void, Situator), has a Blue Team test their evidence in both directions and rule on each claim, then writes a recommendation, claim-and-design summary, three to six decision-driving concerns tied to the claims they reach, additional concerns, and a revision plan, followed by a Tone Guard legal pass, a quote check, and an optional confidential editor note. Use when the user has been asked to referee a manuscript. Self-audits go to paper-review-lite or presubmit, and author responses go to referee-response.
+description: Drafts a referee report for a journal editor. Builds a ledger of the manuscript's load-bearing claims, runs five parallel adversarial finders against it (Breaker, Butcher, Shredder, Void, Situator), has a Blue Team test their evidence in both directions and rule on each claim, then writes a recommendation, claim-and-design summary, three to six decision-driving concerns tied to the claims they reach, additional concerns, and a revision plan, followed by a Tone Guard legal pass, a quote check, and an optional confidential editor note. Use when the user has been asked to referee a manuscript. Self-audits go to paper-review-lite, and author responses go to referee-response.
 argument-hint: '[path to manuscript PDF, plus target journal and any editor''s-letter notes]'
 context: fork
 ---
@@ -398,6 +398,6 @@ Save as `<slug>/editor_confidential.md`.
 
 ## When NOT to use this skill
 
-- **Self-audit of your own draft.** Use `/paper-review-lite` (in-session, free) or `/presubmit` (heavier, billed per token to an API key).
+- **Self-audit of your own draft.** Use `paper-review-lite`.
 - **Papers outside your expertise, or paper types the finders do not fit.** See "When to skip a finder agent" above; for a literature you do not know, decline the review.
 - **Conflicts.** If you know the authors personally, sit on a committee with them, or have a citation/funding relationship, the workflow cannot sanitize that.

@@ -29,7 +29,7 @@ Use a new output path or directory for each run; preserve earlier results and ex
 
 ## Heritage and scope
 
-An 11-sub-agent pre-submission review that runs inside a Claude Code session — no extra install, billable against your Claude Code plan. Nine parallel dimension agents find issues, two cross-checkers verify each finding against the manuscript before it reaches the report, and the orchestrator synthesizes. This is the Claude-Code-native counterpart to [`presubmit`](https://github.com/scdenney/presubmit), our port of the [reviewer2](https://github.com/isitcredible/reviewer2) adversarial peer-review pipeline, and it inherits that lineage's two commitments: a critical-reviewer posture, and a verification cascade that drops any finding not pinned to a quoted passage. It is the fast in-flow check, not the full pipeline — see the last section for when to reach for `presubmit` instead. The claim ledger, the burden rule, the robustness-sentence check, and Agent 10's two-direction check are adapted from the same author's successor suite, [`research_skills`](https://github.com/isitcredible/research_skills) (MIT); the target-parameter check, the cheap-shot test, and the mechanism audit come from reviewer2's final release (v2.0.0).
+An 11-sub-agent pre-submission review that runs inside a Claude Code session — no extra install, billable against your Claude Code plan. Nine parallel dimension agents find issues, two cross-checkers verify each finding against the manuscript before it reaches the report, and the orchestrator synthesizes. This is the Claude-Code-native counterpart to [`presubmit`](https://github.com/scdenney/presubmit), our port of the [reviewer2](https://github.com/isitcredible/reviewer2) adversarial peer-review pipeline, and it inherits that lineage's two commitments: a critical-reviewer posture, and a verification cascade that drops any finding not pinned to a quoted passage. It is the fast in-flow check, not the full pipeline. The claim ledger, the burden rule, the robustness-sentence check, and Agent 10's two-direction check are adapted from the same author's successor suite, [`research_skills`](https://github.com/isitcredible/research_skills) (MIT); the target-parameter check, the cheap-shot test, and the mechanism audit come from reviewer2's final release (v2.0.0).
 
 Two modes share one specification. The default mode runs the whole review inside one model family. **Cross-model mode** runs the same nine dimensions once per model family and has each family's findings verified by another: `--gemini` pairs Claude with Gemini 4 Carbon, `--codex` pairs Claude with GPT-6.3 Astra, and both together run three cohorts. Everything through § 4 applies to both modes; the cross-model section at the end adds only what is specific to running more than one model family.
 
@@ -443,21 +443,12 @@ If a requested cohort cannot run, run the others and name the missing one at the
 - [ ] Adjudication produces one entry per underlying issue, each retained Critical / Recommended issue carrying a confidence label and a file path with line number, or a section name.
 - [ ] `.review-tmp/` deleted after the final report was delivered, unless the user asked to keep it.
 
-## When to reach for `presubmit` instead
-
-This skill covers most in-flow review needs. The heavier [`presubmit`](https://github.com/scdenney/presubmit) Python CLI runs more than 30 stages and is the right tool when:
-
-- You want **full adversarial pressure** — a dedicated Red Team whose personas (Breaker, Butcher, Shredder, Collector, Void) each attack the paper from a different angle, a Blue Team defence, separate numbers/fact-check/citation-verification cascades, and a legal pass; this skill compresses that into Agent 1 plus the two cross-checkers.
-- You want a **standalone deliverable** — a single `report.txt` and optional editor's note, produced outside your Claude Code session. Useful when the review is the product: feedback to a co-author, a pre-print critique, or a final pass before external peer review.
-- You want **resumability + cost tracking** — `presubmit` checkpoints every stage to disk; deleting a stage file forces that stage to re-run. Tracks per-stage API cost.
-- You want a **math audit** — `presubmit` has an optional Mathpix-backed equation audit (`--math`); this skill doesn't.
-- You want a **code-replication audit** — `presubmit` can ingest a replication archive and compare claims against the code (`--code-dir`). This skill runs the static package check and reviews the archive's documentation; `results-trace` compares each reported number with the output that produced it.
-
-Trade-off: `presubmit` bills per-token against an Anthropic API key (separate from your Claude Code subscription). See `presubmit/README.md` for install, cost considerations, and known trade-offs vs. the upstream Gemini implementation.
+## Choosing a mode
 
 | Mode | Adversarial depth | Cost | When |
 |-------|-------------------|------|------|
 | Default | Single-model, 11 agents, in-session verification cascade | Lightest | Fast in-flow review during writing |
 | `--gemini` or `--codex` | Cross-model, 18 agents plus 4 cross-checks, dual verification cascade | ~2× the calls of the default mode | Before submission, when you want a second model family's blind spots |
 | `--gemini --codex` | Three blind cohorts, 27 agents plus 6 ring cross-checks | ~3× the calls of the default mode, across three providers | The highest-stakes submission, when a third family is worth the cost |
-| [`presubmit`](https://github.com/scdenney/presubmit) | 30+ stages, dedicated Red Team personas, Blue Team defence, math and code-replication audits, resumable, cost-tracked | Heaviest, separate Anthropic API key | The review is the deliverable. Co-author feedback, pre-print critique, final pre-submission pass. |
+
+For a heavier run outside this library, the standalone [`presubmit`](https://github.com/scdenney/presubmit) CLI puts a manuscript through more than 30 adversarial stages. It bills per token to an Anthropic API key. It is the better tool when the review itself is the deliverable, or when you need an equation audit (`--math`), a comparison of claims with replication code (`--code-dir`), or a run that resumes from saved stages.

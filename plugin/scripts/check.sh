@@ -65,7 +65,7 @@ shared = {p.parent.name for p in Path("codex").glob("*/SKILL.md")}
 overrides = {p.parent.name for p in Path("antigravity").glob("*/SKILL.md")}
 assert overrides <= shared, f"antigravity override without a shared skill: {sorted(overrides - shared)}"
 # Skills that ship on one side by decision. Anything else missing a twin is drift.
-CLAUDE_ONLY = {"presubmit"}
+CLAUDE_ONLY = set()
 SHARED_ONLY = set()
 assert claude - shared == CLAUDE_ONLY, f"Claude skills without a shared twin: {sorted(claude - shared - CLAUDE_ONLY)}; stale exceptions: {sorted(CLAUDE_ONLY - (claude - shared))}"
 assert shared - claude == SHARED_ONLY, f"shared skills without a Claude twin: {sorted(shared - claude - SHARED_ONLY)}"

@@ -40,13 +40,13 @@ AGENTS.md  (CLAUDE.md -> symlink)    rules only, with a "Deliverable pipeline" p
 
 ## Kind profiles
 
-One file per kind in the toolchain's `kinds/` (`$DTOOL/kinds/`, see the skills) contains the interview questions beyond the common five, manifest defaults, lint questions that `lint_prepare.py` appends, the ship step, and related skills. A talk asks about the slot and what stays off the slides. It ships to a URL. A paper asks about the venue and the pre-registration. It ships through `paper-review-lite` and `presubmit`. A module asks about the calendar and students. It ships per session without a required lint. A chapter answers to the book map. A review answers to the manuscript version it read.
+One file per kind in the toolchain's `kinds/` (`$DTOOL/kinds/`, see the skills) contains the interview questions beyond the common five, manifest defaults, lint questions that `lint_prepare.py` appends, the ship step, and related skills. A talk asks about the slot and what stays off the slides. It ships to a URL. A paper asks about the venue and the pre-registration. It ships through `paper-review-lite`. A module asks about the calendar and students. It ships per session without a required lint. A chapter answers to the book map. A review answers to the manuscript version it read.
 
 ## Integration with the rest of the library
 
 | Kind | Before drafting | While drafting | Before shipping |
 |---|---|---|---|
-| paper | `research-grill`, `research-wayfinder`, `pre-registration-writing` | `paper-tex`, `figures`, `tables`, `sci-edit manuscript` | `deliverable-lint`, then `citation-check`, `fact-check`, `methods-reporting`, `paper-review-lite`, `presubmit`, `replication-package` |
+| paper | `research-grill`, `research-wayfinder`, `pre-registration-writing` | `paper-tex`, `figures`, `tables`, `sci-edit manuscript` | `deliverable-lint`, then `citation-check`, `fact-check`, `methods-reporting`, `paper-review-lite`, `replication-package` |
 | talk | the deck template (`resources/deck-template/`) | `figures` | `deliverable-lint` |
 | module | `research-repo` for a corpus companion | `sci-edit` for guides | `deliverable-lint` (optional), the site's own CI |
 | review | `journal-review` | `sci-edit lint` | `deliverable-lint` |
