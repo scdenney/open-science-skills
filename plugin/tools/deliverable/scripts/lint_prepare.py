@@ -18,6 +18,7 @@ call this before launching finders; lint_adjudicate.py consumes the result.
 import argparse, datetime as dt, json, os, re, subprocess, sys
 from pathlib import Path
 import yaml
+from check_deliverable import CITE_LATEX, CITE_PANDOC_KEY
 
 VOICE_CANDIDATES = [Path.home() / ".claude/skills/sci-edit/voice.md",
                     Path.home() / "Documents/GitHub/resources/writing-toolkit/voice.md",
@@ -31,6 +32,12 @@ def voice_summary():
             if rules:
                 return "Voice rules (%s; slide text is fragmentary by design, judge sentences and notes):\n" % p + "\n".join("- " + r for r in rules)
     return None
+
+def cited_keys(text):
+    text = re.sub(r"(?m)^@\S+\s*$", "", text)  # field names in a content-keys file
+    keys = {k.strip() for group in CITE_LATEX.findall(text) for k in group.split(",")}
+    keys.update(re.findall(r"(?<![\w@.])" + CITE_PANDOC_KEY.pattern, text))  # [@key] and bare @key, not an address
+    return sorted(keys - {"", "*"})
 
 def reserve(root):
     today = dt.date.today().isoformat(); base = root / "checks"; base.mkdir(exist_ok=True)
@@ -116,15 +123,21 @@ def main():
         prev, nxt = opening(k - 1), opening(k + 1)
         cs = [c for c in cites if (c.get("file") or "").endswith(s["file"].split("/")[-1]) and lo <= (c.get("line") or 0) <= hi]
         cstat = "\n".join("- line %s: %s: %s" % (c.get("line"), c.get("status"), c.get("msg")) for c in cs) or "- no citation problems reported by the gate in this section"
+        cstat += "\n(A citation the gate resolved is not listed; treat unlisted citations as resolved.)"
+        if not cites: cstat = "- the gate did not check citations in this run. Judge only whether each claim names a source; call no source resolved."
         nb = ""
         if notes:
             mm = re.search(r"^## %s\.\s.*?(?=^## |\Z)" % re.escape(s["id"].split("-")[-1]), notes, re.S | re.M)
             nb = "\n## Speaker notes for this section (notes.md)\n" + (mm.group(0).strip() if mm else "(none found)") + "\n"
         kbtxt = ""
         if kbdir and kbdir.is_dir():
-            keys = set(re.findall(r"\\[A-Za-z]*cite[A-Za-z]*\*?(?:\[[^\]]*\]){0,2}\{([^}]+)\}", "\n".join(L[lo-1:hi])))
-            paths = [str(p) for key in keys for k2 in key.split(",") for p in kbdir.glob(k2.strip() + "*.md")]
-            kbtxt = "\n## Knowledge-base sources for this section's citations\n" + ("\n".join("- " + p for p in paths) if paths else "- none found; support question is NOT CHECKED for this section") + "\n"
+            keys = cited_keys("\n".join(L[lo-1:hi]))
+            hits = {key: sorted(kbdir.glob(key + "*.md")) for key in keys}
+            found = ["- %s" % p for key in keys for p in hits[key]]
+            found += ["- no file named after %s; look for its author and year in %s" % (key, kbdir) for key in keys if not hits[key]]
+            if not keys: found = ["- no citation keys in this section. If it credits nothing to a source, set support coverage to true. If it cites by author and year, look for those sources in %s." % kbdir]
+            elif not any(hits.values()): found.append("If no source turns up, support is NOT CHECKED for this section: set its coverage to false.")
+            kbtxt = "\n## Knowledge-base sources for this section's citations\n" + "\n".join(found) + "\n"
         support_q = "\n4. Support: for each claim attributed to a cited source, does the source's Markdown say it? Quote the passage with its file. Unsupported = P1 (dimension support); contradicted = P0 with the passage as verification; source file missing = report once as `not in knowledge base` (P2).\n" if kbdir else ""
         text = f"""# Lint input: section {s['id']} — {s['title']}
 
@@ -135,7 +148,6 @@ Deliverable: {m.get('id')} ({m.get('kind')}): {m.get('title')}
 {amap or '(no planning index found)'}
 ## Citation status from the deterministic gate (this section's lines)
 {cstat}
-(A citation the gate resolved is not listed; treat unlisted citations as resolved.)
 
 ## {voice}
 
