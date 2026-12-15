@@ -33,8 +33,13 @@ Ground every claim in one of these outputs. For each item, classify it:
 
 ## 3. Update the project's artifacts
 
-- **Handoff file** — refresh "last updated", the current objective, completed work, and next actions, inside whatever section structure the file already uses. Overwrite the state rather than appending a second competing account, and keep it terse.
-- **Session log** — add a dated entry at the top. **Leave earlier entries as written.** Terse bullets: work completed, notable outputs, commit hashes, next actions.
+Look at how the handoff file is kept before you write to it:
+
+- **Handoff with dated entries** — add one new entry where the file puts its newest, usually at the top. **Leave earlier entries as written, including today's**, since another session may have written them. Copy the fields and any author stamp that recent entries use. If they use none, give the decision, what was completed, what was found, and the next actions.
+- **Handoff with one current state** (named sections, no history) — update those sections in place, so that the file holds one account of the project and not two.
+- **Session log** — add a dated entry at the top and leave earlier entries as written: work completed, notable outputs, commit hashes, next actions. If the project keeps both files, put the detail in one and point to it from the other.
+
+Keep every entry terse.
 
 ## 4. Commit, only if asked
 
