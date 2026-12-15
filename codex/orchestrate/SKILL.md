@@ -53,7 +53,7 @@ Prefer a native worker when it supports the required model and interaction. Use 
 
 ```bash
 codex exec --model gpt-6.2-sol -c model_reasoning_effort=medium \
-  --sandbox read-only --skip-git-repo-check "<self-contained brief>" < /dev/null
+  --sandbox read-only --skip-git-repo-check -- "<self-contained brief>" < /dev/null
 ```
 
 Close stdin when the prompt is an argument; when supplying a prompt file, redirect that file instead. Use `--output-last-message <new-file>` for the final response. Use workspace-write only for authorized implementation and assign disjoint paths.
