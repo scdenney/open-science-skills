@@ -15,18 +15,19 @@ Search for `.codex/prompts/*sitrep*.md`, `.codex/prompts/*status*.md`, and the s
 
 Read `AGENTS.md` and `CLAUDE.md` if present; they usually state the handoff or logging convention. Fall back to `README.md` for orientation. Then find the project's own memory: `HANDOFF.md`, `CODEX_HANDOFF.md`, `STATUS.md`, `SESSION_LOG.md`, `NOTES.md`, or a `logs/` directory with dated entries.
 
-Use what the project has. If it keeps none, say so rather than inventing a format.
+Use what the project has. If it keeps none, say so rather than inventing a format. These files can run to thousands of lines, so read the header and the newest entries first, and go further back only for an item that a newer entry still depends on.
 
 ## 2. Check live state
 
 ```
+GIT_TERMINAL_PROMPT=0 git fetch --quiet
+git status -sb | head -1
 git status --short
 git log --oneline -n 8
-git branch --show-current
-git status -sb | head -1
+git log --oneline -n 8 ..@{upstream}
 ```
 
-Two failure modes are worth the extra commands. **A detached or behind branch:** if `git status -sb` shows divergence from the upstream, run `git fetch` and report the true position — a local branch can be many commits behind while the working tree looks clean. **Working-tree drift:** if the project syncs files outside git (Syncthing, Dropbox, a shared mount), a large uncommitted diff may be someone else's committed work that this clone's `.git` has not seen. Check before treating it as local change.
+Two failure modes are worth the extra commands. **A detached or behind branch:** fetch first. Without it, git compares the branch with the upstream it last saw, so a clone that is many commits behind looks current. Fetching changes no files. If the fetch or the last command fails (offline, no credentials, no upstream), say that the upstream position was not checked. **Working-tree drift:** if the project syncs files outside git (Syncthing, Dropbox, a shared mount), a large uncommitted diff may be someone else's committed work that this clone's `.git` has not seen. Check before treating it as local change.
 
 ## 3. Confirm load-bearing artifacts, only if the project names them
 
