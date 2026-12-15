@@ -30,4 +30,4 @@ Run `/skills reload` in an open session, then invoke a skill as `/citation-check
 - A pinned model runs through [`agy-peer.sh`](orchestrate/scripts/agy-peer.sh): `agy -p` in plan mode with an explicit slug such as `gemini-4-carbon-high`. Plan mode is what blocks file edits in a headless run. An unknown slug fails.
 - `AGENTS.md` and `GEMINI.md` are read as project rules, so the conventions the skills write to `AGENTS.md` apply without change.
 
-Verified against `agy` 1.5.18 on 2026-11-27. Model routing is in [`MODEL-POLICY.md`](../MODEL-POLICY.md).
+Verified against `agy` 1.5.18 on 2026-11-27. The model names, the failure on an unknown slug, and the read-only behavior of plan mode were tested again on 1.5.31 on 2026-12-15. Model routing is in [`MODEL-POLICY.md`](../MODEL-POLICY.md).

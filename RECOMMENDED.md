@@ -14,10 +14,10 @@ A relentless interview that maps a plan as a design tree, asking the whole **fro
 
 Plans a chunk of work too big for one agent session as a shared map of decision tickets on an issue tracker, resolved one at a time — the session stops being the unit of work, and the context window stops being the source of truth. Recommended as-is for software projects; `research-wayfinder` is this library's adaptation of the same mechanics to experimental design, with tickets for estimands, identification, power, measurement, and analysis plans instead of specs, and `pre-registration-writing` as the exit.
 
-### handoff / claude-handoff — the seed of `spawn` (Workflow & Orchestration)
+### handoff / claude-handoff (Workflow & Orchestration)
 
-`handoff` compacts the current conversation into a document a fresh agent can pick up: artifacts referenced by path instead of duplicated, a suggested-skills section, secrets redacted. `claude-handoff` (upstream in-progress) goes one further and launches the successor itself with `claude --bg`. This library's `spawn` generalizes exactly that move — environment detection (herdr, tmux, `claude --bg`), a git worktree per task, contract briefs, and lifecycle management for N peers. For the lightweight original, install his; for the full multi-session tier, `/oss:spawn`.
+`handoff` compacts the current conversation into a document a fresh agent can pick up: artifacts referenced by path instead of duplicated, a suggested-skills section, secrets redacted. `claude-handoff` (upstream in-progress) goes one further and launches the successor itself with `claude --bg`. This library's `spawn` generalized that move to several peers, each in its own git worktree. It was archived in 2.35.0 and no longer ships; the text is in [`archive/claude/spawn`](archive/claude/spawn). Install his original for a single handoff.
 
 ---
 
-All five — grill-me, grilling, wayfinder, handoff, claude-handoff — are Matt Pocock's work, MIT-licensed. The kept copies are unmodified; the adaptations (`spawn`, `research-wayfinder`) credit the lineage in their own Heritage notes.
+All five — grill-me, grilling, wayfinder, handoff, claude-handoff — are Matt Pocock's work, MIT-licensed. The kept copies are unmodified; the adaptations (`research-wayfinder` and the archived `spawn`) credit the lineage in their own Heritage notes.

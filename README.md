@@ -12,7 +12,7 @@
 [![Claude skills](https://img.shields.io/badge/Claude_skills-46-D97757?logo=anthropic&logoColor=white)](#skills)
 [![Codex skills](https://img.shields.io/badge/Codex_skills-45-111111?logo=openai&logoColor=white)](#skills)
 [![Antigravity skills](https://img.shields.io/badge/Antigravity_skills-45-4285F4?logo=google&logoColor=white)](#skills)
-[![updated](https://img.shields.io/badge/updated-November%202026-green)](https://github.com/scdenney/open-science-skills/commits/main)
+[![updated](https://img.shields.io/badge/updated-December%202026-green)](https://github.com/scdenney/open-science-skills/commits/main)
 [![sources](https://img.shields.io/badge/sources-150%2B-purple)](SOURCES.md)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](#contributing)
 
@@ -228,7 +228,7 @@ Skills are grouped by their role in a research project. Unless the Platform colu
 | [narrative-building](plugin/skills/narrative-building/SKILL.md) | All | `/oss:narrative-building` | Draft or audit a paper's introduction from the "why" to the "if-then," while keeping multi-experiment papers coherent. |
 | [pre-registration-writing](plugin/skills/pre-registration-writing/SKILL.md) | All | `/oss:pre-registration-writing` | Write a pre-analysis plan. Covers structure, registry choice, analysis strategy, and deviation documentation. |
 | [data-management-plan](plugin/skills/data-management-plan/SKILL.md) | All | `/oss:data-management-plan` | Draft or audit a data management plan and the personal-data section of a proposal for NWO, ERC, Horizon Europe, or an institutional template. Covers storage, GDPR handling of survey and text data, text sent to hosted model APIs, retention, sharing, and costs, and marks the answers a data steward or privacy officer must give. |
-| [methods-reporting](plugin/skills/methods-reporting/SKILL.md) | All | `/oss:methods-reporting` | Check a methods section against a 40-item reporting checklist from CONSORT, JARS, and DA-RT transparency standards. |
+| [methods-reporting](plugin/skills/methods-reporting/SKILL.md) | All | `/oss:methods-reporting` | Check a methods section against a 45-item reporting checklist from CONSORT, JARS, and DA-RT transparency standards. |
 | [paper-tex](plugin/skills/paper-tex/SKILL.md) | All | `/oss:paper-tex` | Typeset a draft as house-style LaTeX from Markdown, Word, or other formats. Builds a PDF and prepares it for a specific journal. |
 | [beamer](plugin/skills/beamer/SKILL.md) | All | `/oss:beamer` | Write and check LaTeX Beamer decks for lectures and talks. Covers storyboarding, titles, slide prose, frame and word budgets, layout without overfull boxes, fonts and Korean text, figures, Overleaf source hygiene, and a build-and-contact-sheet QA loop. |
 

@@ -16,7 +16,7 @@ Use `gpt-6.2-sol` for bounded work and `gpt-6-luna` for mechanical or validated 
 
 ## Google Antigravity
 
-Reviewed on 2026-11-27 against Antigravity's [models](https://antigravity.google/docs/models.md), [headless](https://antigravity.google/docs/cli/headless.md), [subagents](https://antigravity.google/docs/subagents.md), and [dynamic workflows](https://antigravity.google/docs/dynamic-workflows.md) pages, and against `agy` 1.5.18 by direct test.
+Reviewed on 2026-11-27 against Antigravity's [models](https://antigravity.google/docs/models.md), [headless](https://antigravity.google/docs/cli/headless.md), [subagents](https://antigravity.google/docs/subagents.md), and [dynamic workflows](https://antigravity.google/docs/dynamic-workflows.md) pages, and against `agy` 1.5.18 by direct test. On 2026-12-15, with `agy` 1.5.31, Carbon, Neon, and Hydrogen were listed at the same levels, and plan mode still blocked file edits. Argon, Gemini 3.8 Flash, and GPT-OSS 120B were no longer listed.
 
 Gemini 4 Carbon is the premier tier, Neon the middle tier, and Hydrogen the fast tier. A model slug carries its thinking level: `gemini-4-carbon-high` is Carbon's ceiling (Carbon offers `low`, `medium`, `high`), while Neon and Hydrogen go to `xhigh`. Use `gemini-4-carbon-high` for an advisor consult, a cross-vendor check, and any pinned judgment call; `gemini-4-carbon-medium` for a bounded question with a checkable answer; Hydrogen for mechanical work. Gemini 4 Argon was removed on 2026-11-30. The Orchestrator rows pair a planner with a Hydrogen executor and take no effort flag; they are a session choice for the user, not something a skill selects.
 

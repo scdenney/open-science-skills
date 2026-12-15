@@ -31,9 +31,9 @@ python3 plugin/scripts/install-codex.py --skill orchestrate model-committee advi
 python3 plugin/scripts/install-codex.py --skill orchestrate --target /absolute/path/to/repo/.agents/skills
 ```
 
-Invoke a skill as `$citation-check`, `$survey-design`, or another `$skill-name`. Codex can also load most skills implicitly from the task description. Restart Codex only if a new or changed skill does not appear automatically.
+Invoke a skill as `$citation-check`, `$survey-design`, or another `$skill-name`. Codex can also load any of them from the task description. Restart Codex only if a new or changed skill does not appear automatically.
 
-`$orchestrate` delegates work; `$model-committee` deliberates toward a decision. Explicit-only means a skill requires a direct invocation, not that it should be absent from the picker. If an installed skill is missing, refresh discovery, then restart Codex if needed. Use the exact `$skill-name`; do not enable implicit invocation to work around a stale picker.
+`$orchestrate` delegates work; `$model-committee` deliberates toward a decision. If an installed skill is missing from the picker, refresh discovery, then restart Codex if needed, and use the exact `$skill-name`.
 
 See the official [Codex skills documentation](https://developers.openai.com/codex/skills) for discovery scopes and invocation behavior.
 
@@ -66,6 +66,6 @@ Member drivers need authentication and the network/process access permitted by t
 
 **`$paper-review-lite --codex`** keeps cross-model review by using Codex as lead and Claude Code's `claude -p` interface as the independent peer. It discloses and confirms external-credit use before running. Under sandbox, a `claude -p` call was observed to hang rather than complete, because network access is restricted. Read the `SKILL.md` before assuming a stalled call will resolve on its own. Ask for Gemini as well and it seats a third cohort through `scripts/agy-peer.sh`, with a ring cross-check.
 
-**`$orchestrate`** is explicit-invocation only. It detects and verifies an active Astra or Sol session from current-thread metadata. Astra-lead mode keeps compact hard reasoning in the lead and uses Sol/high for demanding separable work. Sol-lead mode keeps orchestration and integration in the lead and escalates unusually difficult units to Astra/high or xhigh. Both use Sol/medium for bounded work and Luna/high for mechanical tasks. Prefer native model overrides with self-contained briefs and `fork_turns="none"`; use permitted CLI workers when native routing is unavailable. Keep trivial work local and inspect worker evidence. Claude is the default cross-vendor peer (`scripts/claude-peer.sh`); `scripts/agy-peer.sh` adds Gemini 4 Carbon as a third vendor on an irreversible call.
+**`$orchestrate`** detects and verifies an active Astra or Sol session from current-thread metadata. Astra-lead mode keeps compact hard reasoning in the lead and uses Sol/high for demanding separable work. Sol-lead mode keeps orchestration and integration in the lead and escalates unusually difficult units to Astra/high or xhigh. Both use Sol/medium for bounded work and Luna/high for mechanical tasks. Prefer native model overrides with self-contained briefs and `fork_turns="none"`; use permitted CLI workers when native routing is unavailable. Keep trivial work local and inspect worker evidence. Claude is the default cross-vendor peer (`scripts/claude-peer.sh`); `scripts/agy-peer.sh` adds Gemini 4 Carbon as a third vendor on an irreversible call.
 
 **`$advisor`** runs Astra for a separate, read-only review of one decision, at an effort the caller picks: `high` by default, `xhigh` for design decisions or stuck work, `max` rarely. The legacy `sol-advisor.sh` path remains compatible. The driver refuses existing output paths and publishes a final response only after a successful call.
