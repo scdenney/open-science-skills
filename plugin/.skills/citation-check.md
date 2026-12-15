@@ -56,7 +56,7 @@ This is the highest-stakes check. The two common fabrication patterns are a real
 
 **Concrete lookups (via web fetch):**
 
-- Crossref bibliographic search: `https://api.crossref.org/works?rows=5&query.bibliographic=<URL-encoded "title first-author year">`. Compare returned title/authors/year/DOI. Append `&mailto=<email>` for the polite pool. On HTTP 429, fall back to OpenAlex.
+- Crossref bibliographic search: `https://api.crossref.org/works?rows=5&query.bibliographic=<URL-encoded "title first-author year">`. Compare returned title/authors/year/DOI. Crossref answers without an address. Add `&mailto=<email>` only if the user gave an address for this, and never take one from git, the manuscript, or project files. Send one request at a time. On HTTP 429, fall back to OpenAlex.
 - DOI resolution: `https://api.crossref.org/works/<doi>` (or `https://doi.org/<doi>`). Confirm the resolved title **and** authors match *this* entry. A DOI that resolves to a *different* real work is the most common LLM-fabrication signature, so **a DOI that resolves is not thereby correct**.
 - OpenAlex: `https://api.openalex.org/works?search=<URL-encoded title>` or `?filter=doi:<doi>`. Independent index; use when Crossref is rate-limited or for abstracts.
 - Exact-title test: search the title in quotation marks. Zero hits anywhere is a strong fabrication signal.
