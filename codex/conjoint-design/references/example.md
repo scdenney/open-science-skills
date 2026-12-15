@@ -71,7 +71,7 @@ its power needs a simulation with `CausalANOVA()`.
 - N_eff at 1,000 respondents = 14,000, above the 9,800 the hardest main-effect
   contrast needs. The ~3,000 rule of thumb covers only a 0.05 AMCE on a
   two-level attribute.
-- `cjpowR` simulation to confirm the closed-form estimate.
+- A simulation of the actual assignment, for example in `DeclareDesign`, to confirm the closed-form estimate. `cjpowR` uses a closed form too, so it does not count as a check.
 - Optional: `DeclareDesign` declare–diagnose–redesign pass to check the
   estimator against alternative target distributions and to simulate the
   multiple-testing correction under the sharp null (Blair, Cooper, Coppock,
@@ -83,7 +83,7 @@ its power needs a simulation with `CausalANOVA()`.
 |-------------|-----------------------------------------------------------------------------------------------|-----------|
 | **Primary (locked)**   | AMCE of each of the 4 attributes on forced-choice selection, over uniform distribution, with Benjamini-Hochberg correction across the family of AMCEs. | Core theoretical claims; pre-specification controls family-wise error (Liu and Shiraito 2023; Gelman and Loken 2014; Simmons, Nelson, and Simonsohn 2011). |
 | **Primary (locked)**   | AMCE of "Undocumented" vs. "Documented with visa" has a negative sign and magnitude ≥ 0.04 (SESOI).                                                     | Directional hypothesis on the legal-status attribute. |
-| **Secondary (conditional)** | If the main-effect AMCE for "Unemployed" is statistically significant and negative, estimate the Occupation × Legal Status AMIE via `FindIt::CausalANOVA()` (Egami and Imai 2019). | At 1,000 respondents even the four-cell contrast reaches 80% power only at about 0.08, so this stays secondary. Report the AMIE with its interval and do not read a null as no interaction. Simulate power for the AMIE itself before making it confirmatory. |
+| **Secondary (conditional)** | If the main-effect AMCE for "Unemployed" is statistically significant and negative, estimate the Occupation × Legal Status AMIE via `FindIt::CausalANOVA()` (Egami and Imai 2019). | At 1,000 respondents the four-cell contrast reaches 80% power only at about 0.08, so this stays secondary. Report the AMIE with a split-sample interval and do not read a null as no interaction. Simulate power for the AMIE itself before making it confirmatory. |
 | **Secondary (conditional)** | Marginal means (Leeper, Hobolt, and Tilley 2020) reported alongside AMCEs for subgroup visualization across pre-registered respondent ideology tertiles. | Subgroup comparison as robustness. |
 | **Secondary**          | Target-distribution AMCE weighted to match U.S. Census immigrant-stock distribution via `factorEx` (De la Cuesta, Egami, and Imai 2022).                 | External-validity variant of the primary estimand. |
 | **Exploratory**        | `cjbart` heterogeneity scan of IMCEs by respondent covariates (Robinson and Duch 2024); `CRTConjoint` assumption-free factor tests (Ham, Imai, and Janson 2024). | Hypothesis-generating; results labeled exploratory unless moderators were pre-registered. |
