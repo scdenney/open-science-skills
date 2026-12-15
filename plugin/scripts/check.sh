@@ -30,6 +30,13 @@ for path in skills:
     # skill is rejected at load, and nothing upstream says so out loud.
     n = len(metadata["description"])
     assert n <= 1024, f"description is {n} chars, over the 1024 cap: {path}"
+    # Every skill is model-invocable. disable-model-invocation does more than
+    # hide a description: Claude Code (observed on 2.1.312) rejects the Skill-tool
+    # call itself unless the user typed /name as a standalone token in the current
+    # turn, so a skill named mid-message, in an earlier turn, by dictation, or
+    # from inside a parent skill could not start. Bodies still load only on
+    # invocation; the flag saved descriptions and cost the invocations.
+    assert "disable-model-invocation" not in metadata, f"skill sets disable-model-invocation; every skill is model-invocable: {path}"
 for path in Path("codex").glob("*/agents/openai.yaml"):
     yaml.safe_load(path.read_text(encoding="utf-8"))
 print(f"yaml ok: {len(skills)} skills and Codex UI metadata")
@@ -192,16 +199,6 @@ while IFS= read -r skill; do
   fi
   if ! sed -n '1,8p' "$src" | grep -q "^description:"; then
     echo "missing description: $skill" >&2
-    exit 1
-  fi
-  # Every skill is model-invocable. disable-model-invocation does more than
-  # hide a description: Claude Code (observed on 2.1.312) rejects the Skill-tool
-  # call itself unless the user typed /name as a standalone token in the current
-  # turn, so a skill named mid-message, in an earlier turn, by dictation, or
-  # from inside a parent skill could not start. Bodies still load only on
-  # invocation; the flag saved descriptions and cost the invocations.
-  if sed -n '1,8p' "$src" | grep -q "^disable-model-invocation:"; then
-    echo "skill sets disable-model-invocation; every skill is model-invocable: $skill" >&2
     exit 1
   fi
 done < "$tmpdir/skills"
