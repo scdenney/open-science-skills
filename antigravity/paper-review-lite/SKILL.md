@@ -221,7 +221,7 @@ claude --safe-mode -p \
 codex exec --ephemeral --model gpt-6.3-astra -c model_reasoning_effort=xhigh \
   --sandbox read-only --skip-git-repo-check -C /absolute/path/to/paper \
   --output-last-message /absolute/path/to/.review-tmp/codex/review-N.md \
-  "$(< /absolute/path/to/prompt.txt)" < /dev/null > /dev/null
+  -- "$(< /absolute/path/to/prompt.txt)" < /dev/null > /dev/null
 ```
 
 `codex exec` hangs without `< /dev/null` when the prompt is an argument. Run long calls in the background and wait for every output file.
