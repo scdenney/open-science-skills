@@ -1,6 +1,6 @@
 ## Deliverable pipeline
 
-This repository uses the deliverable pipeline. A deliverable, such as a talk, paper, course module, chapter, or referee report, is a folder with a `deliverable.yml` manifest and an append-only `HANDOFF.md`. Its research project has one shared `planning/` wiki. Pipeline skills run only when invoked by name.
+This repository uses the deliverable pipeline. A deliverable, such as a talk, paper, course module, chapter, or referee report, is a folder with a `deliverable.yml` manifest and an append-only `HANDOFF.md`. Its research project has one shared `planning/` wiki. Start the pipeline skills at the points named below.
 
 At session start, find the nearest `deliverable.yml` from the task's path, or else the working directory, stopping at the repository root. Run `python3 ~/Documents/GitHub/resources/project_hygiene/scripts/deliverable_context.py --root <that directory>`. Read its output: the manifest, current `HANDOFF.md` entry, planning index, unprocessed captures in `inbox/`, and commons index lines matching the manifest's tags.
 

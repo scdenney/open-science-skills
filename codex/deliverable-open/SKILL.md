@@ -1,7 +1,7 @@
 ---
 name: deliverable-open
 description: Opens a talk, module, paper, chapter, or referee report as a multi-session deliverable. Interviews the author, then scaffolds deliverable.yml, HANDOFF.md, the planning/ wiki, inbox/, and checks/. Use for deadline-driven work spanning sessions.
-argument-hint: '[path to the deliverable directory; optionally --kind talk|course|paper|chapter|review]'
+argument-hint: '[path to the deliverable directory; optionally --kind talk|module|paper|chapter|review]'
 ---
 
 # Deliverable open
@@ -14,8 +14,9 @@ A deliverable gets the pipeline when it has a deadline, an audience, and more th
 
 - Gate script: `$DTOOL/scripts/check_deliverable.py` (or `$DELIVERABLE_CHECK`). Its docstring is the manifest reference; read it before writing a manifest.
 - Hook installer: `$DTOOL/scripts/install-hooks.sh <repo>`.
-- Deck template: `$RES/deck-template/` (self-contained HTML + PDF deck, `content.md` -> `src/build.py`).
-- Handoff format: the one `courses/hdw/HANDOFF.md` uses; wiki format: `courses/hdw/data-module/lecture-planning/00-README.md`.
+- The author's own checkouts, which a deliverable can use when they exist: `$GH` is the folder that holds the author's repositories, and `$RES` is `$GH/resources`. They supply the deck template (`$RES/deck-template/`, a self-contained HTML and PDF deck built from `content.md` by `src/build.py`), the voice pin, and the research commons. Leave out whichever is missing, and say so.
+- Handoff format: a short header, then one `## YYYY-MM-DD (topic)` entry per session, newest first. An entry has a stamp line (agent, session, UTC time), then **Decision**, **Completed**, **Finding**, and **Next actions**. No session revises another's entry.
+- Wiki format: `00-README.md` holds the folder map, the sources of truth, and the decisions; numbered files hold one topic each.
 
 ## Kind profiles
 
@@ -27,7 +28,7 @@ Run the interview the way `research-grill` does: ask the whole frontier at once,
 
 Round 1, always:
 
-1. **Kind and root.** Which directory is the deliverable? A talk is its own folder; a course module is the module folder (`hdw/data-module/`), not the repo; a paper is the folder holding `manuscript/`; a chapter is its folder under `chapters/`.
+1. **Kind and root.** Which directory is the deliverable? A talk is its own folder; a course module is the module folder, not the repo; a paper is the folder holding `manuscript/`; a chapter is its folder under `chapters/`.
 2. **Audience and deadline.** Who reads or hears it, and when it ships. A talk names the panel and date; a module names the class dates; a paper names the venue and submission date.
 3. **Claim and done-test.** One sentence each. `claim` is what the deliverable asserts; `done` is what a finished one looks like ("15 slides, ten minutes, every number traced to the snapshot, published at the URL on the QR code").
 4. **Sources of truth.** The files nothing else may contradict: `content.md` and `notes.md` for a talk, `_data/course.yml` for a course site, `numbers.tex` and `references.bib` for a paper, the canonical syllabus for a module.
@@ -56,7 +57,7 @@ At the deliverable root:
     session_state: HANDOFF.md
   ```
 - Commons fields when the research commons exists (`$GH/research/commons/`): `commons_root` (relative path), `commons_tags` (sorted lowercase slugs), and optionally `commons_revision` (a full commit to pin). At session start only the commons INDEX lines matching the tags enter context, capped at twenty; cards and threads are read on demand.
-- `HANDOFF.md` with the standard header and a first entry dated today: **Decision** (what was opened and why), **Completed** (the files created), **Next actions** (run the gate; first intake).
+- `HANDOFF.md` in the format above, with a first entry dated today: **Decision** (what was opened and why), **Completed** (the files created), **Next actions** (run the gate; first intake).
 - `planning/00-README.md` (folder map, sources of truth, decisions recorded here) and `planning/08-open-questions.md` (open list plus a resolved log) unless an existing wiki was declared; then add the manifest pointer to that wiki's index instead.
 - `inbox/README.md`: "Raw captures. Dictate into a new dated file here; never edit a capture; `deliverable-intake` promotes it and renames it `*.done.md`."
 - `checks/.gitignore` containing `*` and `!.gitignore` and `!release.json` and `!citations.json`.

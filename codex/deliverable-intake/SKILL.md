@@ -32,7 +32,7 @@ Names, dates, numbers, and citations that the capture states but the wiki cannot
 
 ## Propose
 
-Produce one unified diff across the wiki files (new files included) plus the dropped list. Show it. Then put the decisions to the author as a numbered list, each with the sentence that would be written and where; use `AskUserQuestion` when there are three or fewer, a numbered list otherwise.
+Produce one unified diff across the wiki files (new files included) plus the dropped list. Show it. Then put the decisions to the author as a numbered list, each with the sentence that would be written and where.
 
 ## Apply
 

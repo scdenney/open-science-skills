@@ -10,7 +10,7 @@ How this library supports creative, knowledge-based work – a talk, a paper, a 
 2. **Deterministic before generative.** A script resolves citations, checks numbers against the snapshot of record, and catches leaks at every commit. It runs in seconds and costs nothing. Language-model review runs afterward and stops if the script fails. Every defect that previously shipped from this estate was a fabricated source or stale number. Each was catchable through a lookup.
 3. **Detection is parallel. Revision is serial.** Many inexpensive readers can assess sections at once. Revision affects only one section at a time and never rewrites a whole document in one prompt. A finding is a claim about a line, with a verbatim quote and verifiable evidence for anything blocking. Agreement between two models is not evidence.
 4. **Repository files are the authority. Nothing lives only in an agent's memory.** State is an append-only `HANDOFF.md` with the current entry at the top. Raw captures are never edited. A script that both vendors run provides session context. A vendor hook does not.
-5. **On demand, by name.** Pipeline skills do not activate from phrases. The repository's `AGENTS.md` states when to invoke each skill. The author or agent types its name. This requires one habitual line and provides predictability.
+5. **On demand.** Naming a pipeline skill always runs it, and an agent can also start one when a request matches its description. The repository's `AGENTS.md` states when to use each skill, so that both vendors start them at the same points.
 
 ## The eight steps
 
@@ -40,7 +40,7 @@ AGENTS.md  (CLAUDE.md -> symlink)    rules only, with a "Deliverable pipeline" p
 
 ## Kind profiles
 
-One file per kind in the `project_hygiene` checkout's `kinds/` (resolved as `$HYG/kinds/`, see the skills) contains the interview questions beyond the common five, manifest defaults, lint questions that `lint_prepare.py` appends, the ship step, and related skills. A talk asks about the slot and what stays off the slides. It ships to a URL. A paper asks about the venue and the pre-registration. It ships through `paper-review-lite` and `presubmit`. A module asks about the calendar and students. It ships per session without a required lint. A chapter answers to the book map. A review answers to the manuscript version it read.
+One file per kind in the toolchain's `kinds/` (`$DTOOL/kinds/`, see the skills) contains the interview questions beyond the common five, manifest defaults, lint questions that `lint_prepare.py` appends, the ship step, and related skills. A talk asks about the slot and what stays off the slides. It ships to a URL. A paper asks about the venue and the pre-registration. It ships through `paper-review-lite` and `presubmit`. A module asks about the calendar and students. It ships per session without a required lint. A chapter answers to the book map. A review answers to the manuscript version it read.
 
 ## Integration with the rest of the library
 
@@ -54,7 +54,7 @@ One file per kind in the `project_hygiene` checkout's `kinds/` (resolved as `$HY
 
 ## Two vendors, one infrastructure
 
-Claude and Codex read and write the same files through the same scripts in the `project_hygiene` checkout's `scripts/` (`$HYG/scripts/`): `deliverable_context.py` (session start; Claude via a hook, Codex via the `AGENTS.md` paragraph), `check_deliverable.py` (the gate), `lint_prepare.py` and `lint_adjudicate.py` (the review), `commons.py` (the shared layer). The Codex library carries the same three skills (`$deliverable-open`, `$deliverable-intake`, `$deliverable-lint`). A Codex session reviewed the design blind, and the results were reconciled. The exchange is the first thread in the commons.
+Claude and Codex read and write the same files through the same scripts. The plugin ships three of them in `plugin/tools/deliverable/scripts/`: `check_deliverable.py` (the gate), and `lint_prepare.py` and `lint_adjudicate.py` (the review). Two more are in the author's private `project_hygiene` checkout and do not ship: `deliverable_context.py` (session start; Claude via a hook, Codex via the `AGENTS.md` paragraph) and `commons.py` (the shared layer). The Codex library carries the same three skills (`$deliverable-open`, `$deliverable-intake`, `$deliverable-lint`). A Codex session reviewed the design blind, and the results were reconciled. The exchange is the first thread in the commons.
 
 ## The commons
 
