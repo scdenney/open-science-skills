@@ -56,8 +56,7 @@ Weigh the advice as evidence, not authority: primary sources and empirical failu
 ## Run a consult
 
 ```bash
-OSS_ROOT=$(ls -d ~/.claude/plugins/cache/open-science-skills/oss/*/ 2>/dev/null | sort -V | tail -1)
-"${OSS_ROOT}skills/advisor/scripts/fable-advisor.sh" \
+"${CLAUDE_SKILL_DIR}/scripts/fable-advisor.sh" \
   --prompt-file <briefing-path> \
   --out <output-path> \
   --effort <high|xhigh|max> \

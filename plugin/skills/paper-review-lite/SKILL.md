@@ -415,8 +415,8 @@ With `--gemini` alone, run this section's protocol with Gemini 4 Carbon in the p
 **Invocation.** Each Gemini call goes through the bundled driver, not `codex exec`. Write the filled Phase 2 or Phase 3 template to a prompt file, then run with `run_in_background: true`:
 
 ```bash
-"$SKILL_DIR/scripts/agy-peer.sh" --check --model gemini-4-carbon-high   # once, before the first call
-"$SKILL_DIR/scripts/agy-peer.sh" --model gemini-4-carbon-high --timeout 900 \
+"${CLAUDE_SKILL_DIR}/scripts/agy-peer.sh" --check --model gemini-4-carbon-high   # once, before the first call
+"${CLAUDE_SKILL_DIR}/scripts/agy-peer.sh" --model gemini-4-carbon-high --timeout 900 \
   -C "<directory holding the manuscript>" \
   --prompt-file "<abs path>/.review-tmp/gemini/agent-N.prompt.md" \
   --out "<abs path>/.review-tmp/gemini/agent-N-<dimension>.md"

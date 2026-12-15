@@ -63,10 +63,10 @@ Implement the selected approach directly. If the user asks to synthesize, identi
 With `--gemini`, Gemini 4 Carbon generates the approaches instead of you. You structure the prompt and present the results; you do not add approaches of your own.
 
 1. Take the task from `$ARGUMENTS` with `--gemini` stripped. Step 1 above (one round of goal questions) still applies before delegating.
-2. Fill the brainstorm prompt template below with the user's request verbatim, adding none of your own implementation preferences, and write it to a new file. Resolve `SKILL_DIR` as the directory containing this `SKILL.md`, then run:
+2. Fill the brainstorm prompt template below with the user's request verbatim, adding none of your own implementation preferences, and write it to a new file. Then run:
 
    ```bash
-   "$SKILL_DIR/scripts/agy-peer.sh" --model gemini-4-carbon-high -C "$PWD" --prompt-file <prompt-file>
+   "${CLAUDE_SKILL_DIR}/scripts/agy-peer.sh" --model gemini-4-carbon-high -C "$PWD" --prompt-file <prompt-file>
    ```
 
    The driver runs `agy -p` in plan mode, which blocks file edits, and prints the answer. Never call `agy -p` bare: without plan mode a headless run edits files.

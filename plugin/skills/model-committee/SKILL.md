@@ -60,12 +60,12 @@ Before the first call:
 
 ## Preflight members and chair
 
-Resolve `SKILL_DIR` as the directory containing this `SKILL.md`, then run:
+Run:
 
 ```bash
-"$SKILL_DIR/scripts/claude-member.sh" --check
-"$SKILL_DIR/scripts/gemini-member.sh" --check --model gemini-4-carbon-high
-"$SKILL_DIR/scripts/codex-member.sh" --check
+"${CLAUDE_SKILL_DIR}/scripts/claude-member.sh" --check
+"${CLAUDE_SKILL_DIR}/scripts/gemini-member.sh" --check --model gemini-4-carbon-high
+"${CLAUDE_SKILL_DIR}/scripts/codex-member.sh" --check
 ```
 
 Run the check only for seated members and the chair. The Claude IDs are the CLI aliases `opus` and `fable`, which follow the current release; to record which version ran, rerun one call with `--output-format json` and read `modelUsage`. The GPT and Gemini IDs are explicit model IDs, not necessarily immutable snapshots. A Gemini slug carries its thinking level, and `gemini-member.sh` takes no `--effort`. Its `--check` confirms the slug is available to this account, and each run writes `<output>.meta.json` with the requested slug and token usage. The Claude and Codex checks only confirm the CLI is installed; whether a specific pin such as `gpt-6.2-sol` is available surfaces on the first real call, and the chair pin is untested until the chair step runs. If a pin is unavailable, report it and ask whether to stop or use a named replacement rather than substituting silently. In particular, do not fall back from a `gpt-6.2-sol` chair to `gpt-6.1-sol`, which is that row's member.
@@ -86,13 +86,13 @@ chair.prompt.md             decision.md
 Invoke each member through the bundled read-only driver:
 
 ```bash
-"$SKILL_DIR/scripts/claude-member.sh" \
+"${CLAUDE_SKILL_DIR}/scripts/claude-member.sh" \
   --prompt-file <prompt.md> --out <output.md> --effort high -C <working-directory>
 
-"$SKILL_DIR/scripts/gemini-member.sh" \
+"${CLAUDE_SKILL_DIR}/scripts/gemini-member.sh" \
   --prompt-file <prompt.md> --out <output.md> --model gemini-4-carbon-high -C <working-directory>
 
-"$SKILL_DIR/scripts/codex-member.sh" \
+"${CLAUDE_SKILL_DIR}/scripts/codex-member.sh" \
   --prompt-file <prompt.md> --out <output.md> --effort xhigh -C <working-directory>
 ```
 
@@ -113,15 +113,15 @@ Delegation covers **only** the post-round-3 chair step — the members stay at t
 
 ```bash
 # Fable chair (default):
-"$SKILL_DIR/scripts/claude-member.sh" \
+"${CLAUDE_SKILL_DIR}/scripts/claude-member.sh" \
   --prompt-file chair.prompt.md --out decision.md --model fable --effort high -C <working-directory>
 
 # Opus chair:  --model opus --effort high
-# Carbon chair: "$SKILL_DIR/scripts/gemini-member.sh" \
+# Carbon chair: "${CLAUDE_SKILL_DIR}/scripts/gemini-member.sh" \
 #                --prompt-file chair.prompt.md --out decision.md --model gemini-4-carbon-high -C <working-directory>
-# Astra chair: "$SKILL_DIR/scripts/codex-member.sh" \
+# Astra chair: "${CLAUDE_SKILL_DIR}/scripts/codex-member.sh" \
 #                --prompt-file chair.prompt.md --out decision.md --model gpt-6.3-astra --effort xhigh -C <working-directory>
-# Sol chair:   "$SKILL_DIR/scripts/codex-member.sh" \
+# Sol chair:   "${CLAUDE_SKILL_DIR}/scripts/codex-member.sh" \
 #                --prompt-file chair.prompt.md --out decision.md --model gpt-6.2-sol --effort xhigh -C <working-directory>
 ```
 

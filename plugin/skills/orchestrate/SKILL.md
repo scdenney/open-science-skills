@@ -61,7 +61,7 @@ Delegating judgment work buys **parallelism** (many independent hard units at on
 
 - **Subagents.** `Agent(subagent_type: "general-purpose", model: "haiku" | "opus", effort: <level>, …)`. Both fields are per call, so no agent definitions need installing. Run slow work in the background (the default) and consume the subagent's **final message** — it is the return value, not a chat reply.
 - **Workflow**, when the session has it: `agent(prompt, {model, effort})` per stage. See "Structured fan-out".
-- **Peers.** Resolve `SKILL_DIR` as the directory containing this loaded `SKILL.md`, then run `"$SKILL_DIR/agy-peer.sh"` (Gemini, through the Antigravity CLI) or `"$SKILL_DIR/codex-peer.sh"`. Once per machine, run `agy-peer.sh --check` and `codex login status`. `--peer gemini|codex|both` in the invocation overrides the default, which is Gemini.
+- **Peers.** Run `"${CLAUDE_SKILL_DIR}/agy-peer.sh"` (Gemini, through the Antigravity CLI) or `"${CLAUDE_SKILL_DIR}/codex-peer.sh"`. Once per machine, run `agy-peer.sh --check` and `codex login status`. `--peer gemini|codex|both` in the invocation overrides the default, which is Gemini.
 
 **Brief every delegate with a contract**: inputs, constraints, interfaces, the acceptance check, and the return format (the artifact itself — a diff, a table, paths with line-anchored quotes — not a narrative). Tell workers to stop and return an unresolved design decision rather than guess it; that decision belongs to you or a thinker.
 
@@ -163,9 +163,9 @@ Default to `pipeline()` so each item verifies as soon as its stage completes; us
 
 ```bash
 # read-only consults; each prints the answer
-"$SKILL_DIR/agy-peer.sh" -C "$PWD" \
+"${CLAUDE_SKILL_DIR}/agy-peer.sh" -C "$PWD" \
   --prompt "Reply with exactly one word and nothing else: PONG"
-"$SKILL_DIR/codex-peer.sh" --mode consult -C "$PWD" \
+"${CLAUDE_SKILL_DIR}/codex-peer.sh" --mode consult -C "$PWD" \
   --prompt "Reply with exactly one word and nothing else: PONG"
 ```
 
@@ -193,10 +193,10 @@ Launch a **decorrelated** cross-check on the **same** problem, **in one message,
 
 ```bash
 # Gemini half, backgrounded, output to a file:
-"$SKILL_DIR/agy-peer.sh" -C "$PWD" \
+"${CLAUDE_SKILL_DIR}/agy-peer.sh" -C "$PWD" \
   --out gemini_out.md --prompt-file routing_q.txt
 # Codex half, when a third vendor is seated:
-"$SKILL_DIR/codex-peer.sh" --mode cross-check -C "$PWD" \
+"${CLAUDE_SKILL_DIR}/codex-peer.sh" --mode cross-check -C "$PWD" \
   --out codex_out.txt --prompt-file routing_q.txt
 ```
 
