@@ -89,9 +89,12 @@ def main():
         return files[f]
     notes = (root / "notes.md").read_text(encoding="utf-8", errors="replace") if (root / "notes.md").exists() else ""
     fields = "audience: %s\nclaim: %s\ndone: %s" % (str(m.get("audience", "")).strip(), str(m.get("claim", "")).strip(), str(m.get("done", "")).strip())
-    kind_file = Path(__file__).resolve().parent.parent / "kinds" / ("%s.md" % m.get("kind", ""))
+    kind = {"course": "module"}.get(m.get("kind"), m.get("kind", ""))  # a course uses the module profile
+    kind_file = Path(__file__).resolve().parent.parent / "kinds" / ("%s.md" % kind)
     kind_q = ""
-    if kind_file.exists():
+    if not kind_file.exists():
+        print("no profile for kind %r; its lint questions were not added" % kind, file=sys.stderr)
+    else:
         kt = kind_file.read_text(encoding="utf-8")
         mm = re.search(r"^## Lint questions\n(.*?)(?=^## |\Z)", kt, re.S | re.M)
         if mm: kind_q = "\n## Kind-specific questions (%s)\n%s\n" % (m.get("kind"), mm.group(1).strip())

@@ -35,7 +35,7 @@ Manifest sketch (paths are relative to the manifest's directory):
 
   schema: 1
   id: nwo26-p2-apsa-2026-talk
-  kind: talk                    # talk | course | paper | chapter | review
+  kind: talk                    # talk | module | paper | chapter | review (a course is a module)
   title: ...
   audience: ...
   deadline: 2026-09-04
