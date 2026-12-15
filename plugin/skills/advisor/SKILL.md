@@ -22,7 +22,7 @@ allowed-tools:
 
 This is an escalation, not a peer review: a working model reaches up to the premier model when a decision point is worth it. The script pins the advisor to Fable and never falls back to another family, since a same-family fallback defeats the point. Inside `orchestrate`, an Opus lead is the main seat and the consult is one bounded call, not a delegation.
 
-**A session running Fable does not use this skill.** A second, isolated Fable is the same model answering the same question. A Fable session that wants an independent read goes cross-vendor: `orchestrate`'s Codex peer (`codex-peer.sh --mode cross-check`) or `/model-committee`. Decide from the model line Claude Code injects into the session ("You are powered by the model named …"), say so, and stop.
+**A session running Fable does not use this skill.** A second, isolated Fable is the same model answering the same question. A Fable session that wants an independent read goes cross-vendor: `orchestrate`'s peer (Gemini by default, `--peer codex` for Astra) or `model-committee`. Decide from the model line Claude Code injects into the session ("You are powered by the model named …"), say so, and stop.
 
 ## Choose Fable's effort
 

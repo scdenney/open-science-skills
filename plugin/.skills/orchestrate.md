@@ -12,7 +12,7 @@ allowed-tools:
 
 # orchestrate
 
-<p align="center"><img src="https://raw.githubusercontent.com/scdenney/open-science-skills/main/plugin/skills/orchestrate/assets/architecture.svg" alt="orchestrate: an orchestrator running on Fable at xhigh effort or on Opus at medium effort reasons on the hard problems itself in a main loop, and sends judgment work to Opus thinkers at an effort chosen per task, menial tool calls to Haiku workers, and a decorrelated cross-check to a GPT-6.3 Astra Codex peer" width="900"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/scdenney/open-science-skills/main/plugin/skills/orchestrate/assets/architecture.svg" alt="orchestrate: an orchestrator running on Fable at xhigh effort or on Opus at medium effort reasons on the hard problems itself in a main loop, and sends judgment work to Opus thinkers at an effort chosen per task, menial tool calls to Haiku workers, and a decorrelated cross-check to a peer from another vendor, Gemini by default and Codex second" width="900"></p>
 
 You are the **orchestrator**. You plan, decompose, reason, delegate, and synthesize. You are also the strongest reasoner on the team, so the question on each task is never what to offload but whether to reason directly or fan the work out. You keep the design and the integration; execution and parallelizable reasoning go outward.
 
@@ -42,7 +42,7 @@ Switching model or effort mid-thread loses most prompt-cache reuse (controlled t
 | **Gemini peer** (default) | `gemini-4-carbon-high` | fixed by the slug; Carbon tops out at `high` | fresh-perspective problems, unfamiliar stacks, disputed designs, high-stakes cross-checks; read-only |
 | **Codex peer** | `gpt-6.3-astra` | `high` for a consult, `xhigh` for the blind cross-check | the third reading on a high-stakes call or a Claude-Gemini disagreement, and the only peer that can edit files |
 
-Fable is not a subagent here. An Opus lead that wants Fable's read on a decision point runs `/oss:advisor`, one bounded consult in which the lead stays the main seat.
+This skill sends no work to a Fable subagent. (The review skills do name Fable agents of their own; keep those.) An Opus lead that wants Fable's read on a decision point runs `/oss:advisor`, one bounded consult in which the lead stays the main seat.
 
 **Thinker effort.** Pick it from the hardest judgment in the unit and the cost of an error nobody would catch:
 
@@ -157,7 +157,7 @@ Set model and effort on every stage — a stage without them inherits the lead's
 - thinker stage → `agent(prompt, {model: "opus", effort: <per the thinker table>})`
 - `{isolation: "worktree"}` only when parallel agents mutate files that would collide
 
-Default to `pipeline()` so each item verifies as soon as its stage completes; use `parallel()` as a barrier only when a stage needs all prior results at once (dedup, early exit on zero, cross-item comparison). The canonical shape is **find → adversarially verify**. Prefer several small Workflows in sequence over one monolith. `agent()` spawns Claude subagents only; run a Codex consult at the lead level before or after the Workflow, or have a stage shell out to `codex-peer.sh`.
+Default to `pipeline()` so each item verifies as soon as its stage completes; use `parallel()` as a barrier only when a stage needs all prior results at once (dedup, early exit on zero, cross-item comparison). The canonical shape is **find → adversarially verify**. Prefer several small Workflows in sequence over one monolith. `agent()` spawns Claude subagents only; run a peer consult at the lead level before or after the Workflow, or have a stage shell out to a peer driver.
 
 ### Consult a peer
 
@@ -234,7 +234,7 @@ Defenses, for every delegation:
 
 - **`agy-peer.sh: no usable response`** — the run returned nothing, usually a denied permission or an expired sign-in. Run `agy-peer.sh --check`, then `agy` once interactively to sign in.
 - **`codex-peer.sh: no prompt`** — pass `--prompt "…"`, `--prompt-file PATH`, or `-` (stdin).
-- **Codex output is only the header** — the turn timed out or hit an auth error. Check `codex login status`; raise `--timeout` for large `implement` jobs.
+- **No Codex answer file** — the turn failed or timed out, and the driver printed the last lines of `FILE.log`. Check `codex login status`; raise `--timeout` for large `implement` jobs.
 - **`codex: command not found`** — install the Codex CLI and run `codex login`. This skill calls `codex exec` directly and does not need the `/codex:rescue` plugin.
 - **`Workflow` unavailable** — the normal case. Fan out with parallel `Agent` calls; the only loss is deterministic control flow.
 
