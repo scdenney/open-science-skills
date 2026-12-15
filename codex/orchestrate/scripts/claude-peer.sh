@@ -15,8 +15,8 @@
 #   --model ID      default: fable; select a different Claude model explicitly
 #   --effort LEVEL  reasoning effort, passed to claude as --effort LEVEL
 #                   (default: high)
-#   --out FILE      also tee Claude's stdout+stderr here (for background reads);
-#                   refused if FILE already has content
+#   --out FILE      also save the answer here once the run succeeds; refused if
+#                   FILE already has content
 #   --prompt TEXT   prompt as a single argument
 #   --prompt-file P read prompt from file P
 #   -               read prompt from stdin
@@ -45,7 +45,6 @@ done
 [ -n "$PROMPT" ] || die "empty prompt rejected"
 
 command -v claude >/dev/null 2>&1 || die "claude CLI not found on PATH"
-# Keep an earlier answer. An empty file left by a failed run can be reused.
 [ ! -s "$OUT" ] || die "output already exists: $OUT"
 
 # Python is already required by the library; enforce the deadline on macOS and
@@ -76,7 +75,7 @@ sys.exit(code if code >= 0 else 128 - code)
 command -v python3 >/dev/null 2>&1 || die "python3 is required to enforce --timeout"
 
 run() {
-  cd "$DIR"
+  cd "$DIR" || exit 2
   # Read-only consult: plan mode blocks edits, safe mode skips the caller's
   # hooks and plugins, and the session is not saved. The prompt goes after "--"
   # so that a brief starting with a dash is not read as an option. The caller's
@@ -89,7 +88,21 @@ run() {
 }
 
 if [ -n "$OUT" ]; then
-  run 2>&1 | tee "$OUT"
+  # Publish only a complete answer. A failed run leaves no file, so a retry can
+  # use the same path.
+  mkdir -p "$(dirname "$OUT")"
+  RESULT="$(mktemp "${TMPDIR:-/tmp}/claude-peer.XXXXXX")"
+  trap 'rm -f "$RESULT"' EXIT
+  CODE=0
+  (run) > "$RESULT" || CODE=$?
+  if [ "$CODE" -ne 0 ]; then
+    cat "$RESULT" >&2
+    echo "claude-peer: Claude exited $CODE (124 is a timeout); $OUT was not written" >&2
+    exit "$CODE"
+  fi
+  [ -s "$RESULT" ] || die "Claude returned no output"
+  cat "$RESULT" > "$OUT"
+  cat "$RESULT"
 else
   run
 fi

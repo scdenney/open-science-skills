@@ -69,7 +69,6 @@ command -v claude >/dev/null || die 'Claude Code CLI not found'
 case "$EFFORT" in low|medium|high|xhigh|max) ;; *) die "bad --effort: $EFFORT (low|medium|high|xhigh|max)" ;; esac
 case "$PROMPT_FILE" in /*) ;; *) PROMPT_FILE="$PWD/$PROMPT_FILE" ;; esac
 case "$OUT" in /*) ;; *) OUT="$PWD/$OUT" ;; esac
-# Keep an earlier answer. An empty file left by a failed run can be reused.
 [[ ! -s "$OUT" ]] || die "output already exists: $OUT"
 WORKDIR="$(cd "$WORKDIR" && pwd -P)"
 mkdir -p "$(dirname "$OUT")"
@@ -82,10 +81,37 @@ mkdir -p "$(dirname "$OUT")"
 cmd=(env ANTHROPIC_API_KEY= claude --safe-mode -p --model "$MODEL" --effort "$EFFORT" --permission-mode plan --output-format text --no-session-persistence --settings '{"outputStyle":"default"}' \
   'You are consulted as an independent, stronger second reviewer for one specific decision point — not a co-implementer. Read the self-contained briefing supplied on stdin (the task, what has been done so far, the current approach or findings, and the specific question). You have no access to the original conversation beyond this briefing, so if it seems to be missing something you need, say what is missing rather than guessing. Give direct, decisive advice on the specific question asked. If you disagree with the stated approach, say so plainly and explain the specific failure mode, do not hedge into a survey of options. Do not edit any files — you are read-only advisory only. Return only your advice, no preamble.')
 
-if command -v timeout >/dev/null; then
-  (cd "$WORKDIR" && timeout "${TIMEOUT_SECONDS}s" "${cmd[@]}" < "$PROMPT_FILE" > "$OUT")
-else
-  (cd "$WORKDIR" && "${cmd[@]}" < "$PROMPT_FILE" > "$OUT")
+# Publish only a complete answer. A failed run leaves no file, so a retry can use
+# the same path.
+RESULT="$(mktemp "${TMPDIR:-/tmp}/fable-advisor.XXXXXX")"
+trap 'rm -f "$RESULT"' EXIT
+CODE=0
+# Python enforces the deadline, because GNU timeout is missing on some Macs.
+command -v python3 >/dev/null || die 'python3 is required to enforce --timeout'
+(cd "$WORKDIR" && python3 -c '
+import os, signal, subprocess, sys
+seconds = int(sys.argv[1])
+process = subprocess.Popen(sys.argv[2:], start_new_session=True)
+try:
+    code = process.wait(timeout=seconds)
+except subprocess.TimeoutExpired:
+    os.killpg(process.pid, signal.SIGTERM)
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        pass
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    process.wait()
+    sys.exit(124)
+sys.exit(code if code >= 0 else 128 - code)
+' "$TIMEOUT_SECONDS" "${cmd[@]}" < "$PROMPT_FILE" > "$RESULT") || CODE=$?
+if [[ "$CODE" -ne 0 ]]; then
+  cat "$RESULT" >&2
+  printf 'fable-advisor: Claude exited %s (124 is a timeout); %s was not written\n' "$CODE" "$OUT" >&2
+  exit "$CODE"
 fi
-
-[[ -s "$OUT" ]] || die 'Fable returned no output'
+[[ -s "$RESULT" ]] || die 'Fable returned no output'
+cat "$RESULT" > "$OUT"

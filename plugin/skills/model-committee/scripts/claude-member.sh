@@ -45,7 +45,6 @@ if [[ -n "$EFFORT" ]]; then
 fi
 case "$PROMPT_FILE" in /*) ;; *) PROMPT_FILE="$PWD/$PROMPT_FILE" ;; esac
 case "$OUT" in /*) ;; *) OUT="$PWD/$OUT" ;; esac
-# Keep an earlier answer. An empty file left by a failed run can be reused.
 [[ ! -s "$OUT" ]] || die "output already exists: $OUT"
 WORKDIR="$(cd "$WORKDIR" && pwd -P)"
 mkdir -p "$(dirname "$OUT")"
@@ -60,6 +59,11 @@ cmd+=('Follow the complete committee instructions supplied on stdin. Return only
 # Python is already required by the library; GNU timeout is not on stock macOS,
 # and without it this call used to run with no deadline at all.
 command -v python3 >/dev/null || die 'python3 is required to enforce --timeout'
+# Publish only a complete answer. A failed run leaves no file, so a retry can use
+# the same path.
+RESULT="$(mktemp "${TMPDIR:-/tmp}/claude-member.XXXXXX")"
+trap 'rm -f "$RESULT"' EXIT
+CODE=0
 (cd "$WORKDIR" && python3 -c '
 import os, signal, subprocess, sys
 seconds = int(sys.argv[1])
@@ -79,6 +83,11 @@ except subprocess.TimeoutExpired:
     process.wait()
     sys.exit(124)
 sys.exit(code if code >= 0 else 128 - code)
-' "$TIMEOUT_SECONDS" "${cmd[@]}" < "$PROMPT_FILE" > "$OUT")
-
-[[ -s "$OUT" ]] || die 'model returned no final message'
+' "$TIMEOUT_SECONDS" "${cmd[@]}" < "$PROMPT_FILE" > "$RESULT") || CODE=$?
+if [[ "$CODE" -ne 0 ]]; then
+  cat "$RESULT" >&2
+  printf 'claude-member: Claude exited %s (124 is a timeout); %s was not written\n' "$CODE" "$OUT" >&2
+  exit "$CODE"
+fi
+[[ -s "$RESULT" ]] || die 'model returned no final message'
+cat "$RESULT" > "$OUT"

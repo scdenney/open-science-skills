@@ -28,8 +28,10 @@ if mode == 'timeout':
 if '--output-last-message' in args and mode != 'empty':
     pathlib.Path(args[args.index('--output-last-message') + 1]).write_text('review complete\\n')
 if mode == 'failure':
+    print('not logged in')
     sys.exit(7)
-print('review complete')
+if mode != 'empty':
+    print('review complete')
 '''
 
 
@@ -135,10 +137,9 @@ class Wrappers(unittest.TestCase):
                     self.assertEqual(args[-2:], ['--', brief])
                     self.assertEqual(args[args.index('--permission-mode') + 1], 'plan')
                     self.assertIn('{"outputStyle":"default"}', args)
-                    if code == 0:
-                        self.assertEqual(out.read_text(), 'review complete\n')
+                    self.assertEqual(out.exists(), code == 0)
 
-    def test_claude_drivers_keep_an_earlier_answer(self):
+    def test_claude_drivers_publish_only_complete_answers(self):
         (self.work / 'codex').rename(self.work / 'claude')
         drivers = sorted(p for tree in ('plugin/skills', 'codex', 'antigravity')
                          for name in ('claude-peer.sh', 'claude-member.sh', 'fable-advisor.sh')
@@ -153,6 +154,12 @@ class Wrappers(unittest.TestCase):
                     self.assertEqual(result.returncode, code, result.stderr)
                     self.assertEqual(self.record.exists(), code == 0)
                     self.assertEqual(out.read_text(), before or 'review complete\n')
+            for mode, code in [('failure', 7), ('timeout', 124), ('empty', 2)]:
+                with self.subTest(driver=str(driver.relative_to(ROOT)), mode=mode):
+                    self.clean_run()
+                    result, out = self.invoke(driver.relative_to(ROOT), '--timeout', '1', mode=mode)
+                    self.assertEqual(result.returncode, code, result.stderr)
+                    self.assertFalse(out.exists())
 
     def test_runtime_gate_checks_current_thread_and_reroutes(self):
         sessions = self.work / 'sessions/2026/09/05'
