@@ -26,18 +26,18 @@ Not a long exhaustive issue list, and not a takedown.
 ## Setup (do this yourself before launching agents)
 
 1. Identify a slug for the manuscript: `<first-author-surname>_<short-title>_<submission-id>`. Example: `Kim_divided_views_JAS-26-0243`.
-2. Create the working directory: `mkdir -p <reviews-folder>/<slug>/` (ask the user once where reviews should live — e.g. `~/reviews/` — and reuse that convention thereafter).
-3. Copy the manuscript PDF into the slug folder as `manuscript.pdf`. If the editor's invitation letter or the user's notes are available, save them as `context.md` in the same folder.
+2. Settle the working folder, written `<slug>/` below. Use the one the request names, or the manuscript's own folder if it already holds files for this review. Otherwise ask once where reviews should live and create `<slug>/` there. Leave files you did not create as they are, including a report the user has already written.
+3. Copy the manuscript PDF in as `manuscript.pdf` if it is not there. Save the editor's invitation letter and the user's notes as `context.md`, adding to an existing one. If the folder or the request includes the journal's review form, answer its items in its own order and treat the report as the comments to the authors.
 4. Read the manuscript yourself once before writing agent prompts. Determine: empirical or theoretical or qualitative; design family (conjoint, list experiment, observational, RCT, ethnography); whether SI / replication archive exists; rough page count and section structure. This shapes which agents will produce useful output (see "When to skip a finder agent" below).
 5. Extract the text once: `pdftotext -layout manuscript.pdf manuscript.txt`. The Phase 5 quote check searches this file.
 6. Write the claim ledger, `<slug>/claims.md`. Go through the title, abstract, introduction, and conclusion sentence by sentence and give each load-bearing claim a row: `ID | claim (verbatim) | page | centrality`. Centrality is `headline` (the title, the abstract, or a contribution the introduction or conclusion states), `supporting` (an estimate, test, robustness check, or mechanism claim a headline rests on), or `peripheral` (an implication, interpretation, or policy claim the paper does not test). A sentence that makes two claims gets two rows. Every agent receives this file as `{{CLAIMS}}`, so each issue is an issue with something the paper asserts.
 
 ## Phase 1 — Five finder agents in two waves
 
-**Runtime constraint.** Codex's subagent tool reports 4 concurrency slots *including the lead*, so at most 3 subagents run at once no matter how many are queued. Five finders therefore cannot be one parallel batch there. In Antigravity, start subagents with `invoke_subagent` and use the limit the runtime reports. Where fewer than five can run at once, run them in two waves:
+**Runtime constraint.** Run as many finders at once as the runtime reports it allows; Codex's limit counts the lead. In Antigravity, start them with `invoke_subagent`. Where fewer than five can run together, use two waves:
 
-- **Wave A (3 slots):** Breaker, Butcher, Shredder — the three that read the manuscript's own machinery and do not depend on each other.
-- **Wave B (2 slots):** Void, Situator — launched once Wave A's agents have written their files and released their slots. Both are absence-and-placement judgments, so nothing is lost by their running second; do not pass them Wave A's findings, since blind finders are the point.
+- **Wave A:** Breaker, Butcher, Shredder — the three that read the manuscript's own machinery and do not depend on each other.
+- **Wave B:** Void, Situator — launched once Wave A's agents have written their files and released their slots. Both are absence-and-placement judgments, so nothing is lost by their running second; do not pass them Wave A's findings, since blind finders are the point.
 
 Each agent's prompt is the role block below, with `{{MANUSCRIPT}}` replaced by the manuscript path and `{{CONTEXT}}` replaced by the target-journal name plus any editor's-letter excerpts and reviewer notes. Each agent writes its raw findings to `<slug>/agent_<n>_<name>.md`.
 
@@ -290,7 +290,7 @@ After reviewing the change log, **delete the HTML comments from `referee_report.
 
 After Tone Guard the report is legally clean but may still read as machine-drafted. Two routes:
 
-- **If the user has an academic prose linter installed** (Steven's `sci-edit` at `~/.claude/skills/sci-edit/`, or any equivalent), run it on `<slug>/referee_report.md` and apply its suggestions to the Major Concerns paragraphs first; those are what the editor and authors read.
+- **If the user has an academic prose linter installed** (a `sci-edit` skill or an equivalent), run it on `<slug>/referee_report.md` and apply its suggestions to the Major Concerns paragraphs first; those are what the editor and authors read.
 - **Otherwise apply this inline pass yourself** and say in the final summary that no external linter ran. Read the Major Concerns and Suggestions paragraphs once each and fix: hedge stacks (keep one hedge per claim); negative parallelism ("not X but Y") and triadic lists used for rhythm rather than content; em dashes (replace with a period or a comma); colons and semicolons where a period would do; sentence-initial connectives (Moreover, Furthermore, Therefore, Notably); template phrases ("it is worth noting", "this raises the question", "the real question is"); significance inflation (crucial, critical, pivotal, underscore, delve, multifaceted, robust used as praise); synonym cycling of a key term; and any sentence that describes the paper instead of stating a concern. Keep the referee's claims, page citations, and quoted passages untouched.
 
 Then run the quote check, which finds every quoted span of 20 or more characters in the report in the manuscript text (an elided quote is checked part by part):

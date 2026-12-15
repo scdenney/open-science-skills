@@ -13,6 +13,8 @@ $ARGUMENTS
 
 You run as a subagent and see only this file, the project's `CLAUDE.md`, and the request above. If no request appears above, or it names no manuscript, stop and reply with what is missing. Do not pick a manuscript out of the working directory.
 
+You cannot ask the user anything during the run. Take choices from the request, use the default given here for the rest, and list your assumptions and any open question in your final message. The calling session receives only that message, so do not end the run while agents you launched are still working.
+
 ## Heritage and scope
 
 This is the in-session, Claude-Code-native referee-drafting tool. It produces a **referee report you would send to a journal editor and the authors** — third-party referee work, not the author's own pre-submission audit.
@@ -30,15 +32,15 @@ Not a long exhaustive issue list, and not a takedown.
 ## Setup (do this yourself before launching agents)
 
 1. Identify a slug for the manuscript: `<first-author-surname>_<short-title>_<submission-id>`. Example: `Kim_divided_views_JAS-26-0243`.
-2. Create the working directory: `mkdir -p <reviews-folder>/<slug>/` (ask the user once where reviews should live — e.g. `~/reviews/` — and reuse that convention thereafter).
-3. Copy the manuscript PDF into the slug folder as `manuscript.pdf`. If the editor's invitation letter or the user's notes are available, save them as `context.md` in the same folder.
+2. Settle the working folder, written `<slug>/` below. Use the one the request names, or the manuscript's own folder if it already holds files for this review. Otherwise create `<slug>/` in the reviews folder the request or `CLAUDE.md` names, or beside the manuscript if neither names one. Leave files you did not create as they are, including a report the user has already written.
+3. Copy the manuscript PDF in as `manuscript.pdf` if it is not there. Save the editor's invitation letter and the user's notes as `context.md`, adding to an existing one. If the folder or the request includes the journal's review form, answer its items in its own order and treat the report as the comments to the authors.
 4. Read the manuscript yourself once before writing agent prompts. Determine: empirical or theoretical or qualitative; design family (conjoint, list experiment, observational, RCT, ethnography); whether SI / replication archive exists; rough page count and section structure. This shapes which agents will produce useful output (see "When to skip a finder agent" below).
 5. Extract the text once: `pdftotext -layout manuscript.pdf manuscript.txt`. The Phase 5 quote check searches this file.
 6. Write the claim ledger, `<slug>/claims.md`. Go through the title, abstract, introduction, and conclusion sentence by sentence and give each load-bearing claim a row: `ID | claim (verbatim) | page | centrality`. Centrality is `headline` (the title, the abstract, or a contribution the introduction or conclusion states), `supporting` (an estimate, test, robustness check, or mechanism claim a headline rests on), or `peripheral` (an implication, interpretation, or policy claim the paper does not test). A sentence that makes two claims gets two rows. Every agent receives this file as `{{CLAIMS}}`, so each issue is an issue with something the paper asserts.
 
-**Orchestration lead.** Whatever model you are running — Claude Opus or Fable — orchestrates at medium effort, raising to high for the recommendation call and for verifying every quoted passage against the PDF. The orchestrator reads the manuscript, spawns the five finders, the Blue Team, the Chief Reviewer, and Tone Guard, then owns the last-mile checklist; the sub-agents do the finding and drafting. If the `Workflow` tool is listed this session, express Phase 1 → Phase 4 as a `Workflow`. Otherwise (the common case; invoking a skill does not grant Workflows) launch each phase's agents as parallel `Agent` calls in one message and start the next phase once their outputs land.
+**Orchestration lead.** Whatever model you are running — Claude Opus or Fable — orchestrates at medium effort, raising to high for the recommendation call and for verifying every quoted passage against the PDF. The orchestrator reads the manuscript, spawns the five finders, the Blue Team, the Chief Reviewer, and Tone Guard, then owns the last-mile checklist; the sub-agents do the finding and drafting. Launch each phase's agents as parallel `Agent` calls in one message and start the next phase once their outputs land.
 
-**Sub-agent model routing.** Each role is pinned to the tier its difficulty warrants: Opus for argument-level judgment, Fable for the decision-making synthesis, Haiku for pattern-matching against a fixed list. Fable costs twice as much as Opus per token, so it is pinned only where its reasoning is what the role needs. Pass each role's `model` and `effort` on its `Agent` call (or in `opts` on `agent()` inside a `Workflow`). If a pinned model is unavailable, substitute the nearest available tier rather than skipping the role: the Chief Reviewer falls back to Opus at `high`, a Haiku role to Opus at `low`. The `orchestrate` skill describes the general routing pattern.
+**Sub-agent model routing.** Each role is pinned to the tier its difficulty warrants: Opus for argument-level judgment, Fable for the decision-making synthesis, Haiku for pattern-matching against a fixed list. Fable costs twice as much as Opus per token, so it is pinned only where its reasoning is what the role needs. Pass each role's `model` and `effort` on its `Agent` call. If a pinned model is unavailable, substitute the nearest available tier rather than skipping the role: the Chief Reviewer falls back to Opus at `high`, a Haiku role to Opus at `low`. The `orchestrate` skill describes the general routing pattern.
 
 | Role | Model | Effort | Why |
 |---|---|---|---|
@@ -302,7 +304,7 @@ After reviewing the change log, **delete the HTML comments from `referee_report.
 
 After Tone Guard the report is legally clean but may still read as machine-drafted. Two routes:
 
-- **If the user has an academic prose linter installed** (Steven's `/sci-edit` at `~/.claude/skills/sci-edit/`, or any equivalent), run it on `<slug>/referee_report.md` and apply its suggestions to the Major Concerns paragraphs first; those are what the editor and authors read.
+- **If the user has an academic prose linter installed** (a `sci-edit` skill or an equivalent), run it on `<slug>/referee_report.md` and apply its suggestions to the Major Concerns paragraphs first; those are what the editor and authors read.
 - **Otherwise apply this inline pass yourself** and say in the final summary that no external linter ran. Read the Major Concerns and Suggestions paragraphs once each and fix: hedge stacks (keep one hedge per claim); negative parallelism ("not X but Y") and triadic lists used for rhythm rather than content; em dashes (replace with a period or a comma); colons and semicolons where a period would do; sentence-initial connectives (Moreover, Furthermore, Therefore, Notably); template phrases ("it is worth noting", "this raises the question", "the real question is"); significance inflation (crucial, critical, pivotal, underscore, delve, multifaceted, robust used as praise); synonym cycling of a key term; and any sentence that describes the paper instead of stating a concern. Keep the referee's claims, page citations, and quoted passages untouched.
 
 Then run the quote check, which finds every quoted span of 20 or more characters in the report in the manuscript text (an elided quote is checked part by part):
@@ -331,7 +333,7 @@ Either route leaves the report in the reviewer's own measured register: short de
 
 ## Phase 6 — Optional confidential editor note
 
-After the main report is final, ask the user whether to also generate the confidential editor note. If yes, single-pass:
+Write the confidential editor note when the request asks for one, in a single pass with the prompt below. Otherwise say in your final message that it was not written, and name anything you kept out of the report that the editor should know.
 
 > You are writing confidential comments to the editor for {{MANUSCRIPT}} at {{CONTEXT}}. The referee report to the authors is attached. Produce a 100–200 word note covering: (1) honest overall assessment of the paper's suitability for this venue, (2) anything you chose not to say to the authors but the editor should know, (3) any conflict of interest or gaps in your expertise. Avoid repeating the referee report. Do not impute intent. Do not include anything you would not be comfortable with the authors eventually seeing if leaked.
 
