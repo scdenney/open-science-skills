@@ -8,6 +8,7 @@ cd "$ROOT"
 
 python3 - <<'PY'
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -32,6 +33,22 @@ for path in skills:
 for path in Path("codex").glob("*/agents/openai.yaml"):
     yaml.safe_load(path.read_text(encoding="utf-8"))
 print(f"yaml ok: {len(skills)} skills and Codex UI metadata")
+
+# Claude Code replaces $0, $1, $10 ... in a skill or command body with positional
+# arguments, and once one is replaced it no longer appends the "ARGUMENTS:" line.
+# A price written as $10/$50 in journal-review cost 9 of 10 forked runs their whole
+# request. Write "10 US dollars", "${1}" in bash, and $NF in awk instead.
+bodies = sorted(Path("plugin/skills").glob("*/SKILL.md")) + sorted(Path("plugin/commands").glob("*.md"))
+hits = [f"{p}:{n}: {m.group(0)}" for p in bodies
+        for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
+        for m in re.finditer(r"(?<!\\)\$[0-9]+", line)]
+assert not hits, "dollar sign before a digit is read as an argument placeholder:\n  " + "\n  ".join(hits)
+# A forked skill sees only its own body, so the request must have a place in it.
+for path in bodies:
+    text = path.read_text(encoding="utf-8")
+    if text.startswith("---\n") and yaml.safe_load(text.split("---", 2)[1]).get("context") == "fork":
+        assert "$ARGUMENTS" in text, f"forked skill has no $ARGUMENTS section: {path}"
+print(f"argument placeholders ok: {len(bodies)} skill and command bodies")
 
 # Three libraries, one catalog. codex/ is the open Agent Skills tree that Codex
 # and Antigravity share; antigravity/ holds an override only where the body must

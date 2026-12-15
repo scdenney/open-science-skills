@@ -245,7 +245,7 @@ and writing. OpenDataLoader PDF: https://github.com/opendataloader-project/opend
 #        ./scripts/convert-sources.sh --all     # reconvert everything
 set -euo pipefail
 
-PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+PROJECT_ROOT="$(cd "$(dirname "${0}")/.." && pwd)"
 SOURCES="$PROJECT_ROOT/sources/og"
 OUTPUT="$PROJECT_ROOT/sources/md"
 VENV="$PROJECT_ROOT/.venv"

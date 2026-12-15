@@ -251,7 +251,7 @@ and writing. OpenDataLoader PDF: https://github.com/opendataloader-project/opend
 #        ./scripts/convert-sources.sh --all     # reconvert everything
 set -euo pipefail
 
-PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+PROJECT_ROOT="$(cd "$(dirname "${0}")/.." && pwd)"
 SOURCES="$PROJECT_ROOT/sources/og"
 OUTPUT="$PROJECT_ROOT/sources/md"
 VENV="$PROJECT_ROOT/.venv"
@@ -269,7 +269,7 @@ needs_ocr=0
 # Markdown un-greppable ("signiﬁcant" never matches "significant"). Deliberately not
 # full NFKC, which would also flatten superscript footnote markers into body digits.
 fix_ligatures() {
-    sed -i'' -e 's/ﬀ/ff/g; s/ﬁ/fi/g; s/ﬂ/fl/g; s/ﬃ/ffi/g; s/ﬄ/ffl/g; s/ﬅ/ft/g; s/ﬆ/st/g' "$1"
+    sed -i'' -e 's/ﬀ/ff/g; s/ﬁ/fi/g; s/ﬂ/fl/g; s/ﬃ/ffi/g; s/ﬄ/ffl/g; s/ﬅ/ft/g; s/ﬆ/st/g' "${1}"
 }
 
 # Image-only PDFs need OCR. Without this guard opendataloader-pdf exits 0 and writes
@@ -277,9 +277,9 @@ fix_ligatures() {
 is_image_only() {
     command -v pdftotext >/dev/null 2>&1 && command -v pdfinfo >/dev/null 2>&1 || return 1
     local pages chars
-    pages="$(pdfinfo "$1" 2>/dev/null | awk '/^Pages:/{print $2}')"
+    pages="$(pdfinfo "${1}" 2>/dev/null | awk '/^Pages:/{print $NF}')"
     [[ -n "$pages" && "$pages" -gt 0 ]] || return 1
-    chars="$(pdftotext -q "$1" - 2>/dev/null | wc -c)"
+    chars="$(pdftotext -q "${1}" - 2>/dev/null | wc -c)"
     [[ $((chars / pages)) -lt 300 ]]
 }
 

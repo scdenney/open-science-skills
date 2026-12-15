@@ -41,7 +41,7 @@ One worker (Claude: `model: "opus"`, `effort: "high"`; Codex: `gpt-6.2-astra` at
 
 ## Budget
 
-`--budget` is in US dollars, default 3; the figures are planning allowances, not prices, sized to Haiku at $0.10/$0.50 and Opus at $4/$20 per million input/output tokens: 0.01 per section on Haiku, 0.15 per section on Opus when the support question applies, 0.80 for the global pass, 0.40 for adjudication. They match `lint_adjudicate.py`, and a subscription session cannot enforce a hard cap. Before stage 2, if the allowance exceeds the budget, drop finders from the end of the section list and mark those sections NOT CHECKED; if the global pass alone exceeds it, stop after the gate and record every section and the global pass as NOT CHECKED. `meta.cost.reported_usd` is the harness's metered figure when one exists and `null` otherwise, never a guess.
+`--budget` is in US dollars, default 3; the figures are planning allowances, not prices, sized to Haiku at 0.10/0.50 and Opus at 4/20 US dollars per million input/output tokens: 0.01 per section on Haiku, 0.15 per section on Opus when the support question applies, 0.80 for the global pass, 0.40 for adjudication. They match `lint_adjudicate.py`, and a subscription session cannot enforce a hard cap. Before stage 2, if the allowance exceeds the budget, drop finders from the end of the section list and mark those sections NOT CHECKED; if the global pass alone exceeds it, stop after the gate and record every section and the global pass as NOT CHECKED. `meta.cost.reported_usd` is the harness's metered figure when one exists and `null` otherwise, never a guess.
 
 ## Outputs
 

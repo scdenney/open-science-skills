@@ -18,6 +18,12 @@ allowed-tools:
 
 # Paper Pre-Submission Review (Lite)
 
+## This request
+
+$ARGUMENTS
+
+You run as a subagent and see only this file, the project's `CLAUDE.md`, and the request above. If no request appears above, or it names no paper, stop and reply with what is missing. Do not pick a paper out of the working directory.
+
 Use a new output path or directory for each run; preserve earlier results and existing user edits.
 
 ## Heritage and scope

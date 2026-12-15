@@ -24,7 +24,7 @@ Probe first — the extension says nothing about structure:
 
 ```bash
 pdfinfo doc.pdf | grep -E '^(Pages|Encrypted)'
-pages=$(pdfinfo doc.pdf | awk '/^Pages:/{print $2}')
+pages=$(pdfinfo doc.pdf | awk '/^Pages:/{print $NF}')
 chars=$(pdftotext -q doc.pdf - | wc -c)
 echo "$((chars / pages)) chars/page"   # < 300 means image-only, needs OCR
 ```

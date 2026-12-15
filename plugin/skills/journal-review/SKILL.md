@@ -7,6 +7,12 @@ context: fork
 
 # Journal Article Peer Review
 
+## This request
+
+$ARGUMENTS
+
+You run as a subagent and see only this file, the project's `CLAUDE.md`, and the request above. If no request appears above, or it names no manuscript, stop and reply with what is missing. Do not pick a manuscript out of the working directory.
+
 ## Heritage and scope
 
 This is the in-session, Claude-Code-native referee-drafting tool. It produces a **referee report you would send to a journal editor and the authors** — third-party referee work, not the author's own pre-submission audit.
@@ -32,7 +38,7 @@ Not a long exhaustive issue list, and not a takedown.
 
 **Orchestration lead.** Whatever model you are running — Claude Opus or Fable — orchestrates at medium effort, raising to high for the recommendation call and for verifying every quoted passage against the PDF. The orchestrator reads the manuscript, spawns the five finders, the Blue Team, the Chief Reviewer, and Tone Guard, then owns the last-mile checklist; the sub-agents do the finding and drafting. If the `Workflow` tool is listed this session, express Phase 1 → Phase 4 as a `Workflow`. Otherwise (the common case; invoking a skill does not grant Workflows) launch each phase's agents as parallel `Agent` calls in one message and start the next phase once their outputs land.
 
-**Sub-agent model routing.** Each role is pinned to the tier its difficulty warrants: Opus for argument-level judgment, Fable for the decision-making synthesis, Haiku for pattern-matching against a fixed list. Fable costs 2.5 times Opus per token ($10/$50 against $4/$20 per MTok), so it is pinned only where its reasoning is what the role needs. Pass each role's `model` and `effort` on its `Agent` call (or in `opts` on `agent()` inside a `Workflow`). If a pinned model is unavailable, substitute the nearest available tier rather than skipping the role: the Chief Reviewer falls back to Opus at `high`, a Haiku role to Opus at `low`. The `orchestrate` skill describes the general routing pattern.
+**Sub-agent model routing.** Each role is pinned to the tier its difficulty warrants: Opus for argument-level judgment, Fable for the decision-making synthesis, Haiku for pattern-matching against a fixed list. Fable costs twice as much as Opus per token, so it is pinned only where its reasoning is what the role needs. Pass each role's `model` and `effort` on its `Agent` call (or in `opts` on `agent()` inside a `Workflow`). If a pinned model is unavailable, substitute the nearest available tier rather than skipping the role: the Chief Reviewer falls back to Opus at `high`, a Haiku role to Opus at `low`. The `orchestrate` skill describes the general routing pattern.
 
 | Role | Model | Effort | Why |
 |---|---|---|---|
@@ -384,6 +390,6 @@ Save as `<slug>/editor_confidential.md`.
 
 ## When NOT to use this skill
 
-- **Self-audit of your own draft.** Use `/paper-review-lite` (in-session, free) or `/presubmit` (heavier, API-driven, ~$5–10/run).
+- **Self-audit of your own draft.** Use `/paper-review-lite` (in-session, free) or `/presubmit` (heavier, billed per token to an API key).
 - **Papers outside your expertise, or paper types the finders do not fit.** See "When to skip a finder agent" above; for a literature you do not know, decline the review.
 - **Conflicts.** If you know the authors personally, sit on a committee with them, or have a citation/funding relationship, the workflow cannot sanitize that.
