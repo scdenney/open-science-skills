@@ -155,13 +155,21 @@ interlock is the goal, Cross also beats precomputing a merged embedded field.
   combined remaining target, instead of splitting every quota by arm; disclose
   that the minority arm is not independently capped.
 
-**Prove enforcement; don't infer it.** For any non-trivial quota, either
-drive a real response through the matching path and confirm `count`
-increments, or diff its `Logic` against a quota on the same live survey that
-is already demonstrably counting. Responses created via `POST .../responses`
-(import) never trigger quota evaluation, so they prove nothing either way.
+**Test matching, blocking, and redirect separately.** A rising `count` shows
+that the `Logic` matches and nothing more.
 
-To diagnose enforcement itself, do not walk a clone of the real instrument:
+- *Matching:* drive a real response through the matching path and confirm
+  `count` increments, or diff the `Logic` against a quota on the same live
+  survey that is already counting.
+- *Blocking:* fill the quota, then confirm that one more matching respondent
+  is stopped and a nonmatching one still gets through.
+- *Redirect:* confirm the stopped respondent reaches the vendor's quota-full
+  URL with the panel ID attached.
+
+Responses created via `POST .../responses` (import) never trigger quota
+evaluation, so they prove nothing either way.
+
+To test blocking, do not walk a clone of the real instrument:
 geo gates, duplicate-device gates, anti-automation paradata, and
 session-resume cookies eject or short-circuit the walk, and stripping them
 piecemeal corrupts the flow. Build a **minimal disposable survey** (with the
@@ -169,7 +177,7 @@ user's go-ahead): three quota-bearing questions on page 1, a marker question
 on page 2 (reaching page 2 is the "not blocked" signal; a one-page survey
 cannot show blocking), and TWO quotas — one the walk matches, one differing
 in a single condition as a negative control that must stay at 0. Walk once to
-fill, walk again, and change ONE variable per walk.
+fill, walk again to confirm the block, and change ONE variable per walk.
 
 **What `count` can and cannot tell you.**
 
