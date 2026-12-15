@@ -184,7 +184,7 @@ Codex stays the lead and Claude Code's non-interactive CLI supplies the second m
 4. Before the first call, confirm the user accepts an external model call that may consume separate credits — unless they already authorized Claude or cross-model execution.
 5. If Claude is unavailable or authorization is declined, offer the fallback in § "Reduced-diversity mode".
 
-Claude Code documents `claude -p` as its non-interactive interface. Use `--output-format text`, `--no-session-persistence`, and read-only tools for review calls. See [Run Claude Code programmatically](https://code.claude.com/docs/en/headless).
+Make every Claude call through the bundled `scripts/claude-peer.sh`. It runs `claude -p` in plan mode, so Claude can read the files and cannot edit them, and it stops a call that passes its deadline.
 
 ### Orient once
 
@@ -209,21 +209,15 @@ Each cohort writes to its own subdirectory; cross-checkers read the *other* coho
 2. references, DOI status, writing, figures, and tables;
 3. methods, CONSORT/preregistration where applicable, and replication readiness.
 
-Construct each prompt from the matching § 2 dimension blocks; do not paraphrase away requirements. Tell Claude to read the named files, print structured Markdown only, and never edit them. Redirect stdout to the assigned file under `.review-tmp/claude/`.
+Construct each prompt from the matching § 2 dimension blocks; do not paraphrase away requirements. Tell Claude to read the named files, print structured Markdown only, and never edit them.
 
 Use this command shape, substituting absolute paths and a complete prompt file:
 
 ```bash
-claude -p \
-  --model opus \
-  --output-format text \
-  --no-session-persistence \
-  --allowedTools "Read" \
-  "$(< /absolute/path/to/prompt.txt)" \
-  > /absolute/path/to/.review-tmp/claude/review-N.md
+scripts/claude-peer.sh --model opus --effort high --timeout 1500 \
+  -C /absolute/path/to/paper --prompt-file /absolute/path/to/prompt.txt \
+  --out /absolute/path/to/.review-tmp/claude/review-N.md
 ```
-
-Do not use `--bare` unless API-key authentication is configured explicitly; bare mode skips normal OAuth and keychain discovery.
 
 Live DOI resolution and missing-DOI web searches belong to whichever cohort actually has network access. Under sandbox that is neither, in which case both tag entries `NEEDS WEB VERIFICATION` and the report says so.
 

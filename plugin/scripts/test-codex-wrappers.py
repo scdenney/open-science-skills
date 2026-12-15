@@ -121,6 +121,22 @@ class Wrappers(unittest.TestCase):
         args = json.loads(self.record.read_text())['args']
         self.assertEqual(args[args.index('--sandbox') + 1], 'workspace-write')
 
+    def test_claude_peer_is_read_only_and_takes_any_brief(self):
+        (self.work / 'codex').rename(self.work / 'claude')
+        brief = '---\ntitle: brief\n---\n- Keep literal `code` and $(text).'
+        self.brief.write_text(brief + '\n')
+        for wrapper in sorted(ROOT.glob('*/*/scripts/claude-peer.sh')):
+            for mode, code in [(None, 0), ('failure', 7)]:
+                with self.subTest(wrapper=str(wrapper.relative_to(ROOT)), mode=mode):
+                    self.clean_run()
+                    result, out = self.invoke(wrapper.relative_to(ROOT), mode=mode)
+                    self.assertEqual(result.returncode, code, result.stderr)
+                    args = json.loads(self.record.read_text())['args']
+                    self.assertEqual(args[-2:], ['--', brief])
+                    self.assertEqual(args[args.index('--permission-mode') + 1], 'plan')
+                    if code == 0:
+                        self.assertEqual(out.read_text(), 'review complete\n')
+
     def test_runtime_gate_checks_current_thread_and_reroutes(self):
         sessions = self.work / 'sessions/2026/09/05'
         sessions.mkdir(parents=True)

@@ -75,11 +75,12 @@ command -v python3 >/dev/null 2>&1 || die "python3 is required to enforce --time
 run() {
   cd "$DIR"
   # Read-only consult: plan mode blocks edits, safe mode skips the caller's
-  # hooks and plugins, and the session is not saved.
-  local cmd=(claude --safe-mode -p "$PROMPT" --model "$MODEL" --permission-mode plan
+  # hooks and plugins, and the session is not saved. The prompt goes after "--"
+  # so that a brief starting with a dash is not read as an option.
+  local cmd=(claude --safe-mode -p --model "$MODEL" --permission-mode plan
              --output-format text --no-session-persistence)
   if [ -n "$EFFORT" ]; then cmd+=(--effort "$EFFORT"); fi
-  run_with_timeout "$TIMEOUT" "${cmd[@]}"
+  run_with_timeout "$TIMEOUT" "${cmd[@]}" -- "$PROMPT"
 }
 
 if [ -n "$OUT" ]; then
