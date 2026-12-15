@@ -85,7 +85,7 @@ MANIFEST_NAME = "deliverable.yml"
 TEXT_EXT = {".md", ".tex", ".txt", ".html", ".yml", ".yaml", ".js", ".css", ".rb",
             ".py", ".qmd", ".Rmd", ".rmd", ".bib", ".json", ".toml"}
 PROSE_EXT = {".md", ".tex", ".qmd", ".Rmd", ".rmd", ".txt"}
-DEFAULT_EXCLUDE = [".git/", "vendor/", "_site", "node_modules/", "checks/", ".venv/",
+DEFAULT_EXCLUDE = [".git/", "vendor/", "_site/", "node_modules/", "checks/", ".venv/",
                    "__pycache__/", "inbox/", ".jekyll-cache/"]
 NET_TIMEOUT = 8
 MAILTO = os.environ.get("CHECK_DELIVERABLE_MAILTO", "")
@@ -216,9 +216,9 @@ def staged_files(root):
 
 
 def excluded(path, root, excludes):
-    s = str(path.relative_to(root)) if str(path).startswith(str(root)) else str(path)
-    s = s.replace(os.sep, "/") + ("/" if path.is_dir() else "")
-    return any(e in s or s.startswith(e) for e in excludes)
+    s = str(path.relative_to(root)) if path.is_relative_to(root) else str(path)
+    s = "/" + s.replace(os.sep, "/").lstrip("/") + ("/" if path.is_dir() else "")
+    return any(("/" + e.lstrip("/") if e.endswith("/") else e) in s for e in excludes)
 
 
 def expand_globs(root, patterns, excludes=None, only=None):
@@ -675,7 +675,7 @@ def check_citations(cfg, m, root, rep, only, fast, warn_unresolved):
             if status != "OFFLINE":
                 cache.put(ident, ref=k, kind="bib-entry", status=status, doi=doi, matched_title=mt, source=src,
                           checked_at=dt.date.today().isoformat(), file=str(bib_path.relative_to(root))
-                          if str(bib_path).startswith(str(root)) else str(bib_path))
+                          if bib_path.is_relative_to(root) else str(bib_path))
             policy(status, ident, "%s (%s %s, %s)" % (k, sn[0] if sn else "?", be["year"], be["title"][:60]), bib_path, None, "bib-entry")
     # 5. knowledge base coverage: a cited, resolved bib key with no Markdown source file
     kb = m.get("knowledge_base")
@@ -1061,7 +1061,7 @@ def sections(m, root):
         for k, (line, ident, title) in enumerate(marks):
             end = marks[k + 1][0] - 1 if k + 1 < len(marks) else len(lines)
             out.append({"id": ident or "s%02d" % (len(out) + 1), "title": title,
-                        "file": str(fp.relative_to(root)) if str(fp).startswith(str(root)) else str(fp),
+                        "file": str(fp.relative_to(root)) if fp.is_relative_to(root) else str(fp),
                         "line": line, "end_line": end})
     return out
 
@@ -1104,7 +1104,7 @@ def write_receipt(m, root, rep, args=None):
         "manifest_sha256": sha256_file(root / MANIFEST_NAME),
         "git": {"head": git(root, "rev-parse", "HEAD"), "dirty": bool(git(root, "status", "--porcelain", "--", ".")),
                 "submodules": (git(top, "submodule", "status") or "").splitlines() if top else []},
-        "inputs": {str(f.relative_to(root)) if str(f).startswith(str(root)) else str(f): sha256_file(f) for f in input_files(m, root)},
+        "inputs": {str(f.relative_to(root)) if f.is_relative_to(root) else str(f): sha256_file(f) for f in input_files(m, root)},
         "artifacts": {a: sha256_file(rel(root, a)) for a in (m.get("build") or {}).get("artifacts") or [] if rel(root, a).exists()},
         "input_hash": input_hash(m, root),
         "checks": rep.summary(), "lint_waived": bool(getattr(args, "no_lint", False)) or not (m.get("ship") or {}).get("require_lint", m.get("kind") != "module"),
