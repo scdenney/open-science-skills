@@ -18,7 +18,7 @@ fi
 cat > "$REPO/.githooks/pre-commit" <<'HOOK'
 #!/usr/bin/env bash
 # pre-commit -- the deliverable fast gate.
-# Installed by resources/project_hygiene/scripts/install-hooks.sh
+# Installed by install-hooks.sh from the open-science-skills plugin
 # (core.hooksPath=.githooks). Bypass once with --no-verify; CI reruns it.
 set -u
 REPO="$(git rev-parse --show-toplevel)"
@@ -26,7 +26,7 @@ CHECK="${DELIVERABLE_CHECK:-}"
 for c in "$REPO/scripts/check_deliverable.py" \
          "$HOME/Documents/GitHub/resources/open-science-skills/plugin/tools/deliverable/scripts/check_deliverable.py" \
          "$HOME/Documents/github/resources/open-science-skills/plugin/tools/deliverable/scripts/check_deliverable.py" \
-         "$HOME/.claude/plugins/cache/open-science-skills/oss"/*/tools/deliverable/scripts/check_deliverable.py \
+         "$(ls -d "$HOME/.claude/plugins/cache/open-science-skills/oss"/*/ 2>/dev/null | sort -V | tail -1)tools/deliverable/scripts/check_deliverable.py" \
          "$HOME/Documents/GitHub/resources/project_hygiene/scripts/check_deliverable.py" \
          "$HOME/Documents/github/resources/project_hygiene/scripts/check_deliverable.py"; do
   [ -n "$CHECK" ] && break
