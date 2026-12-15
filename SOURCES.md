@@ -317,6 +317,15 @@ Funder templates, institutional regulations, and data-protection texts behind `d
 
 See also Wilkinson et al. (2016) under Remixed Skill Patterns and Manuscript QA, and the European Commission's *Living Guidelines* under LLM Use Disclosure.
 
+## Journal Submission Rules
+
+Author pages behind the dated examples in `submission-check`, all read on 15 December 2026. They show how far journals differ and how their rules are laid out. They are not a substitute for reading the current page.
+
+* **American Journal of Political Science.** (2022–2026). *Manuscript Preparation*; *Submit Manuscript*; *Guidelines for Manuscripts* (submission cap); *AI Disclosure Policy for Authors.* ajps.org
+* **American Political Science Review.** (n.d.). *Preparing Your Materials*; *Submitting Your Materials.* Cambridge Core.
+* **Journal of Experimental Political Science.** (n.d.). *Preparing Your Materials*; *Submitting Your Materials*; *Pre-Registration Reporting Table.* Cambridge Core.
+* **Public Opinion Quarterly.** (n.d.). *General Instructions.* academic.oup.com/poq
+
 ## Results Tracing and Computational Reproducibility
 
 Verification policies and evidence on why replication packages fail to reproduce the paper, behind `results-trace`.

@@ -20,7 +20,7 @@ A journal article, research note, or working paper, usually LaTeX in an Overleaf
 - Global: does the introduction promise what the results deliver; do the hypotheses in the pre-registration appear with the same numbering and direction; does the discussion claim only what the design identifies; are limitations stated where a referee would raise them.
 
 ## Ship
-`check_deliverable.py ship` after `make all`; then `paper-review-lite` before submission; the Overleaf submodule is committed and pushed before the parent pointer.
+`check_deliverable.py ship` after `make all`; then `paper-review-lite` before submission and `submission-check` on the files that will be uploaded; the Overleaf submodule is committed and pushed before the parent pointer.
 
 ## Related skills
-`paper-tex`, `methods-reporting`, `citation-check`, `fact-check`, `figure-table-audit`, `replication-package`, `referee-response` (for the revision), `sci-edit manuscript` (serial, guarded rewrite).
+`paper-tex`, `methods-reporting`, `citation-check`, `fact-check`, `figure-table-audit`, `replication-package`, `submission-check`, `referee-response` (for the revision), `sci-edit manuscript` (serial, guarded rewrite).

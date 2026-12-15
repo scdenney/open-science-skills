@@ -1,0 +1,6 @@
+interface:
+  display_name: "Journal Submission Check"
+  short_description: "Check a package against a journal's current rules"
+  default_prompt: "Use $submission-check to check this manuscript package against the target journal's current author rules."
+policy:
+  allow_implicit_invocation: true

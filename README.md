@@ -9,14 +9,14 @@
 [![Google Antigravity](https://img.shields.io/badge/Google_Antigravity-library-4285F4?logo=google&logoColor=white)](antigravity/README.md)
 [![version](https://img.shields.io/badge/version-2.46.0-blue)](https://github.com/scdenney/open-science-skills/releases)
 [![license](https://img.shields.io/badge/license-CC%20BY--NC%204.0-lightgrey)](LICENSE)
-[![Claude skills](https://img.shields.io/badge/Claude_skills-43-D97757?logo=anthropic&logoColor=white)](#skills)
-[![Codex skills](https://img.shields.io/badge/Codex_skills-43-111111?logo=openai&logoColor=white)](#skills)
-[![Antigravity skills](https://img.shields.io/badge/Antigravity_skills-43-4285F4?logo=google&logoColor=white)](#skills)
+[![Claude skills](https://img.shields.io/badge/Claude_skills-44-D97757?logo=anthropic&logoColor=white)](#skills)
+[![Codex skills](https://img.shields.io/badge/Codex_skills-44-111111?logo=openai&logoColor=white)](#skills)
+[![Antigravity skills](https://img.shields.io/badge/Antigravity_skills-44-4285F4?logo=google&logoColor=white)](#skills)
 [![updated](https://img.shields.io/badge/updated-December%202026-green)](https://github.com/scdenney/open-science-skills/commits/main)
 [![sources](https://img.shields.io/badge/sources-150%2B-purple)](SOURCES.md)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](#contributing)
 
-Open Science Skills is a library of 43 agentic skills for Claude Code, with a parallel 43-skill library for OpenAI Codex and Google Antigravity, written for computational social scientists and digital humanists. Each skill is meant to work the way the field expects. Identify the data-generating process before proposing an estimator, and design experiments and instruments to a standard. Drafts are held to established reporting norms.
+Open Science Skills is a library of 44 agentic skills for Claude Code, with a parallel 44-skill library for OpenAI Codex and Google Antigravity, written for computational social scientists and digital humanists. Each skill is meant to work the way the field expects. Identify the data-generating process before proposing an estimator, and design experiments and instruments to a standard. Drafts are held to established reporting norms.
 
 The library follows the research lifecycle. It covers survey design, list experiments, topic modeling, LLM text classification, VLM-based OCR pipelines, manuscript QA, multi-model orchestration, and transparent reporting under APSA, JARS, DA-RT, TOP, and FAIR expectations. Every skill is grounded in published methods sources and based on best practices for writing skills. See [SOURCES.md](SOURCES.md) for the bibliography of 150+ works consulted.
 
@@ -24,9 +24,9 @@ This is the toolkit I use in my own research, and it grows as I add sources and 
 
 | Platform | Skills | Invoke |
 |---|---|---|
-| [Claude Code](https://code.claude.com/docs/en/skills) | 43, as the [`oss` plugin](plugin/skills) | `/oss:skill-name` |  
-| [OpenAI Codex](https://developers.openai.com/codex/skills) | 43, as the [`codex/` library](codex/README.md) | `$skill-name` |  
-| [Google Antigravity](https://antigravity.google/docs/skills) | 43, the same library plus the [`antigravity/` overrides](antigravity/README.md) | `/skill-name` |  
+| [Claude Code](https://code.claude.com/docs/en/skills) | 44, as the [`oss` plugin](plugin/skills) | `/oss:skill-name` |  
+| [OpenAI Codex](https://developers.openai.com/codex/skills) | 44, as the [`codex/` library](codex/README.md) | `$skill-name` |  
+| [Google Antigravity](https://antigravity.google/docs/skills) | 44, the same library plus the [`antigravity/` overrides](antigravity/README.md) | `/skill-name` |  
 
 The libraries differ only in invocation and tooling. The Codex `orchestrate` is the Codex-native version led by the active GPT-6.3 Astra or GPT-6.2 Sol session, with mode-aware routing between them. See [`codex/README.md`](codex/README.md). Antigravity reads the same skill folders as Codex. Three skills whose instructions depend on the runtime (`orchestrate`, `advisor`, `paper-review-lite`) have Antigravity versions in [`antigravity/`](antigravity/README.md).
 
@@ -71,7 +71,7 @@ The orchestration and delegated-review skills (`orchestrate`, `advisor`, `model-
 
 ### Claude Code
 
-The recommended install is the plugin, shown in [Quick start](#quick-start). It registers the marketplace and installs all 43 skills, each of which registers as its own `/oss:` slash command, plus four alias commands that start a skill in a preset mode. The command prefix is `oss:`, for open science skills. The marketplace and the repository are both named `open-science-skills`.
+The recommended install is the plugin, shown in [Quick start](#quick-start). It registers the marketplace and installs all 44 skills, each of which registers as its own `/oss:` slash command, plus four alias commands that start a skill in a preset mode. The command prefix is `oss:`, for open science skills. The marketplace and the repository are both named `open-science-skills`.
 
 To try the plugin for one session without installing:
 
@@ -133,7 +133,7 @@ A copied skill is invoked by its own name. The `/oss:` namespace and the alias c
 
 ### Codex
 
-Codex discovers skills under `.agents/skills` (repository) and `~/.agents/skills` (user-wide). From this repository's root, preview and install all 43 Codex skills without replacing existing paths:
+Codex discovers skills under `.agents/skills` (repository) and `~/.agents/skills` (user-wide). From this repository's root, preview and install all 44 Codex skills without replacing existing paths:
 
 ```bash
 python3 plugin/scripts/install-codex.py --all --dry-run
@@ -255,6 +255,7 @@ Skills are grouped by their role in a research project. Unless the Platform colu
 | Skill | Platform | Command | What it does |
 |---|---|---|---|
 | [paper-review-lite](plugin/skills/paper-review-lite/SKILL.md) | All | `/oss:paper-review-lite` · `/oss:paper-review-lite-codex` | Run a pre-submission self-audit of your manuscript across argument, numbers, references, writing, figures, and replication. `--gemini` runs Claude and Gemini 4 Carbon independently and cross-checks findings with a confidence column; `--codex` (or the alias) does the same with GPT-6.3 Astra; both together run three cohorts with a ring cross-check. |
+| [submission-check](plugin/skills/submission-check/SKILL.md) | All | `/oss:submission-check` | Check a package against the target journal's current rules before upload, or after the office returns it. Quotes each rule with its date, measures the files (length on the journal's own basis, anonymity down to file properties and hidden text, leftovers), compares the title, abstract, and counts across files, and assembles the upload set. The authors submit. |
 | [referee-response](plugin/skills/referee-response/SKILL.md) | All | `/oss:referee-response` | Organize and format a response to reviewers. Extract each referee point with severity and type, order revisions by dependency, flag defensible pushbacks as questions, and build the response letter with substantive answers left to you. Never writes the science. |
 | [journal-review](plugin/skills/journal-review/SKILL.md) | All | `/oss:journal-review` | Draft a senior referee report on someone else's manuscript. Builds a ledger of the paper's claims, runs parallel finder agents against it, tests their evidence in both directions, and ties each major concern to the claim it reaches. |
 ### Deliverable pipeline (experimental)

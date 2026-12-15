@@ -192,6 +192,8 @@ One row per `headline` and `supporting` claim from Agent 10's rulings: `Claim (l
 ### Dropped in Verification
 ```
 
+The checklist records what the review saw in the manuscript. A named journal's current rules, and the files that will be uploaded, are the job of `submission-check`.
+
 "Dropped in Verification" gives one line per finding the cross-checkers dropped, with the reason (quote not found, already addressed, misread with no surviving concern), so a dropped finding stays visible to the author. "What Still Needs Your Input" lists items the review cannot resolve because they require author knowledge: ethics approval numbers, funding grant details, journal-specific formatting requirements, embargo status of data, or factual claims only the author can verify.
 
 Every issue in the report carries a file path and line number (or section name), and objective errors (wrong numbers, broken references) are distinguished from subjective suggestions (writing style, framing). `reference/example-report.md` is a filled example of the whole report.

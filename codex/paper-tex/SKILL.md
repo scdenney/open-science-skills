@@ -119,6 +119,8 @@ The driver gets the structure right; these five steps make it house style. Do th
    ```
    This deletes `.aux`/`.bbl`/`.blg`/`.fdb_latexmk`/`.fls`/`.log`/`.out`/`.toc`/`.synctex.gz` and friends, and never touches sources or PDFs. If you rebuild `main.tex` again later with an SI, build `si.tex` first so `\externaldocument{si}` finds a fresh `si.aux`.
 
+6. **Check the package before an upload.** The PDF meets the house style at this point, which is not the same as the journal's rules. For a named journal, run `submission-check` on the built files.
+
 Two more house rules the formatter cannot enforce for you: tables get a title and note beneath them (use `\figcap` inside `threeparttable`/`table`, booktabs rules, no vertical lines), and case or country names that carry the argument are written plainly — not bolded or otherwise over-emphasized — even when they do special work.
 
 ## What the template encodes (reference)
