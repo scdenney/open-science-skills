@@ -438,13 +438,13 @@ If a requested cohort cannot run, say which one and offer the remaining pair. Do
 
 ## When to reach for `presubmit` instead
 
-This skill covers most in-flow review needs. The heavier [`presubmit`](https://github.com/scdenney/presubmit) Python CLI runs ~30 stages and is the right tool when:
+This skill covers most in-flow review needs. The heavier [`presubmit`](https://github.com/scdenney/presubmit) Python CLI runs more than 30 stages and is the right tool when:
 
 - You want **full adversarial pressure** — a dedicated Red Team whose personas (Breaker, Butcher, Shredder, Collector, Void) each attack the paper from a different angle, a Blue Team defence, separate numbers/fact-check/citation-verification cascades, and a legal pass; this skill compresses that into Agent 1 plus the two cross-checkers.
 - You want a **standalone deliverable** — a single `report.txt` and optional editor's note, produced outside your Claude Code session. Useful when the review is the product: feedback to a co-author, a pre-print critique, or a final pass before external peer review.
 - You want **resumability + cost tracking** — `presubmit` checkpoints every stage to disk; deleting a stage file forces that stage to re-run. Tracks per-stage API cost.
 - You want a **math audit** — `presubmit` has an optional Mathpix-backed equation audit (`--math`); this skill doesn't.
-- You want a **code-replication audit** — `presubmit` can ingest a replication archive and compare claims against the code (`--code`); this skill stops at the "does the archive look complete" question in Agent 9.
+- You want a **code-replication audit** — `presubmit` can ingest a replication archive and compare claims against the code (`--code-dir`). This skill runs the static package check and reviews the archive's documentation; `results-trace` compares each reported number with the output that produced it.
 
 Trade-off: `presubmit` bills per-token against an Anthropic API key (separate from your Claude Code subscription). See `presubmit/README.md` for install, cost considerations, and known trade-offs vs. the upstream Gemini implementation.
 
@@ -453,4 +453,4 @@ Trade-off: `presubmit` bills per-token against an Anthropic API key (separate fr
 | Default | Single-model, 11 agents, in-session verification cascade | Lightest | Fast in-flow review during writing |
 | `--gemini` or `--codex` | Cross-model, 18 agents plus 4 cross-checks, dual verification cascade | ~2× the calls of the default mode | Before submission, when you want a second model family's blind spots |
 | `--gemini --codex` | Three blind cohorts, 27 agents plus 6 ring cross-checks | ~3× the calls of the default mode, across three providers | The highest-stakes submission, when a third family is worth the cost |
-| [`presubmit`](https://github.com/scdenney/presubmit) | ~30 stages, dedicated Red Team personas, Blue Team defence, math and code-replication audits, resumable, cost-tracked | Heaviest, separate Anthropic API key | The review is the deliverable. Co-author feedback, pre-print critique, final pre-submission pass. |
+| [`presubmit`](https://github.com/scdenney/presubmit) | 30+ stages, dedicated Red Team personas, Blue Team defence, math and code-replication audits, resumable, cost-tracked | Heaviest, separate Anthropic API key | The review is the deliverable. Co-author feedback, pre-print critique, final pre-submission pass. |

@@ -1,12 +1,12 @@
 ---
 name: presubmit
-description: Launches and configures the standalone presubmit CLI, an API-driven adversarial peer-review pipeline with 40-plus stages, including Red Team finders, Blue Team defence, proportionality, verification cascade, reference check, legal pass, and copyedit, producing one consolidated report on disk. Verifies installation and API key, chooses the output location and smoke, standard, or custom mode, launches the run, and reports the result path. Use when the user asks to run presubmit, wants a deep unattended pre-submission audit, or needs a math or replication-code audit. Everyday self-audits go to paper-review-lite, and external refereeing to journal-review.
+description: Launches and configures the standalone presubmit CLI, an API-driven adversarial peer-review pipeline with more than 30 stages, including Red Team finders, Blue Team defence, proportionality, verification cascade, reference check, legal pass, and copyedit, producing one consolidated report on disk. Verifies installation and API key, chooses the output location and smoke, standard, or custom mode, launches the run, and reports the result path. Use when the user asks to run presubmit, wants a deep unattended pre-submission audit, or needs a math or replication-code audit. Everyday self-audits go to paper-review-lite, and external refereeing to journal-review.
 argument-hint: '[path to your draft to review, or describe the setup task]'
 ---
 
 # Presubmit Activator
 
-A launcher and setup wizard for the [`presubmit`](https://github.com/scdenney/presubmit) Python CLI — the standalone, API-driven adversarial peer-review pipeline that writes a consolidated review report to disk. The review itself happens in the CLI against the Anthropic API (~30 stages, ~$5–10 per full run on a typical manuscript); this skill verifies the install and the key, settles where output lands, launches the run, and reports where the report ended up.
+A launcher and setup wizard for the [`presubmit`](https://github.com/scdenney/presubmit) Python CLI — the standalone, API-driven adversarial peer-review pipeline that writes a consolidated review report to disk. The review itself happens in the CLI against the Anthropic API (30 to 40 calls, roughly 2 to 4 US dollars for a full run on an 80-page paper by the CLI's own estimate); this skill verifies the install and the key, settles where output lands, launches the run, and reports where the report ended up.
 
 This is for self-audit of your own drafts pre-submission. Refereeing someone else's manuscript goes to `journal-review`.
 
@@ -50,7 +50,7 @@ Warn the user that the **first PDF conversion** is slow — marker-pdf downloads
 ### Step 2 — Is `ANTHROPIC_API_KEY` set?
 
 ```bash
-[ -n "$ANTHROPIC_API_KEY" ] && case "$ANTHROPIC_API_KEY" in sk-ant-*) echo "key OK";; *) echo "key set but unexpected prefix: ${ANTHROPIC_API_KEY:0:8}…";; esac
+[ -n "$ANTHROPIC_API_KEY" ] && case "$ANTHROPIC_API_KEY" in sk-ant-*) echo "key OK";; *) echo "key set but its prefix is not sk-ant-";; esac
 ```
 
 If empty, check whether it's defined in `~/.zshrc` but unsourced in the current shell:
@@ -100,8 +100,8 @@ Derive a default slug from the input filename: extension and path stripped, lowe
 
 Each mode spends API credit, so ask which one to run (`AskUserQuestion`) unless the user already said:
 
-- **Smoke** — `--stop-stage 2.0`. Metadata extraction + Red Team + numbers auditor. ~15–25 min on a 70-page paper, ~$1–2. Useful for verifying setup or catching show-stoppers fast.
-- **Standard** — full pipeline. ~30–90 min, ~$2–4 on a 70–80-page paper (a short article of a few thousand words runs well under $2). The default for a real audit.
+- **Smoke** — `--stop-stage 2.0`. Metadata extraction + Red Team + numbers auditor. ~15–25 min on a 70-page paper, about 1 to 2 US dollars. Useful for verifying setup or catching show-stoppers fast.
+- **Standard** — full pipeline. ~30–90 min, about 2 to 4 US dollars on a 70–80-page paper (a short article of a few thousand words runs well under 2). The default for a real audit.
 - **Custom** — ask for additional flags (`--code-dir`, `--math`, `--supp`, `--note` / `--note-file` for instructions to the reviewer, `--no-references` to skip the bibliography lookups, `--no-copyedit`, `--no-editor-note`, `--start-stage`, `--stop-stage`, `--skip-size-check`).
 
 Cost depends on which of four model tiers (mechanical/forensic/adversarial/synthesis, mapped to Haiku/Sonnet/Opus/Fable) each stage routes to — see the upstream repo's README "Model tier mapping" section for the full breakdown. These are estimates, not a guarantee. The end-of-run cost report has the real total.
@@ -130,7 +130,7 @@ Launch with the Bash tool's `run_in_background: true` and stream the log to a fi
 
 If the run failed:
 
-- **`Messages.create() got an unexpected keyword argument 'thinking'`** — anthropic SDK is < 0.60. Fix: `pip install -U 'anthropic>=0.97'` in the venv.
+- **`Messages.create() got an unexpected keyword argument 'thinking'`** — the anthropic SDK is older than the pinned 0.97. Fix: `pip install -U 'anthropic>=0.97'` in the venv.
 - **`Messages.create() got an unexpected keyword argument 'temperature'`** — the checkout predates presubmit 0.2.0 and the SDK is 2.x, which no longer accepts sampling parameters. Fix: `git -C "$PRESUBMIT_DIR" pull && pip install -e .`.
 - **`FATAL: Claude refused the request (likely safety policy)`** — a Red Team prompt tripped Claude's safety filters. The message does not name the stage; find the last `► Executing <stage>` line above it in the log, then locate that stage's prompt under `$PRESUBMIT_DIR/src/presubmit/prompts/`. Soften it to attack the manuscript's claims, not the authors. Re-run; the pipeline is resumable.
 - **Marker conversion failure** — surface the specific PipelineError. Common cause: marker-pdf install incomplete; verify `pip show marker-pdf` succeeds in the venv.
@@ -161,9 +161,9 @@ $OUTPUT_BASE/                                            (from config; user-chos
 | | `presubmit` (this skill) | `paper-review-lite` (sister skill) |
 |---|---|---|
 | Where the work happens | Outside Claude Code — Python CLI calls Anthropic API | Inside Claude Code — parallel sub-agents read the paper |
-| Cost | Per-token, billed to your API key (~$5–10/run) | Subscription only (no per-token bill) |
+| Cost | Per-token, billed to your API key (about 2 to 4 US dollars a run) | Subscription only (no per-token bill) |
 | Wall time | 30–90 min unattended | Minutes; you control each pass |
-| Depth | 40+ stages: Red Team (Breaker, Butcher, Shredder, Collector, Void) + Blue Team defence + proportionality + verification cascade + reference check + legal pass + copyedit + Writer Mode | ~11 sub-agents: content/argument, numbers, references, DOIs, writing, CONSORT, pre-reg, figures, archive, plus 2 cross-checkers |
+| Depth | 30+ stages: Red Team (Breaker, Butcher, Shredder, Collector, Void) + Blue Team defence + proportionality + verification cascade + reference check + legal pass + copyedit + Writer Mode | ~11 sub-agents: content/argument, numbers, references, DOIs, writing, CONSORT, pre-reg, figures, archive, plus 2 cross-checkers |
 | Output | Single consolidated `.txt` deliverable + ~30 intermediate files | Structured pre-submit report in-conversation + `.review-tmp/` scratch files |
 | Resumable | Yes — checkpointed per stage to disk | No — single conversation pass |
 | Math audit | Yes (`--math`, requires Mathpix) | No |
@@ -175,6 +175,6 @@ $OUTPUT_BASE/                                            (from config; user-chos
 
 ## Known gotchas (current as of 2026-10)
 
-1. **anthropic SDK version conflict.** presubmit's `pyproject.toml` pins `anthropic>=0.60` directly (core.py's `Messages.create(thinking=…)` needs it), but `marker-pdf 1.10.x` transitively caps anthropic at `<0.47`. pip resolves the conflict by backtracking marker-pdf to an older release, or by warning. After install, check `pip show anthropic marker-pdf`; if anthropic landed below 0.60, force it with `pip install -U 'anthropic>=0.60'` — runtime is unaffected, since presubmit doesn't use marker's optional anthropic-LLM mode.
+1. **anthropic SDK version conflict.** presubmit's `pyproject.toml` pins `anthropic>=0.97` directly (core.py's `Messages.create(thinking=…)` needs it), but `marker-pdf 1.10.x` transitively caps anthropic at `<0.47`. pip resolves the conflict by backtracking marker-pdf to an older release, or by warning. After install, check `pip show anthropic marker-pdf`; if anthropic landed below 0.97, force it with `pip install -U 'anthropic>=0.97'` — runtime is unaffected, since presubmit doesn't use marker's optional anthropic-LLM mode.
 2. **Web searches are billed outside the cost report.** Metadata lookup and the reference check use Anthropic's server-side web search, charged per search on top of tokens; the end-of-run dollar total omits it, so check the Anthropic console. `--no-references` removes most of them.
 3. **Older checkouts exit 1 on intentional `--stop-stage` runs.** Current presubmit exits 0 with `Stopped at stage N as requested`; if you see exit 1 with "did not produce a final report" after a smoke run, the install predates the fix — `git pull && pip install -e .`.
