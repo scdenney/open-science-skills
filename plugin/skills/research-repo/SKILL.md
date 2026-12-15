@@ -161,7 +161,7 @@ comm -23 <(cd sources/og && ls *.pdf 2>/dev/null | sed 's/\.pdf$//' | sort) \
 grep -oE '^@[a-zA-Z]+\{[^,]+' sources/references.bib | sed 's/^@[a-zA-Z]*{//' | sort
 
 # Filenames that violate author-year-slug (lowercase-hyphen, four-digit year, slug)
-ls sources/og | grep -vE '^[a-z0-9]+(-[a-z0-9]+)*-(19|20)[0-9]{2}-[a-z0-9-]+\.(pdf|docx)$'
+ls sources/og | grep -vE '^[a-z0-9]+(-[a-z0-9]+)*-(19|20)[0-9]{2}-[a-z0-9-]+\.(pdf|docx?|odt|rtf|pptx|xlsx|epub)$'
 ```
 
 **Pipeline**
@@ -264,6 +264,7 @@ source "$VENV/bin/activate"
 
 converted=0
 needs_ocr=0
+failed=0
 
 # Expand typographic ligatures. OpenDataLoader PDF leaves them raw, which makes the
 # Markdown un-greppable ("signiﬁcant" never matches "significant"). Deliberately not
@@ -296,12 +297,17 @@ for pdf in "$SOURCES"/*.pdf; do
         continue
     fi
     echo "Converting $base.pdf..."
-    opendataloader-pdf "$pdf" --format markdown --output-dir "$OUTPUT/"
-    [ -f "$OUTPUT/$base.md" ] && fix_ligatures "$OUTPUT/$base.md"
+    if ! opendataloader-pdf "$pdf" --format markdown --output-dir "$OUTPUT/" || [ ! -f "$OUTPUT/$base.md" ]; then
+        echo "  FAILED: $base.pdf"
+        [[ "$FORCE" == true ]] || rm -f "$OUTPUT/$base.md"   # so the next run tries again
+        failed=$((failed + 1))
+        continue
+    fi
+    fix_ligatures "$OUTPUT/$base.md"
     converted=$((converted + 1))
 done
 
-# Office and e-book formats via anydoc, falling back to pandoc without Node
+# Office and e-book formats via anydoc, falling back to pandoc without Node (pandoc cannot read .doc)
 for doc in "$SOURCES"/*.docx "$SOURCES"/*.doc "$SOURCES"/*.odt "$SOURCES"/*.rtf \
            "$SOURCES"/*.pptx "$SOURCES"/*.xlsx "$SOURCES"/*.epub; do
     [ -f "$doc" ] || continue
@@ -311,18 +317,25 @@ for doc in "$SOURCES"/*.docx "$SOURCES"/*.doc "$SOURCES"/*.odt "$SOURCES"/*.rtf 
     fi
     echo "Converting $(basename "$doc")..."
     if command -v npx >/dev/null 2>&1; then
-        npx -y @firecrawl/anydoc "$doc" -o "$OUTPUT/$base.md"
+        convert=(npx -y @firecrawl/anydoc "$doc" -o "$OUTPUT/$base.md")
     else
-        pandoc "$doc" -t markdown -o "$OUTPUT/$base.md"
+        convert=(pandoc "$doc" -t markdown -o "$OUTPUT/$base.md")
+    fi
+    if ! "${convert[@]}"; then
+        echo "  FAILED: $(basename "$doc")"
+        [[ "$FORCE" == true ]] || rm -f "$OUTPUT/$base.md"
+        failed=$((failed + 1))
+        continue
     fi
     converted=$((converted + 1))
 done
 
-if [[ $converted -eq 0 && $needs_ocr -eq 0 ]]; then
+if [[ $((converted + needs_ocr + failed)) -eq 0 ]]; then
     echo "Nothing new to convert."
 else
-    echo "Converted $converted file(s), $needs_ocr need OCR. Markdown in $OUTPUT/"
+    echo "Converted $converted file(s), $needs_ocr need OCR, $failed failed. Markdown in $OUTPUT/"
 fi
+[[ $failed -eq 0 ]]
 ```
 
 Files reported as `NEEDS OCR` are image-only scans; route them through `vlm-ocr` rather than re-running this script. For large corpora, a parallel variant (`xargs -P N` over `opendataloader-pdf`) speeds bulk conversion; the incremental script above is the default and is safe to re-run.
