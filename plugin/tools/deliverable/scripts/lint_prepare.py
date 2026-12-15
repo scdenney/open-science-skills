@@ -115,7 +115,8 @@ def main():
     else:
         kt = kind_file.read_text(encoding="utf-8")
         mm = re.search(r"^## Lint questions\n(.*?)(?=^## |\Z)", kt, re.S | re.M)
-        if mm: kind_q = "\n## Kind-specific questions (%s)\n%s\n" % (m.get("kind"), mm.group(1).strip())
+        section_q = re.sub(r"^- Global:.*\n?", "", mm.group(1), flags=re.M).strip() if mm else ""  # the global pass answers those
+        if section_q: kind_q = "\n## Kind-specific questions (%s)\n%s\n" % (m.get("kind"), section_q)
     for k, s in enumerate(index):
         if not s["selected"]: continue
         L = lines_of(s["file"]); lo, hi = int(s["line"] or 1), int(s["end_line"] or len(L))
