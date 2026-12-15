@@ -150,7 +150,3 @@ Severity:
 - **Blocking:** missing cited reference, wrong DOI, possibly nonexistent source, citation supports a decisive claim but appears wrong, or broken citation build.
 - **Recommended:** missing likely DOI, stale working paper, author-year mismatch that is fixable, uncited important reference, incomplete metadata.
 - **Minor:** punctuation, capitalization, inconsistent initials, style-only issues.
-
-## Optional Jev verification (--verify)
-
-`/oss:citation-check --verify <task>` (or `/oss:citation-check --verify jev <task>`) adds an experimental second look at one entry whose identity or version is still ambiguous after its record was fetched. Without it, make no Jev call. On opt-in, read `${JEV_VERIFIER_HOME:-$HOME/.local/share/oss-experiments/jev-verifier/current}/CITATION-CHECK.md` and follow it. That file is authoritative for when a check is allowed, what is sent, and how to read the result; `${JEV_VERIFIER_HOME:-$HOME/.local/share/oss-experiments/jev-verifier/current}/README.md` covers installation and credentials. Record your own report label before you read a Jev result, which is an advisory note and never changes the label. If the runtime or `TYPESAFE_API_KEY` is missing, or the call fails, report the check as **blocked**. Never substitute a mock.

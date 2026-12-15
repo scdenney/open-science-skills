@@ -297,7 +297,7 @@ these skills only worked on the author's own machines.
 
 ## Archived skills
 
-Retired skills stay in [`archive/`](archive) and no longer ship with either library: `spawn` (full peer sessions in git worktrees and terminal panes) and `model-council-voting` (a model panel as independent coders with agreement statistics), both archived in 2.35.0, and `presubmit` (a launcher for the standalone [presubmit CLI](https://github.com/scdenney/presubmit)), archived in 2.47.0. The CLI still runs on its own. `research-grill` was archived in the same release, and its interview is now a mode of `research-wayfinder`. `vlm-ocr-alice` is now a reference file inside `vlm-ocr`.
+Retired skills stay in [`archive/`](archive) and no longer ship with either library: `spawn` (full peer sessions in git worktrees and terminal panes) and `model-council-voting` (a model panel as independent coders with agreement statistics), both archived in 2.35.0, and `presubmit` (a launcher for the standalone [presubmit CLI](https://github.com/scdenney/presubmit)), archived in 2.47.0. The CLI still runs on its own. `research-grill` was archived in the same release, and its interview is now a mode of `research-wayfinder`. `vlm-ocr-alice` is now a reference file inside `vlm-ocr`. The Jev verifier experiment, with its `--route` and `--verify` options, is in [`archive/experiments/`](archive/experiments/jev-verifier).
 
 ## Recommended companion skills
 

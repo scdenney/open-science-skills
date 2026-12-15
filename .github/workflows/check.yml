@@ -23,9 +23,6 @@ jobs:
       - run: python3 plugin/scripts/test-gemini-wrappers.py
       - run: python3 plugin/scripts/test-install-codex.py
       - run: python3 plugin/scripts/test-install-antigravity.py
-      - run: python3 plugin/scripts/test-codex-orchestrate-routing.py
-      - run: python3 plugin/scripts/test-jev-verifier-integration.py
+      - run: python3 plugin/scripts/test-orchestrate-topology.py
       - run: python3 plugin/scripts/test-verify-package.py
       - run: python3 plugin/scripts/test-deliverable-lint.py
-      - run: python3 -m unittest discover -s experiments/jev-verifier/tools/jev/tests
-      - run: python3 -m unittest discover -s experiments/jev-verifier/tests

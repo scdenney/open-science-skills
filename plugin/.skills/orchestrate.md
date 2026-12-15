@@ -65,18 +65,6 @@ Delegating judgment work buys **parallelism** (many independent hard units at on
 
 **Brief every delegate with a contract**: inputs, constraints, interfaces, the acceptance check, and the return format (the artifact itself — a diff, a table, paths with line-anchored quotes — not a narrative). Tell workers to stop and return an unresolved design decision rather than guess it; that decision belongs to you or a thinker.
 
-## Optional Jev routing (--route) and verification (--verify)
-
-Both options are experimental and opt-in. Without one of them, make **no** Jev call. Naming an option while discussing it is not a request to use it.
-
-- `/oss:orchestrate --route <task>` (or `/oss:orchestrate --route jev <task>`) asks Jev to profile the task and propose a plan before any work starts. Read `${JEV_VERIFIER_HOME:-$HOME/.local/share/oss-experiments/jev-verifier/current}/ROUTE.md`.
-- `/oss:orchestrate --verify <task>` (or `/oss:orchestrate --verify jev <task>`) adds a completion check after the work. Read `${JEV_VERIFIER_HOME:-$HOME/.local/share/oss-experiments/jev-verifier/current}/ORCHESTRATE.md`.
-- `/oss:orchestrate --route --verify <task>` does both. The two are independent and composable: separate runs, separate results, separate claims. A routing recommendation is never evidence that work was completed.
-
-Parse `--route`, `--verify`, an optional literal `jev` after either, `--model`, and `--effort` from the front of the request, before the task. They are skill arguments, not flags to any executable. Check the lead first, then follow the runtime file beside this skill. That file is authoritative for what is sent, the commands, and what a result means; `${JEV_VERIFIER_HOME:-$HOME/.local/share/oss-experiments/jev-verifier/current}/README.md` covers installation and credentials. Record your own plan or verdict before you read a Jev result, and show the user the plan before anything launches. The user's `--model` and `--effort` take precedence over a recommendation, and a recommendation cannot switch the model this session is already running on.
-
-If the runtime or `TYPESAFE_API_KEY` is missing, or a call fails, report that option as **blocked** and do the work without it. Never substitute a mock.
-
 ## Run the loop
 
 Before delegating anything, state the decomposition, where each piece routes (model and effort), and — for a fan-out — its stages and what verifies them. Then execute.

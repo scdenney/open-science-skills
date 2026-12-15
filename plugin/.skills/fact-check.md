@@ -135,7 +135,3 @@ Severity:
 - **Blocking:** a decisive or headline claim is `CONTRADICTED` or `UNSUPPORTED`; a reported quantitative result does not match the source; a citation-check failure that invalidates the claim.
 - **Recommended:** overclaiming or partial support fixable by rewording or rescoping; misattribution where the correct source is known.
 - **Minor:** a background citation that could be tightened; a summary-only source worth re-checking against its PDF before submission.
-
-## Optional Jev verification (--verify)
-
-`/oss:fact-check --verify <task>` (or `/oss:fact-check --verify jev <task>`) adds an experimental second look at one claim and source that you have already judged, once the pre-flight gate has passed and `citation-check` has cleared that claim's source. Without it, make no Jev call. On opt-in, read `${JEV_VERIFIER_HOME:-$HOME/.local/share/oss-experiments/jev-verifier/current}/FACT-CHECK.md` and follow it. That file is authoritative for when a check is allowed, what is sent, and how to read the result; `${JEV_VERIFIER_HOME:-$HOME/.local/share/oss-experiments/jev-verifier/current}/README.md` covers installation and credentials. Record your own report label before you read a Jev result, which is an advisory note and never changes the label. If the runtime or `TYPESAFE_API_KEY` is missing, or the call fails, report the check as **blocked**. Never substitute a mock.

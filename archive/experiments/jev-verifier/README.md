@@ -1,5 +1,9 @@
 # Shared Jev verifier prototype
 
+> **Archived in 2.47.0.** The skills no longer have `--route` or `--verify`, and CI no longer runs these tests.
+> The last version that supports them is 2.46.0. Commands below assume the old location, `experiments/jev-verifier`.
+> Setup for Claude Code is in [`CLAUDE-CODE.md`](CLAUDE-CODE.md).
+
 Supported skill integrations are `orchestrate`, `fact-check`, and
 `citation-check`. Use the existing skills in either library, each with its own
 invocation syntax:

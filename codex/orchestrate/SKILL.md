@@ -24,18 +24,6 @@ Act as the lead orchestrator: own decomposition, coupled decisions, integration,
 
 The mode is detected, not claimed. Plain `$orchestrate` works from either supported session; it cannot change the running model.
 
-## Optional Jev routing (--route) and verification (--verify)
-
-Both options are experimental and opt-in. Without one of them, make **no** Jev call. Naming an option while discussing it is not a request to use it.
-
-- `$orchestrate --route <task>` (or `$orchestrate --route jev <task>`) asks Jev to profile the task and propose a plan before any work starts. Read `${JEV_VERIFIER_HOME:-$HOME/.local/share/oss-experiments/jev-verifier/current}/ROUTE.md`.
-- `$orchestrate --verify <task>` (or `$orchestrate --verify jev <task>`) adds a completion check after the work. Read `${JEV_VERIFIER_HOME:-$HOME/.local/share/oss-experiments/jev-verifier/current}/ORCHESTRATE.md`.
-- `$orchestrate --route --verify <task>` does both. The two are independent and composable: separate runs, separate results, separate claims. A routing recommendation is never evidence that work was completed.
-
-Parse `--route`, `--verify`, an optional literal `jev` after either, `--model`, and `--effort` from the front of the request, before the task. They are skill arguments, not flags to any executable. Check the lead first, then follow the runtime file beside this skill. That file is authoritative for what is sent, the commands, and what a result means; `${JEV_VERIFIER_HOME:-$HOME/.local/share/oss-experiments/jev-verifier/current}/README.md` covers installation and credentials. Record your own plan or verdict before you read a Jev result, and show the user the plan before anything launches. The user's `--model` and `--effort` take precedence over a recommendation, and a recommendation cannot switch the model this session is already running on.
-
-If the runtime or `TYPESAFE_API_KEY` is missing, or a call fails, report that option as **blocked** and do the work without it. Never substitute a mock.
-
 ## Model and effort calibration
 
 Inspect the actual `spawn_agent` schema and session permissions before selecting a route. If model and reasoning overrides are exposed, use them with a self-contained brief and the supported `fork_turns` value (`"none"` where available). Full-history forks may require inheritance. If overrides are unavailable, native workers inherit the lead; use explicit CLI one-shots for other tiers only when the environment permits them.
@@ -72,7 +60,7 @@ Before spawning work, publish a compact plan that names each workstream, owner r
 
 ## Choose the execution topology
 
-For each workstream, choose both its owner/model/effort and the execution form before dispatch. Normal `$orchestrate` uses the rules below; `--route` adds Jev's independent recommendation but does not bypass runtime capability checks or user constraints.
+For each workstream, choose both its owner/model/effort and the execution form before dispatch.
 
 - Keep work in the lead when it is tightly coupled, trivial, or cheaper to complete directly.
 - Use native `spawn_agent` workers for bounded work that benefits from model/effort overrides or parallelism and can safely share the current checkout. Inspect the live tool schema and permissions; only request controls the runtime actually exposes.
