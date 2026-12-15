@@ -55,7 +55,7 @@ One command converts and builds. These are the exact invocations used to validat
 ```bash
 # Markdown -> single-spaced PDF, intro on its own page. A sibling references.bib
 # and any figure the draft references by a relative path are staged automatically.
-python3 "$SKILL/scripts/format_paper.py" draft.md --out build \
+python3 "${CLAUDE_SKILL_DIR}/scripts/format_paper.py" draft.md --out build \
   --title "Democracy and Nationalism, Reconsidered" \
   --author "Jane Q. Researcher" \
   --abstract "Do citizens who value democracy reject nationalism? ..." \
@@ -63,21 +63,21 @@ python3 "$SKILL/scripts/format_paper.py" draft.md --out build \
   --spacing single --build
 
 # Word (.docx) -> same; embedded images are extracted into build/media automatically
-python3 "$SKILL/scripts/format_paper.py" draft.docx --out build --title "..." --build
+python3 "${CLAUDE_SKILL_DIR}/scripts/format_paper.py" draft.docx --out build --title "..." --build
 
 # Existing TeX (full document or a body fragment) -> rewrapped in the house template
-python3 "$SKILL/scripts/format_paper.py" draft.tex --out build --title "..." --build
+python3 "${CLAUDE_SKILL_DIR}/scripts/format_paper.py" draft.tex --out build --title "..." --build
 
 # Main text + SI together (SI gets SI-A.. section labels, SI-1.. float numbers,
 # and an \externaldocument cross-reference so \ref reaches SI from the main text)
-python3 "$SKILL/scripts/format_paper.py" main.md --si si.md --out build --build
+python3 "${CLAUDE_SKILL_DIR}/scripts/format_paper.py" main.md --si si.md --out build --build
 ```
 
 Output lands in `build/`: `main.tex`, `body.tex`, `preamble.tex` (and `si.tex`/`si_body.tex` with `--si`), plus `main.pdf` when `--build` is set. The driver prints the page count and the house-finishing checklist. With `--si`, the driver builds the SI, the main text, and the SI again, so cross-references resolve in both directions.
 
 After a successful build the driver deletes the latexmk/bibtex byproducts (`.aux`, `.log`, `.bbl`, `.blg`, `.fls`, `.fdb_latexmk`, `.out`, `.toc`, `.synctex.gz`, …) so the folder holds only the sources, the staged `.bib` and figures, and the PDFs. Pass `--keep-aux` while debugging a failed-then-fixed build; with `--si`, `si.aux` is kept because `xr-hyper` reads it when `main.tex` is rebuilt by hand.
 
-Full options: `python3 "$SKILL/scripts/format_paper.py" --help`. Notable flags: `--anon`, `--cover-page`, `--spacing`, `--bib NAME`, `--engine pdflatex|xelatex`, `--no-here-floats`, `--keep-aux`.
+Full options: `python3 "${CLAUDE_SKILL_DIR}/scripts/format_paper.py" --help`. Notable flags: `--anon`, `--cover-page`, `--spacing`, `--bib NAME`, `--engine pdflatex|xelatex`, `--no-here-floats`, `--keep-aux`.
 
 ### The author block
 
@@ -116,7 +116,7 @@ The driver gets the structure right; these five steps make it house style. Do th
 
 5. **Leave the folder clean.** Hand rebuilds recreate the latexmk byproducts the driver cleaned. When the PDF is final, remove them so the folder holds only sources, staged assets, and PDFs:
    ```bash
-   python3 "$SKILL/scripts/format_paper.py" --clean --out build
+   python3 "${CLAUDE_SKILL_DIR}/scripts/format_paper.py" --clean --out build
    ```
    This deletes `.aux`/`.bbl`/`.blg`/`.fdb_latexmk`/`.fls`/`.log`/`.out`/`.toc`/`.synctex.gz` and friends, and never touches sources or PDFs. If you rebuild `main.tex` again later with an SI, build `si.tex` first so `\externaldocument{si}` finds a fresh `si.aux`.
 

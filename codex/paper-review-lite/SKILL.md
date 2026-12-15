@@ -184,7 +184,7 @@ Codex stays the lead and Claude Code's non-interactive CLI supplies the second m
 4. Before the first call, confirm the user accepts an external model call that may consume separate credits — unless they already authorized Claude or cross-model execution.
 5. If Claude is unavailable or authorization is declined, offer the fallback in § "Reduced-diversity mode".
 
-Make every Claude call through the bundled `scripts/claude-peer.sh`. It runs `claude -p` in plan mode, so Claude can read the files and cannot edit them, and it stops a call that passes its deadline.
+Make every Claude call through the bundled `scripts/claude-peer.sh`. Its path, like `scripts/agy-peer.sh` below, starts at the folder of this SKILL.md, not at the project. It runs `claude -p` in plan mode, so Claude can read the files and cannot edit them, and it stops a call that passes its deadline.
 
 ### Orient once
 
