@@ -188,6 +188,7 @@ Sources specific to reporting standards for experimental research:
 * **Munafò, M. R., Nosek, B. A., Bishop, D. V. M., Button, K. S., Chambers, C. D., Percie du Sert, N., Simonsohn, U., Wagenmakers, E.-J., Ware, J. J., & Ioannidis, J. P. A.** (2017). "A Manifesto for Reproducible Science." *Nature Human Behaviour*, 1, Article 0021.
 * **Nosek, B. A., Alter, G., Banks, G. C., Borsboom, D., Bowman, S. D., Breckler, S. J., ... Yarkoni, T.** (2015). "Promoting an Open Research Culture." *Science*, 348(6242), 1422–1425.
 * **Page, M. J., McKenzie, J. E., Bossuyt, P. M., Boutron, I., Hoffmann, T. C., Mulrow, C. D., ... Moher, D.** (2021). "The PRISMA 2020 Statement: An Updated Guideline for Reporting Systematic Reviews." *BMJ*, 372, n71.
+* **Hopewell, S., Chan, A.-W., Collins, G. S., Hróbjartsson, A., et al.** (2025). "CONSORT 2025 Statement: Updated Guideline for Reporting Randomised Trials." *BMJ*, 389, e081123.
 * **Schulz, K. F., Altman, D. G., & Moher, D.** (2010). "CONSORT 2010 Statement: Updated Guidelines for Reporting Parallel Group Randomised Trials." *BMJ*, 340, c332.
 * **Waldron, T., & Allen, P.** (2022). "Not All Pre-Registrations Are Equal." *Neuropsychopharmacology*.
 * **Wicherts, J. M., Veldkamp, C. L. S., Augusteijn, H. E. M., Bakker, M., van Aert, R. C. M., & van Assen, M. A. L. M.** (2016). "Degrees of Freedom in Planning, Running, Analyzing, and Reporting Psychological Studies: A Checklist to Avoid p-Hacking." *Frontiers in Psychology*, 7, 1832.
