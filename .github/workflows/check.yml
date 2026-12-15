@@ -26,5 +26,6 @@ jobs:
       - run: python3 plugin/scripts/test-codex-orchestrate-routing.py
       - run: python3 plugin/scripts/test-jev-verifier-integration.py
       - run: python3 plugin/scripts/test-verify-package.py
+      - run: python3 plugin/scripts/test-deliverable-lint.py
       - run: python3 -m unittest discover -s experiments/jev-verifier/tools/jev/tests
       - run: python3 -m unittest discover -s experiments/jev-verifier/tests
