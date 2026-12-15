@@ -2,6 +2,41 @@
 
 Versions are the `version` field shared by `plugin/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; `plugin/scripts/check.sh` fails if they differ or if this file has no entry for the current version. Earlier history is in commit subjects and in `AUDITS.md`.
 
+## [2.46.0] — 2026-12-15
+
+A review of the whole library against the papers it cites, the logged sessions that used it, and the command-line tools as they work in December 2026. It adds no skill and removes none. The two most serious errors were a conjoint power formula that asked for half the sample a design needs, and a referee skill that could start without the user's request.
+
+- **The conjoint power formula is corrected. Recheck any sample size taken from an earlier version.** `conjoint-design` gave the standard error of one level's mean as the standard error of an AMCE, which compares two levels. Its worked example claimed about 80 percent power from 5,917 profiles. The correct figure is 59 percent, and 80 percent needs about 9,800. Detecting an interaction as large as a main effect takes about four times the sample, not twice. The skill now also separates the four-cell contrast that the formula sizes from an AMIE, whose power needs a simulation.
+- **Other methods corrections, checked against the cited papers.**
+  - `cross-national-design` compares countries with a joint test and marginal means instead of AMCEs (Leeper, Hobolt, & Tilley 2020), and states its minimum-effect threshold on the same scale.
+  - `llm-calibration-logprobs` no longer averages log-probabilities over the tokens of a label, because the average rises with label length. It had cited Tian et al. (2023) for the opposite of their finding. Its proper score now sums over all labels, and it points to a design-based correction for regressions (Egami et al. 2023) instead of confidence weights.
+  - `list-experiment` states the two assumptions of Blair and Imai (2012), no design effect and no liars. It takes its advice on control lists and placebo items from Agerberg and Tannenberg (2021), and uses the full variance from Blair, Coppock, and Moor (2020).
+  - `survey-design` keeps respondents who fail a comprehension check, checks the ethics rule before a pilot, and limits when a survey experiment identifies the population effect. On answer options and page timers it now says what Stantcheva (2023) says.
+  - `methods-reporting` and `paper-review-lite` use CONSORT 2025. `hypothesis-building` and `methods-reporting` no longer send readers to EGAP's registry, which closed to new studies in 2023.
+  - `topic-modeling` describes what `permutationTest` in `stm` does and the 0/1 treatment it needs. `vlm-ocr` runs its cleanup rules before the LLM pass and restates four results from Kanerva et al. (2025). `qualtrics-ops` tests quota matching, quota blocking, and the vendor redirect separately.
+  - Nine quotations in six skills did not match their sources. They are corrected or paraphrased.
+- **A dollar amount no longer erases a skill's argument.** Claude Code reads a dollar sign followed by a digit in a skill body as a positional argument and then leaves out the request. `journal-review` gave a price in that form and runs as a subagent that sees only its own body, so it did not know which manuscript to review. Amounts are now written out, and `check.sh` fails on the pattern in any skill or command.
+- **The forked review skills fit a subagent.** `journal-review` and `paper-review-lite` no longer ask the user questions or plan a Workflow, which a subagent cannot do. They take choices from the request, use a stated default, wait for their finders, and list open questions at the end. Both judge a robustness sentence by the estimates, not by a lost significance star.
+- **`journal-review` looks for the journal's rule on AI tools before it opens the manuscript.** It stops when the review material bars AI tools and the request does not address that. An explicit go-ahead still runs the review. It also leaves a report that is already in the folder alone and writes its own under another name.
+- **The Astra pins move to `gpt-6.3-astra`**, released on 11 December at the price of GPT-6.2 Astra. `gpt-6.2-sol` and `gpt-6-luna` are unchanged. The Codex lead check now tests the tier and a minimum release, because its list of exact names refused a session on each new release.
+- **Driver fixes.**
+  - `codex-peer.sh` writes Codex's answer to `FILE` and the transcript to `FILE.log`. `FILE` used to hold the whole transcript.
+  - `codex-peer.sh` and `claude-peer.sh` accept a brief that starts with a dash, such as a bullet list or YAML front matter.
+  - The Claude half of `paper-review-lite --codex` in the shared library could not start under the current CLI. It now uses `claude-peer.sh`.
+  - The Claude drivers write the answer file only after the call succeeds, and refuse to replace one that has content.
+  - Every Claude driver resets the output style, which a nested `claude` inherits even with `--safe-mode`. In a committee the extra blocks would have identified the Claude member in rounds that must be blinded.
+- **`deliverable-lint` could report "May ship" without checking anything.** A deck split into part files gave no sections, and zero of zero counted as complete. A listed file without headings is now a section, and one that cannot be read is NOT CHECKED. The run's hash covers every file the lint reads, `ship` needs a lint whose gate passed, and a quote that crosses a line break keeps its finding. The credential scan had also skipped any folder whose name ends like an excluded one, such as `robustness_checks/`.
+- **`paper-tex` reports the true result of a build.** A failed build no longer passes because an older PDF is in the folder, an SI that cites nothing builds, and references resolve between the main text and the SI in both directions.
+- **`verify_package.py` gives fewer false results.** It had failed a correct package built from the skill's own template, missed master scripts named `master.sh` or `run_all.sh`, and reported checks it had not made as passed. It now reports those as NOT CHECKED.
+- **`research-repo` converts the rest after one file fails**, and its scan guard counts characters instead of bytes, so a scanned Korean page no longer passes as text. The Codex version gains the guard that the Claude version had.
+- **Session skills.** `finished` adds a dated entry where the handoff file keeps them, and no longer overwrites the state in every file. `sitrep` fetches before it reports whether a branch is behind. Both look for a project's own version in `.claude/skills/` as well as `.claude/commands/`.
+- **`citation-check` sends an email address to Crossref only when the user gives one for that purpose.**
+- **The Jev sections in `orchestrate`, `citation-check`, and `fact-check` are cut to pointers.** `--route` and `--verify` still work and are documented with the runtime.
+- **Paths.** Skills find their own scripts through `${CLAUDE_SKILL_DIR}`, which Claude Code now fills in for plugin skills. The deliverable skills and the paragraph they add to `AGENTS.md` no longer refer to private files.
+- **The README explains why a skill may not start on its own.** Claude Code caps the list of skill descriptions at 1 percent of the context window and shows the least-used skills by name only. On a machine with 99 skills, 26 of these 46 had lost their description. `"skillListingBudgetFraction": 0.02` in `settings.json` brought all of them back.
+- **Tests.** `test-verify-package.py` and `test-deliverable-lint.py` are new and run in CI. The driver tests cover briefs that start with a dash, the separate transcript, Claude's read-only mode, and failed calls. `check.sh` compares every script and LaTeX template that skills share, and finds `disable-model-invocation` on any line of the frontmatter.
+- **Counts:** 46 Claude skills, 45 shared skills for Codex and Antigravity.
+
 ## [2.45.1] — 2026-12-02
 
 `qualtrics-ops` corrects what it says about Qualtrics preview, from a pre-launch check of a three-arm conjoint survey. A coauthor reported that the randomized outcome term did not appear and that respondents could see a timer. Neither was a defect in the survey.
