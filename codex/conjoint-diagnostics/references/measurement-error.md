@@ -1,6 +1,6 @@
 # Measurement Error Diagnostics for Conjoint Experiments (Clayton et al. 2023)
 
-This reference expands §3 of the `conjoint-diagnostics` skill. Load it when auditing a conjoint study for measurement error, specifying Intra-Respondent Reliability (IRR) estimation, or applying Clayton-Horiuchi-Imai bias correction. Citations preserved here: Clayton et al. 2023 (primary); Bansak et al. 2021; Hainmueller-Hopkins-Yamamoto 2014.
+This reference expands §3 of the `conjoint-diagnostics` skill. Load it when auditing a conjoint study for measurement error, specifying Intra-Respondent Reliability (IRR) estimation, or applying the Clayton et al. bias correction. Citations preserved here: Clayton et al. 2023 (primary); Bansak et al. 2021; Hainmueller-Hopkins-Yamamoto 2014.
 
 Measurement error in conjoint experiments is a critical and often-overlooked diagnostic. Conjoint experiments produce substantial measurement error due to the inherent complexity of multi-attribute trade-offs.
 
@@ -8,7 +8,7 @@ Measurement error in conjoint experiments is a critical and often-overlooked dia
 
 - Conjoint responses have **swapping error**: respondents sometimes select the opposite of their true preference. This is NOT classical measurement error.
 - For binary outcomes, swapping error biases both MMs (toward 0.5) and AMCEs (toward 0).
-- Intra-Respondent Reliability (IRR) in conjoint experiments averages ~77% (range 73-81% across eight replicated studies). This means roughly 15-25% of responses are effectively random noise.
+- Intra-Respondent Reliability (IRR) in conjoint experiments averages ~77% (range 73-81% across eight replicated studies). Their model puts the swap rate at about 15% of reported choices when IRR is 0.75, and at about 13% when it is 0.77.
 - IRR does NOT vary systematically with attribute combinations but DOES vary with respondent characteristics (younger, male, non-white respondents tend to have lower reliability).
 - For subgroup comparisons, bias can attenuate, exaggerate, or flip the sign of differences.
 
