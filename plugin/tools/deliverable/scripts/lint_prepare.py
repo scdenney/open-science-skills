@@ -23,14 +23,16 @@ from check_deliverable import CITE_LATEX, CITE_PANDOC_KEY
 VOICE_CANDIDATES = [Path.home() / ".claude/skills/sci-edit/voice.md",
                     Path.home() / "Documents/GitHub/resources/writing-toolkit/voice.md",
                     Path.home() / "Documents/github/resources/writing-toolkit/voice.md",
-                    Path.home() / ".agents/skills/sci-edit/voice.md"]
+                    Path.home() / ".agents/skills/sci-edit/voice.md",
+                    Path.home() / ".gemini/config/skills/sci-edit/voice.md"]
 
 def voice_summary():
     for p in VOICE_CANDIDATES:
-        if p.exists():
-            rules = re.findall(r"^### (R\d+\. [^\n]+)", p.read_text(encoding="utf-8", errors="replace"), re.M)
-            if rules:
-                return "Voice rules (%s; slide text is fragmentary by design, judge sentences and notes):\n" % p + "\n".join("- " + r for r in rules)
+        try: text = p.read_text(encoding="utf-8", errors="replace")
+        except OSError: continue  # absent, or a sandbox denies the path
+        rules = re.findall(r"^### (R\d+\. [^\n]+)", text, re.M)
+        if rules:
+            return "Voice rules (%s; slide text is fragmentary by design, judge sentences and notes):\n" % p + "\n".join("- " + r for r in rules)
     return None
 
 def cited_keys(text):
