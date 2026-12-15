@@ -39,6 +39,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
@@ -135,8 +136,14 @@ def copy_bib(bib: str, search_dirs: list[Path], out_dir: Path) -> None:
 def build(out: Path, stem: str, engine: str) -> bool:
     need("latexmk")
     pdf_engine = "-pdfxe" if engine == "xelatex" else "-pdf"
+    # BibTeX exits with an error when a document cites nothing, as many SIs do,
+    # and latexmk then reports a failed build. Run it only when there is a citation.
+    text = "".join((out / f).read_text(encoding="utf-8", errors="ignore")
+                   for f in (f"{stem}.tex", "body.tex" if stem == "main" else "si_body.tex"))
+    bibtex = "-bibtex" if re.search(r"\\[A-Za-z]*cite[A-Za-z]*\*?\s*[\[{]", text) else "-bibtex-"
+    started = time.time()
     try:
-        run(["latexmk", pdf_engine, "-bibtex", "-interaction=nonstopmode",
+        run(["latexmk", pdf_engine, bibtex, "-interaction=nonstopmode",
              "-halt-on-error", f"{stem}.tex"], cwd=out)
     except subprocess.CalledProcessError:
         log = out / f"{stem}.log"
@@ -158,7 +165,9 @@ def build(out: Path, stem: str, engine: str) -> bool:
         pdf = out / f"{stem}.pdf"
         if pdf.is_file():
             tail += (f"\nNote: {pdf} was still produced. The build failed after "
-                     f"generating a PDF, so inspect it before assuming it is unusable.")
+                     f"generating a PDF, so inspect it before assuming it is unusable."
+                     if pdf.stat().st_mtime >= started - 1 else
+                     f"\nNote: {pdf} is from an earlier build and does not show this draft.")
         print(f"BUILD FAILED for {stem}.tex:\n{tail}", file=sys.stderr)
         return False
     pdf = out / f"{stem}.pdf"
@@ -260,8 +269,6 @@ def main() -> None:
     copy_bib(args.bib, [src_dir, Path.cwd()], out)
 
     if args.build:
-        # SI first: main's \externaldocument{si} reads si.aux, so SI cross-refs
-        # resolve on main's first build instead of printing ??.
         # si -> main -> si, the order SKILL.md documents. Pass 1 gives main's
         # \externaldocument{si} an si.aux to read; pass 3 gives the SI's
         # \externaldocument{main} a main.aux, so refs resolve in both directions.
