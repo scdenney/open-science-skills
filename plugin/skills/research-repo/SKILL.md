@@ -279,7 +279,7 @@ is_image_only() {
     local pages chars
     pages="$(pdfinfo "${1}" 2>/dev/null | awk '/^Pages:/{print $NF}')"
     [[ -n "$pages" && "$pages" -gt 0 ]] || return 1
-    chars="$(pdftotext -q "${1}" - 2>/dev/null | wc -c)"
+    chars="$(pdftotext -q "${1}" - 2>/dev/null | LC_ALL=C.UTF-8 wc -m)"   # characters: wc -c counts 3 bytes for one Korean letter
     [[ $((chars / pages)) -lt 300 ]]
 }
 
