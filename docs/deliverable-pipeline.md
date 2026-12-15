@@ -46,7 +46,7 @@ One file per kind in the toolchain's `kinds/` (`$DTOOL/kinds/`, see the skills) 
 
 | Kind | Before drafting | While drafting | Before shipping |
 |---|---|---|---|
-| paper | `research-grill`, `research-wayfinder`, `pre-registration-writing` | `paper-tex`, `figures`, `tables`, `sci-edit manuscript` | `deliverable-lint`, then `citation-check`, `fact-check`, `methods-reporting`, `paper-review-lite`, `replication-package` |
+| paper | `research-wayfinder`, `pre-registration-writing` | `paper-tex`, `figures`, `tables`, `sci-edit manuscript` | `deliverable-lint`, then `citation-check`, `fact-check`, `methods-reporting`, `paper-review-lite`, `replication-package` |
 | talk | the deck template (`resources/deck-template/`) | `figures` | `deliverable-lint` |
 | module | `research-repo` for a corpus companion | `sci-edit` for guides | `deliverable-lint` (optional), the site's own CI |
 | review | `journal-review` | `sci-edit lint` | `deliverable-lint` |

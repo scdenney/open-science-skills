@@ -1,6 +1,6 @@
 interface:
   display_name: "Research Wayfinder"
-  short_description: "Plan research as a decision map that outlives sessions"
-  default_prompt: "Use $research-wayfinder to chart or work the project's design decision map."
+  short_description: "Plan a study by interview or decision map"
+  default_prompt: "Use $research-wayfinder to interview me about this research idea, design, or draft, or to work the project's decision map."
 policy:
   allow_implicit_invocation: true

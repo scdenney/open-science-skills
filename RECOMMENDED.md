@@ -8,7 +8,7 @@ Skills I did not write, recommend without reservation, and in two cases build on
 
 ### grill-me / grilling — pairs with `diverge` (Ideation)
 
-A relentless interview that maps a plan as a design tree, asking the whole **frontier** each round (every question whose prerequisites are settled, numbered, each with a recommended answer). Facts get looked up by sub-agents. Decisions go to the user. The session ends only when the frontier is empty and nothing is silently assumed. Use it the moment an idea is worth taking seriously (a design, a research question, a paper's framing), before you know what it involves. In this library's terms it is the interview that belongs **before** `diverge` — grill the plan until the decision tree is resolved, then diverge on genuinely distinct approaches to the settled problem. `research-wayfinder`'s live tickets run the same frontier-interview move.
+A relentless interview that maps a plan as a design tree, asking the whole **frontier** each round (every question whose prerequisites are settled, numbered, each with a recommended answer). Facts get looked up by sub-agents. Decisions go to the user. The session ends only when the frontier is empty and nothing is silently assumed. Use it the moment an idea is worth taking seriously (a design, a research question, a paper's framing), before you know what it involves. In this library's terms it is the interview that belongs **before** `diverge` — grill the plan until the decision tree is resolved, then diverge on genuinely distinct approaches to the settled problem. `research-wayfinder`'s interview mode is this library's version for research designs.
 
 ### wayfinder — the source concept for `research-wayfinder` (Research Design)
 

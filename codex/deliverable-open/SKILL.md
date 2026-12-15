@@ -24,7 +24,7 @@ One file per kind at `$DTOOL/kinds/<kind>.md` (talk, paper, module, chapter, rev
 
 ## Rounds
 
-Run the interview the way `research-grill` does: ask the whole frontier at once, numbered, each with a one-line "why this matters" and a recommended answer; facts you can look up (dates from a calendar file, the number snapshot in a manuscript, an existing planning directory) you look up. Two or three rounds usually suffice.
+Run the interview in rounds, as `research-wayfinder` does: ask the whole frontier at once, numbered, each with a one-line "why this matters" and a recommended answer; facts you can look up (dates from a calendar file, the number snapshot in a manuscript, an existing planning directory) you look up. Two or three rounds usually suffice.
 
 Round 1, always:
 

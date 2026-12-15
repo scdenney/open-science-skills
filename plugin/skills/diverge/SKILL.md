@@ -22,7 +22,7 @@ An original Open Science Skills workflow grounded in **Creative Preference Optim
 
 Use it wherever more than one non-obvious solution exists — creative, architectural, or analytical work — and not for rote tasks with one correct answer (fix this syntax error).
 
-When the task itself is still underspecified (goal, constraints, success criteria unsettled), interview before diverging. For research tasks, `research-grill` resolves the decision tree the approaches must answer to; it descends from Matt Pocock's `grill-me` (see `RECOMMENDED.md` in the library repository). Grilling settles the question, and diverge generates genuinely distinct answers to a settled one.
+When the task itself is still underspecified (goal, constraints, success criteria unsettled), interview before diverging. For research tasks, `research-wayfinder`'s interview mode resolves the decision tree the approaches must answer to. The interview settles the question, and diverge generates genuinely distinct answers to a settled one.
 
 **Model.** The default mode makes no external model call: it runs in whatever model and reasoning effort the session is already using, not a fixed pin. `--gemini` and `--codex` are the exceptions. Each shells out to a separate model family for the brainstorm. `--gemini` uses Gemini 4 Carbon (`gemini-4-carbon-high`) through the Antigravity CLI, read-only, and this session implements the selection. `--codex` uses `gpt-6.3-astra`: `high` effort for the brainstorm (a fresh-perspective consult whose output the user selects from) and `xhigh` for the write-capable implementation run.
 
@@ -32,7 +32,7 @@ Given `$ARGUMENTS`:
 
 ### Step 1 — Clarify if needed
 
-If the task is ambiguous about what "good" looks like, ask **one round** of goal questions — the frontier of what blocks generation now, numbered, each with your recommended answer; questions about the goal, never the implementation. One round, then generate: a task that needs a second round needs the full interview (`research-grill`, see Heritage), not this skill. Skip this entirely if the goal is clear.
+If the task is ambiguous about what "good" looks like, ask **one round** of goal questions — the frontier of what blocks generation now, numbered, each with your recommended answer; questions about the goal, never the implementation. One round, then generate: a task that needs a second round needs the full interview (`research-wayfinder`), not this skill. Skip this entirely if the goal is clear.
 
 ### Step 2 — Generate approaches
 
