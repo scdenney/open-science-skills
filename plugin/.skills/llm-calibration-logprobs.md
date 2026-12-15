@@ -15,28 +15,26 @@ This skill covers **within-model** confidence: how sure one model is about each 
 - Use logprobs when you need a per-item, continuous confidence signal. It comes free with the forward pass that produced the label and answers "how sure was the model about *this* classification?", which a hard 0/1 label cannot.
 - A logprob is the model's subjective probability under its own distribution, **not a probability of correctness**. A model can assign 0.95 to labels that are right 70% of the time. Treat it as a claim about confidence that calibration (§4) tests.
 - Applied social science usually takes the final label at face value and discards the distribution it came from; computational linguists treat token probabilities as the native uncertainty signal. Neither is enough alone — the logprob is informative but must be calibrated against external truth before it carries weight. State the choice in the methods section.
-- Prefer the emitted-token logprob over a prompted "rate your confidence HIGH/MEDIUM/LOW" string. Verbalized confidence is generated text subject to the same biases (Kadavath et al. 2022; Tian et al. 2023); it can be made roughly calibrated with effort (Tian et al. 2023), but treat it as a separate, weaker signal and cross-check it rather than substitute it. A long reasoning trace is not a confidence measure either.
+- Compare the logprob with a verbalized confidence score on the same held-out items and use whichever is better calibrated there. Neither wins in general. Large models are well calibrated on multiple-choice questions in the right format (Kadavath et al. 2022), but for chat models tuned with human feedback Tian et al. (2023) found verbalized confidence usually better calibrated than the model's own probabilities, often halving the calibration error. A logprob needs no second prompt and is continuous. A long reasoning trace is not a confidence measure.
 
 ### 2. Collecting Logprobs and Aggregating Multi-Token Labels
 
 - **Check compatibility before choosing the model.** Logprob support depends on model, endpoint, and reasoning setting; confirm with current documentation and a small test response before a batch. Astra does not support reasoning effort `none`, so a logprob example from a non-reasoning model may not transfer to it. Keep a validated compatible model for calibration, and mark missing logprobs as unavailable rather than filling them with verbal confidence.
 - **Enable logprob return.** OpenAI chat completions take `logprobs=True` and `top_logprobs=K` (K ≤ 20 at time of writing) and return per-token `.token`, `.logprob`, and `.top_logprobs`. vLLM's OpenAI-compatible server exposes the same fields (`logprobs=K`); Ollama returns per-token logprobs too. A typical script sets `api_kwargs["logprobs"] = True` and `api_kwargs["top_logprobs"] = 5`, then stores `resp.choices[0].logprobs.content` alongside the parsed label.
-- **Fix decoding.** Set `temperature=0` and a fixed `seed`, and record both. Temperature 0 makes the label deterministic on most backends but does not make hosted-API logprob values bit-identical (§6).
-- **Constrain the output so label tokens are findable.** A rigid schema (JSON with a `"code"` field) lets you locate the label; free prose makes the span ambiguous.
-- **Aggregate label tokens by character span.** A label like `civic_commitment` spans several sub-word tokens. Reconstruct the output string, locate the label (e.g., the value after `"code":`), map each token to its character offsets, and select exactly the tokens overlapping the label span — never guessed token indices. Then choose an aggregation and state it; the three are not interchangeable:
-  - **Sum** = `log P(whole label)`, the joint probability. Principled, but length-confounded: longer labels score lower. Comparable only across labels of similar token length. (`logprob_code_sum`)
-  - **Mean per-token logprob** (geometric-mean probability) removes most of the length confound; the better default when label lengths differ.
-  - **First-token logprob**: cheap and length-invariant, informative only when the labels diverge at the first token. Check that before relying on it; shared prefixes make it useless. (`logprob_first_token`)
-- **Store the top alternatives** at the first label position (`top_alternatives_json`). The margin to the runner-up is a separate, often more discriminating signal (§3).
+- **Fix decoding.** Set `temperature=0` and a fixed `seed` where the backend accepts them, and record both. Several current hosted models reject sampling parameters and some APIs return no logprobs, so an open-weight model served locally is often the practical choice for this signal. Temperature 0 makes the label deterministic on most backends but does not make hosted-API logprob values bit-identical (§6).
+- **Let one token decide the label.** Give each category a short code that is a single token (`A`, `B`, `C`) and have the model return the code inside a rigid schema (JSON with a `"code"` field). Read the log-probability ℓ of every code at that position and renormalize over the label set: `p(c) = exp(ℓ_c) / Σ_k exp(ℓ_k)`. Confirm how the codes tokenize, and set K to at least the number of codes. On part of the validation set, shuffle which code stands for which category, because models can favor an option's letter or position.
+- **If labels must span several tokens, score every label.** Reconstruct the output string, map tokens to character offsets, and sum the log-probabilities of exactly the tokens in the label span, never guessed token indices. The sum is `log P(whole label)`. Compute it for every label in the codebook and renormalize as above. That needs a backend that scores supplied text (vLLM, `transformers`); a chat API returns only the label it generated and a few alternatives.
+- **Do not use the mean per-token logprob as a probability.** Its exponent is a geometric mean, which rises with label length because the later tokens of a label are nearly certain once the first is fixed. A label the model gives probability 0.50 scores 0.84 over four tokens and 0.92 over eight. The mean can rank items that received the same label. It cannot be set against a tier, a margin, or a reliability diagram.
+- **Store the log-probabilities of all codes**, not only the chosen one (`top_alternatives_json`). The margin (§3) and temperature scaling (§4) need them.
 
 ### 3. Confidence Tiers, Margins, and Triage
 
-- Map the chosen-label probability `p = exp(logprob)` onto action tiers. A starting scheme:
+- Map the chosen label's normalized probability `p` (§2) onto action tiers. A starting scheme:
   - `p ≥ 0.90` → auto-accept
   - `0.65 ≤ p < 0.90` → accept, flag for spot-check
   - `p < 0.65` → human review
 - These cut points are house planning defaults, not values from a cited study, and mean nothing until calibration is checked (§4). If the model is overconfident, a 0.90 cut admits too many errors. Re-derive the cuts from your own reliability diagram at the bin where empirical accuracy crosses the tolerated error rate.
-- Use the margin as a second trigger. A small gap to the runner-up (e.g., `p_top − p_second < 0.10`) marks a coin-toss between two specific labels even when `p` is high. Flagging on either signal catches more errors than absolute confidence alone, and the runner-up label shows which codebook boundary is ambiguous.
+- Use the margin on the same normalized probabilities as a second signal. A small gap to the runner-up (e.g., `p_top − p_second < 0.10`) marks a coin-toss between two specific labels and shows which codebook boundary is ambiguous. A small margin together with a high `p` cannot happen when the probabilities are normalized, so if you see one, check the aggregation.
 - Route low-confidence items to humans; the tiers allocate scarce review time to genuine coin-tosses rather than a random sample. This is the within-model counterpart of disagreement-based flagging in `text-classification`.
 - Plan for roughly 10-20% of items in the low tier (house default). A much larger share usually means overlapping labels or an under-specified prompt — return to the codebook before spending review hours.
 
@@ -47,14 +45,14 @@ A model is calibrated if, among items labeled with confidence `p`, a fraction `p
 - **Ground truth must be human-adjudicated labels** (or another external standard), not the model's modal answer or other model runs. Checking logprobs against model output measures self-consistency, not correctness; within-model confidence and cross-model agreement can both look reassuring while the labels are jointly wrong, because model errors are correlated.
 - **Reliability diagram.** Bin by predicted confidence (e.g., 10 equal-width bins) and plot mean confidence against empirical accuracy. Below the diagonal is overconfidence, above is underconfidence. Modern deep networks, including large transformers, tend toward overconfidence (Guo et al. 2017).
 - **Expected Calibration Error.** `ECE = Σ_b (n_b / N) · |acc(b) − conf(b)|` (Guo et al. 2017). Report it with the bin count, since it is binning-sensitive, and always with the diagram — different curves can share an ECE.
-- **Brier score.** `BS = (1/N) Σ (p_i − y_i)²` (Brier 1950). A proper scoring rule that captures calibration and resolution together, so it penalizes hedging everything at 0.5. Report it alongside ECE.
+- **Brier score.** `BS = (1/N) Σ (p_i − y_i)²` (Brier 1950). A proper scoring rule that captures calibration and resolution together, so it penalizes hedging everything at 0.5. This form scores the confidence in the chosen label; the multiclass form sums the squared errors over all labels. Report it alongside ECE.
 - **Calibration is not accuracy.** Triage depends on calibration: if the 0.90 bin is 70% accurate, the auto-accept tier leaks errors regardless of overall F1.
-- **Temperature scaling** fixes calibration without changing the argmax label: fit one scalar `T` on a calibration split and rescale before softmax; it often largely corrects ECE (Guo et al. 2017). Report ECE and Brier before and after, and never fit `T` on the evaluation data.
+- **Temperature scaling** fixes calibration without changing the chosen label: fit one scalar `T` on a calibration split and use `p(c) ∝ exp(ℓ_c / T)`, renormalized over all labels. It often corrects most of the ECE (Guo et al. 2017). It needs a log-probability for every label; where some are missing, fit a logistic (Platt) or isotonic map from confidence to accuracy instead. Report ECE and Brier before and after, and never fit on the evaluation data.
 
 ### 5. Using Uncertainty in the Pipeline
 
 - **Route, don't discard.** Dropping unsure items biases the remaining sample toward what the model finds easy, which is rarely random with respect to the construct.
-- **Propagate uncertainty.** When labels feed a regression or prevalence estimate, carry per-item confidence (observation weights, soft labels, or multiple-imputation draws over the label) instead of hard 0/1 labels. At minimum, rerun the downstream analysis without the low-confidence tier and report whether conclusions move. This connects to the measurement-error correction in `text-classification`.
+- **Do not repair a regression with confidence.** Weighting by confidence changes the population being estimated and leaves systematic labeling error in place. Soft labels and imputation draws from the model's own probabilities carry the same error, because those probabilities describe the model and not the truth. Use confidence to decide which items humans read. For a regression or prevalence estimate, hand-code a probability sample with recorded inclusion probabilities (oversampling the low tier is fine) and apply a design-based correction (Egami et al. 2023), as `text-classification` §7 describes.
 - **Report the share of the corpus in each tier.** It is a corpus-level quality signal and sizes the review budget.
 
 ### 6. Caveats
@@ -72,15 +70,15 @@ A model is calibrated if, among items labeled with confidence `p`, a fraction `p
 
 ## Quality Checks
 
-- [ ] Logprobs enabled (`logprobs=True`, `top_logprobs=K`); `temperature=0` and a fixed `seed` recorded
-- [ ] Label tokens located by character span; aggregation (first-token / sum / mean) stated, with the sum's length confound acknowledged
-- [ ] Top-K alternatives stored and margin to the runner-up computed
+- [ ] Logprobs enabled (`logprobs=True`, `top_logprobs=K`); `temperature=0` and a fixed `seed` recorded where the backend accepts them
+- [ ] Label probability normalized over the whole label set, from single-token codes or the summed log-probability of every label; mean per-token logprob not used as a probability
+- [ ] Log-probabilities of all codes stored and margin to the runner-up computed on the normalized values
 - [ ] Logprob confidence not reported as probability of correctness without calibration against external ground truth
 - [ ] Reliability diagram against **human-adjudicated** labels; ECE (with bin count) and Brier reported (Guo et al. 2017; Brier 1950)
 - [ ] Direction of miscalibration stated; temperature scaling, if used, fit on a separate split
 - [ ] Triage thresholds derived from the reliability diagram, with house defaults re-justified on this corpus
 - [ ] Low-confidence items routed to review, not discarded; per-tier shares and review rate reported
-- [ ] Downstream analysis rerun without the low-confidence tier (or uncertainty propagated), with sensitivity reported
-- [ ] Verbalized confidence and reasoning text not substituted for the token logprob
+- [ ] Confidence not used as a regression weight; downstream estimates corrected with a probability sample of human-coded items
+- [ ] Verbalized confidence compared with the logprob on the same held-out items; reasoning text not used as a confidence measure
 - [ ] Model snapshot pinned, run date recorded, calibration re-measured after model updates
 - [ ] Collection recipe and raw per-token logprobs archived; token-probability vs. face-value convention stated in the methods section

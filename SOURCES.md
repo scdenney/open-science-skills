@@ -252,6 +252,7 @@ Inter-rater agreement statistics and ensemble-diversity results behind treating 
 Reading and validating a model's own uncertainty from emitted token probabilities:
 
 * **Brier, Glenn W.** (1950). "Verification of Forecasts Expressed in Terms of Probability." *Monthly Weather Review*, 78(1), 1–3.
+* **Egami, Naoki, Hinck, Musashi, Stewart, Brandon M., & Wei, Hanying** (2023). "Using Imperfect Surrogates for Downstream Inference: Design-based Supervised Learning for Social Science Applications of Large Language Models." *Advances in Neural Information Processing Systems 36 (NeurIPS 2023)*. arXiv:2306.04746.
 * **Guo, Chuan, Pleiss, Geoff, Sun, Yu, & Weinberger, Kilian Q.** (2017). "On Calibration of Modern Neural Networks." *Proceedings of the 34th International Conference on Machine Learning (ICML)*, PMLR 70, 1321–1330.
 * **Kadavath, Saurav, Conerly, Tom, Askell, Amanda, et al.** (2022). "Language Models (Mostly) Know What They Know." arXiv:2207.05221.
 * **Tian, Katherine, Mitchell, Eric, Zhou, Allan, et al.** (2023). "Just Ask for Calibration: Strategies for Eliciting Calibrated Confidence Scores from Language Models Fine-Tuned with Human Feedback." *Proceedings of EMNLP 2023*.
