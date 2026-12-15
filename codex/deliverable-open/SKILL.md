@@ -10,7 +10,7 @@ A deliverable gets the pipeline when it has a deadline, an audience, and more th
 
 ## Where the tooling lives
 
-- **Resolve the toolchain once, before any path below.** `$DTOOL` is the deliverable toolchain shipped with this library at `plugin/tools/deliverable`. Take the first that exists: `$DELIVERABLE_TOOLS`; the newest installed plugin copy, `$(ls -d ~/.claude/plugins/cache/open-science-skills/oss/*/ 2>/dev/null | sort -V | tail -1)tools/deliverable`; the `plugin/tools/deliverable` directory of an `open-science-skills` checkout; then a legacy `project_hygiene/scripts` checkout. Scripts are at `$DTOOL/scripts/` and kind profiles at `$DTOOL/kinds/`; keep them siblings, because `lint_prepare.py` resolves profiles relative to its own directory. If none exists, stop and name the paths you tried.
+- **Resolve the toolchain once, before any path below.** `$DTOOL` is the deliverable toolchain in this library's checkout, `plugin/tools/deliverable`. Use `$DELIVERABLE_TOOLS` if it is set. Otherwise follow the link to this `SKILL.md` and take `../../plugin/tools/deliverable` from its real folder. If the skill was copied out of the checkout, use the newest installed Claude plugin: `$(ls -d ~/.claude/plugins/cache/open-science-skills/oss/*/ 2>/dev/null | sort -V | tail -1)tools/deliverable`. Scripts are at `$DTOOL/scripts/` and kind profiles at `$DTOOL/kinds/`. If none exists, stop and name the paths you tried.
 
 - Gate script: `$DTOOL/scripts/check_deliverable.py` (or `$DELIVERABLE_CHECK`). Its docstring is the manifest reference; read it before writing a manifest.
 - Hook installer: `$DTOOL/scripts/install-hooks.sh <repo>`.
@@ -47,7 +47,7 @@ Round 2, from the answers:
 At the deliverable root:
 
 - `deliverable.yml` with every field the interview settled; comment the ones it did not.
-- A vendor-neutral `agent:` block at the top of the manifest (Claude runs `/oss:<name>`, Codex runs `$<name>`, Antigravity runs `/<name>`; the shared `deliverable_context.py` prints it at session start for both):
+- A vendor-neutral `agent:` block at the top of the manifest (Claude runs `/oss:<name>`, Codex runs `$<name>`, Antigravity runs `/<name>`):
   ```yaml
   agent:
     on_braindump: deliverable-intake
@@ -68,7 +68,7 @@ Then offer each of the following, and do it only on a yes, since each writes out
 - `install-hooks.sh`, if the repo has no `.githooks/pre-commit`.
 - Appending the deliverable's proper nouns (people, places, named theories, project names) to `~/.config/macwhspr/vocab.md` so dictation renders them correctly: one term per line, under a heading naming the deliverable.
 - Adding the manifest path to `~/.claude-assistant/config/deliverables.yml` (the night-shift registry). Listing is not enabling.
-- Appending the canonical paragraph from `$DTOOL/notes/agents-pipeline-paragraph.md` to the repo-root `AGENTS.md` when it lacks a `## Deliverable pipeline` section. That paragraph tells either vendor when to invoke which on-demand skill, and lets Codex, which has no hooks, start from the same context. If the repo has no `AGENTS.md`, say so and leave it; creating one is outside this skill.
+- Appending the canonical paragraph from `$DTOOL/notes/agents-pipeline-paragraph.md` to the repo-root `AGENTS.md` when it lacks a `## Deliverable pipeline` section. That paragraph tells every runtime what to read at session start and when to invoke each skill. If the repo has no `AGENTS.md`, say so and leave it; creating one is outside this skill.
 
 ## Exit
 
@@ -82,4 +82,4 @@ Run `python3 $DTOOL/scripts/check_deliverable.py --root <dir>` once and show the
 
 ## Codex and Antigravity notes
 
-Neither runtime gets this library's session hook, and both read `AGENTS.md`: the `AGENTS.md` paragraph this skill offers is what makes the manifest, handoff, and commons index load at session start (`deliverable_context.py`). Skill calls are `deliverable-intake`, `deliverable-lint`, `finished`, `process-source`. Every file written here is the same file Claude writes; a deliverable opened in one runtime is worked in another without translation.
+Both runtimes read `AGENTS.md`, so the paragraph this skill offers is what loads the manifest, handoff, and commons index at session start. Skill calls are `deliverable-intake`, `deliverable-lint`, `finished`, `process-source`. Every file written here is the same file Claude writes; a deliverable opened in one runtime is worked in another without translation.

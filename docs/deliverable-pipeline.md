@@ -9,7 +9,7 @@ How this library supports creative, knowledge-based work – a talk, a paper, a 
 1. **One wiki per piece of research, one manifest per deliverable, one profile per kind.** The paper, its talks, and its referee responses share one `planning/` wiki. Each deliverable has its own `deliverable.yml` and `HANDOFF.md`. The deliverable's kind selects the advice, including what to ask at open, which checks apply, what lint looks for, and how it ships. An agent holds one profile at a time.
 2. **Deterministic before generative.** A script resolves citations, checks numbers against the snapshot of record, and catches leaks at every commit. It runs in seconds and costs nothing. Language-model review runs afterward and stops if the script fails. Every defect that previously shipped from this estate was a fabricated source or stale number. Each was catchable through a lookup.
 3. **Detection is parallel. Revision is serial.** Many inexpensive readers can assess sections at once. Revision affects only one section at a time and never rewrites a whole document in one prompt. A finding is a claim about a line, with a verbatim quote and verifiable evidence for anything blocking. Agreement between two models is not evidence.
-4. **Repository files are the authority. Nothing lives only in an agent's memory.** State is an append-only `HANDOFF.md` with the current entry at the top. Raw captures are never edited. A script that both vendors run provides session context. A vendor hook does not.
+4. **Repository files are the authority. Nothing lives only in an agent's memory.** State is an append-only `HANDOFF.md` with the current entry at the top. Raw captures are never edited. The `AGENTS.md` paragraph tells every agent what to read at session start. No vendor hook does that job.
 5. **On demand.** Naming a pipeline skill always runs it, and an agent can also start one when a request matches its description. The repository's `AGENTS.md` states when to use each skill, so that both vendors start them at the same points.
 
 ## The eight steps
@@ -54,7 +54,7 @@ One file per kind in the toolchain's `kinds/` (`$DTOOL/kinds/`, see the skills) 
 
 ## Two vendors, one infrastructure
 
-Claude and Codex read and write the same files through the same scripts. The plugin ships three of them in `plugin/tools/deliverable/scripts/`: `check_deliverable.py` (the gate), and `lint_prepare.py` and `lint_adjudicate.py` (the review). Two more are in the author's private `project_hygiene` checkout and do not ship: `deliverable_context.py` (session start; Claude via a hook, Codex via the `AGENTS.md` paragraph) and `commons.py` (the shared layer). The Codex library carries the same three skills (`$deliverable-open`, `$deliverable-intake`, `$deliverable-lint`). A Codex session reviewed the design blind, and the results were reconciled. The exchange is the first thread in the commons.
+Claude and Codex read and write the same files through the same scripts. The plugin ships three of them in `plugin/tools/deliverable/scripts/`: `check_deliverable.py` (the gate), and `lint_prepare.py` and `lint_adjudicate.py` (the review). At session start an agent reads the manifest, the newest handoff entry, and the planning index, as the `AGENTS.md` paragraph tells it to. The author's scripts for the shared commons do not ship. The Codex library carries the same three skills (`$deliverable-open`, `$deliverable-intake`, `$deliverable-lint`). A Codex session reviewed the design blind, and the results were reconciled. The exchange is the first thread in the commons.
 
 ## The commons
 

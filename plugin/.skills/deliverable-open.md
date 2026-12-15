@@ -59,7 +59,7 @@ Round 2, from the answers:
 At the deliverable root:
 
 - `deliverable.yml` with every field the interview settled; comment the ones it did not.
-- A vendor-neutral `agent:` block at the top of the manifest (Claude runs `/oss:<name>`, Codex runs `$<name>`; the shared `deliverable_context.py` prints it at session start for both):
+- A vendor-neutral `agent:` block at the top of the manifest (Claude runs `/oss:<name>`, Codex runs `$<name>`):
   ```yaml
   agent:
     on_braindump: deliverable-intake
@@ -80,7 +80,7 @@ Then offer each of the following, and do it only on a yes, since each writes out
 - `install-hooks.sh`, if the repo has no `.githooks/pre-commit`.
 - Appending the deliverable's proper nouns (people, places, named theories, project names) to `~/.config/macwhspr/vocab.md` so dictation renders them correctly: one term per line, under a heading naming the deliverable.
 - Adding the manifest path to `~/.claude-assistant/config/deliverables.yml` (the night-shift registry). Listing is not enabling.
-- Appending the canonical paragraph from `$DTOOL/notes/agents-pipeline-paragraph.md` to the repo-root `AGENTS.md` when it lacks a `## Deliverable pipeline` section. That paragraph tells either vendor when to invoke which on-demand skill, and lets Codex, which has no hooks, start from the same context. If the repo has no `AGENTS.md`, say so and leave it; creating one is outside this skill.
+- Appending the canonical paragraph from `$DTOOL/notes/agents-pipeline-paragraph.md` to the repo-root `AGENTS.md` when it lacks a `## Deliverable pipeline` section. That paragraph tells every runtime what to read at session start and when to invoke each skill. If the repo has no `AGENTS.md`, say so and leave it; creating one is outside this skill.
 
 ## Exit
 

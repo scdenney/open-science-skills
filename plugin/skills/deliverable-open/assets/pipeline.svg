@@ -90,7 +90,7 @@
     <text class="ld" x="18" y="104">night_shift.enabled: false.</text>
     <text class="ld" x="18" y="134">Kind profile: interview, defaults, lint questions,</text>
     <text class="ld" x="18" y="156">ship step, related skills.</text>
-    <text class="ld" x="18" y="186">Session start: deliverable_context.py, both vendors.</text>
+    <text class="ld" x="18" y="186">Session start: manifest, handoff, planning index.</text>
   </g>
   <g transform="translate(1070,490)">
     <rect class="layer" width="490" height="230" fill="#D9E7F8" stroke="#2a78d6"/>
