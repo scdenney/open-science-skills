@@ -1,11 +1,11 @@
 ---
 name: orchestrate
-description: Orchestrate complex work from an active gpt-6.2-astra or gpt-6.2-sol Codex session. The detected lead owns decomposition, integration, and verification; Astra keeps the hardest reasoning in the lead, while Sol escalates unusually difficult units to Astra. Both route bounded work to Sol at medium effort, mechanical work to Luna, and can use cross-vendor Claude and Gemini peers. Not for routine single-context work. Use when the user explicitly asks to orchestrate, delegate, fan out, parallelize, assign subagents, obtain independent checks, or have Codex act as tech lead.
+description: Orchestrate complex work from an active gpt-6.3-astra or gpt-6.2-sol Codex session. The detected lead owns decomposition, integration, and verification; Astra keeps the hardest reasoning in the lead, while Sol escalates unusually difficult units to Astra. Both route bounded work to Sol at medium effort, mechanical work to Luna, and can use cross-vendor Claude and Gemini peers. Not for routine single-context work. Use when the user explicitly asks to orchestrate, delegate, fan out, parallelize, assign subagents, obtain independent checks, or have Codex act as tech lead.
 ---
 
 # Orchestrate
 
-<p align="center"><img src="assets/architecture.svg" alt="orchestrate (Codex): an active GPT-6.2 Astra or GPT-6.2 Sol session leads; Astra keeps the hardest reasoning in the lead, Sol escalates unusually difficult units to Astra, and both route bounded work to lower tiers and can reach a Fable cross-vendor peer" width="900"></p>
+<p align="center"><img src="assets/architecture.svg" alt="orchestrate (Codex): an active GPT-6.3 Astra or GPT-6.2 Sol session leads; Astra keeps the hardest reasoning in the lead, Sol escalates unusually difficult units to Astra, and both route bounded work to lower tiers and can reach a Fable cross-vendor peer" width="900"></p>
 
 ## Preflight the lead runtime first
 
@@ -42,8 +42,8 @@ Inspect the actual `spawn_agent` schema and session permissions before selecting
 
 | Role | Default | Use |
 |---|---|---|
-| Lead | active `gpt-6.2-astra` or `gpt-6.2-sol`, current session effort | Decomposition, coordination, integration, and final review. |
-| Premier worker | `gpt-6.2-astra`, `high` or `xhigh` | Compact hard reasoning under a Sol lead, or an unusually difficult independent unit under either lead. |
+| Lead | active `gpt-6.3-astra` or `gpt-6.2-sol`, current session effort | Decomposition, coordination, integration, and final review. |
+| Premier worker | `gpt-6.3-astra`, `high` or `xhigh` | Compact hard reasoning under a Sol lead, or an unusually difficult independent unit under either lead. |
 | Demanding worker | `gpt-6.2-sol`, `high` | Separable difficult reasoning, implementation, and review under an Astra lead; parallel width under a Sol lead. |
 | Bounded worker | `gpt-6.2-sol`, `medium` | Independently checkable research, diagnosis, implementation, or verification; raise to `high` for a difficult unit. |
 | Mechanical worker | `gpt-6-luna`, `high` | Fully specified, high-volume tasks with objective checks: extraction, classification, structured summaries. OpenAI's starting effort for Luna is `high`. |

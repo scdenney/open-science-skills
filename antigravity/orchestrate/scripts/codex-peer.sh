@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# codex-peer.sh — invoke Codex (GPT-6.2 Astra) as a peer engineer for /orchestrate.
+# codex-peer.sh — invoke Codex (GPT-6.3 Astra) as a peer engineer for /orchestrate.
 #
 # Codex is a different-vendor peer, not a reviewer. Use it two ways:
 #   consult   (default) — read-only. Ask a question / get a second approach. Prints the answer.
@@ -25,7 +25,7 @@
 #                   implement   workspace-write                                  (default effort: xhigh)
 #   -C DIR          working dir Codex sees (default: $PWD)
 #   --timeout SEC   hard kill after SEC seconds (default: 600)
-#   --model ID      default: gpt-6.2-astra; use gpt-6.2-sol for cheaper bounded work
+#   --model ID      default: gpt-6.3-astra; use gpt-6.2-sol for cheaper bounded work
 #   --effort LEVEL  low|medium|high|xhigh|max for Astra; overrides the mode default above
 #   --out FILE      write the final answer here and the transcript to FILE.log; neither may exist yet
 #   --prompt TEXT   prompt as a single argument
@@ -58,7 +58,7 @@ sys.exit(code if code >= 0 else 128 - code)
 }
 
 
-MODE="consult"; DIR="$PWD"; TIMEOUT=600; MODEL="gpt-6.2-astra"; EFFORT=""; OUT=""; PROMPT=""; PROMPT_SET=0
+MODE="consult"; DIR="$PWD"; TIMEOUT=600; MODEL="gpt-6.3-astra"; EFFORT=""; OUT=""; PROMPT=""; PROMPT_SET=0
 
 die(){ echo "codex-peer: $*" >&2; exit 2; }
 

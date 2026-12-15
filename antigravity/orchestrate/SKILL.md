@@ -27,13 +27,13 @@ Anything that needs a specific model runs through a driver with an explicit slug
 | Wide fan-out | `/run-workflow` script (`agent`, `parallel`, `pipeline`) | Many independent or staged units, then aggregation. |
 | Cross-vendor peers | `scripts/claude-peer.sh`, `scripts/codex-peer.sh` | A separate Claude or GPT read on a difficult, consequential judgment. Different vendors can still share errors. |
 
-Subagent and workflow tiers are `inherit`, `flash_lite`, `flash`, and `pro`; a tier your plan lacks fails with the list of valid ones. Neither takes a per-call effort. If a worker inherits the lead, say so; do not relabel an inherited worker as a routed choice. Gemini 4 Argon is removed on 2026-11-30 and is not a route.
+Subagent and workflow tiers are `inherit`, `flash_lite`, `flash`, and `pro`; a tier your plan lacks fails with the list of valid ones. Neither takes a per-call effort. If a worker inherits the lead, say so; do not relabel an inherited worker as a routed choice. Gemini 4 Argon was removed on 2026-11-30 and is not a route.
 
 Resolve `SKILL_DIR` as the directory containing this `SKILL.md`. The three drivers live in `$SKILL_DIR/scripts/` and share one shape:
 
 ```bash
 "$SKILL_DIR/scripts/claude-peer.sh" -C "$PWD" --out <new-file> --prompt-file <brief.md>   # Fable, high, read-only
-"$SKILL_DIR/scripts/codex-peer.sh" --mode cross-check -C "$PWD" --out <new-file> --prompt-file <brief.md>   # gpt-6.2-astra, xhigh, read-only
+"$SKILL_DIR/scripts/codex-peer.sh" --mode cross-check -C "$PWD" --out <new-file> --prompt-file <brief.md>   # gpt-6.3-astra, xhigh, read-only
 "$SKILL_DIR/scripts/agy-peer.sh" --model gemini-4-carbon-high -C "$PWD" --out <new-file> --prompt-file <brief.md>
 ```
 

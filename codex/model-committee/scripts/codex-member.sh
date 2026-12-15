@@ -27,7 +27,7 @@ sys.exit(code if code >= 0 else 128 - code)
 }
 
 
-MODEL="gpt-6.2-astra"
+MODEL="gpt-6.3-astra"
 EFFORT="xhigh"
 WORKDIR="$PWD"
 PROMPT_FILE=""

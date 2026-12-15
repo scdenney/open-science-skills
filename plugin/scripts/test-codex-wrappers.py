@@ -67,11 +67,11 @@ class Wrappers(unittest.TestCase):
             # cross-check/implement -> xhigh); the advisor defaults to high and the
             # committee members to xhigh.
             default_effort = 'high' if ('codex-peer' in wrapper or 'advisor' in wrapper) else 'xhigh'
-            cases = [([], 'gpt-6.2-astra', default_effort),
+            cases = [([], 'gpt-6.3-astra', default_effort),
                      (['--model', 'gpt-6.2-sol', '--effort', 'medium'], 'gpt-6.2-sol', 'medium'),
-                     (['--model', 'gpt-6.2-astra', '--effort', 'max'], 'gpt-6.2-astra', 'max')]
+                     (['--model', 'gpt-6.3-astra', '--effort', 'max'], 'gpt-6.3-astra', 'max')]
             if 'codex-peer' in wrapper:
-                cases.append((['--mode', 'cross-check'], 'gpt-6.2-astra', 'xhigh'))
+                cases.append((['--mode', 'cross-check'], 'gpt-6.3-astra', 'xhigh'))
             for extra, model, effort in cases:
                 with self.subTest(wrapper=wrapper, extra=extra, model=model, effort=effort):
                     self.clean_run()
@@ -127,7 +127,7 @@ class Wrappers(unittest.TestCase):
         path = sessions / 'rollout-test-thread.jsonl'
         env = dict(self.env, CODEX_HOME=str(self.work), CODEX_THREAD_ID='test-thread')
         for model, effort, reroute, success in [
-            ('gpt-6.2-astra', 'xhigh', False, True),
+            ('gpt-6.3-astra', 'xhigh', False, True),
             ('gpt-6.2-sol', 'xhigh', False, True),
             ('gpt-6.2-sol', 'medium', False, True),
             ('gpt-6.3-astra', 'low', False, True),
@@ -139,8 +139,8 @@ class Wrappers(unittest.TestCase):
             ('gpt-6-sol', 'high', False, False),
             ('gpt-5.6-sol', 'high', False, False),
             ('gpt-6-luna', 'medium', False, False),
-            ('gpt-6.2-astra', None, False, False),
-            ('gpt-6.2-astra', 'xhigh', True, False),
+            ('gpt-6.3-astra', None, False, False),
+            ('gpt-6.3-astra', 'xhigh', True, False),
             ('gpt-6.2-sol', 'medium', True, False),
         ]:
             with self.subTest(model=model, effort=effort, reroute=reroute):
