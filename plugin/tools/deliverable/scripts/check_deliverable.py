@@ -277,6 +277,9 @@ def check_manifest(m, root, rep):
     for p in m.get("sources_of_truth") or []:
         if not rel(root, p).exists():
             rep.add("manifest", "FAIL", "source of truth missing: %s" % p)
+    unread = [str(s.get("id")) for s in sections(m, root) if not (s.get("file") and rel(root, s["file"]).is_file())]
+    if unread:
+        rep.add("manifest", "WARN", "no readable file for section(s) %s; lint cannot check them" % ", ".join(unread))
     h = rel(root, m.get("handoff") or "HANDOFF.md")
     if not h.exists():
         rep.add("manifest", "FAIL", "handoff file missing: %s" % h.name)
@@ -1015,14 +1018,17 @@ def check_build(m, root, rep):
 
 def sections(m, root):
     mode = m.get("sections_from") or ("explicit" if m.get("sections") else "markdown-headings")
-    files = [rel(root, f) for f in (m.get("sections_files") or m.get("sources_of_truth") or [])]
+    named = m.get("sections_files") or []
     out = []
     if mode == "explicit":
         for i, s in enumerate(m.get("sections") or [], 1):
-            out.append(s if isinstance(s, dict) else {"id": "s%02d" % i, "title": str(s)})
+            out.append({"id": "s%02d" % i, **(s if isinstance(s, dict) else {"title": str(s)})})
         return out
-    for fp in files:
-        if not fp.exists():
+    for p in named or m.get("sources_of_truth") or []:
+        fp = rel(root, p)
+        if not fp.is_file():
+            if named:  # listed so that lint reports it as NOT CHECKED
+                out.append({"id": "s%02d" % (len(out) + 1), "title": fp.stem, "file": str(p)})
             continue
         lines = read_text(fp).splitlines()
         marks = []
@@ -1033,7 +1039,7 @@ def sections(m, root):
                     marks.append((i, mm.group(1).replace(" ", "-"), mm.group(2).strip() or mm.group(1)))
         elif mode == "latex":
             for i, line in enumerate(lines, 1):
-                mm = re.match(r"^\s*\\(?:section|subsection|chapter)\*?\{([^}]*)\}", line)
+                mm = re.match(r"^\s*\\(?:(?:section|subsection|chapter)\*?(?:\[[^\]]*\])?|begin(?=\{abstract\}))\{([^}]*)\}", line)
                 if mm:
                     marks.append((i, None, mm.group(1)))
         elif mode == "rmd-chunks":
@@ -1046,6 +1052,8 @@ def sections(m, root):
                 mm = re.match(r"^(#{1,3})\s+(.*)$", line)
                 if mm:
                     marks.append((i, None, mm.group(2).strip()))
+        if not marks and named:  # a listed file without headings is one section
+            marks.append((1, None, fp.stem))
         for k, (line, ident, title) in enumerate(marks):
             end = marks[k + 1][0] - 1 if k + 1 < len(marks) else len(lines)
             out.append({"id": ident or "s%02d" % (len(out) + 1), "title": title,

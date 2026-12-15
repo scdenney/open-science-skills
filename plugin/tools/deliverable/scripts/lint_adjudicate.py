@@ -61,7 +61,7 @@ for it in fast.get("items", []):
                          "quote": "", "finding": it["msg"], "action": "resolve the gate failure", "verification": "gate: " + it["msg"], "source": "gate"})
 for sec in index:
     if not sec.get("selected", True):
-        coverage.append({"id": sec["id"], "title": sec["title"], "status": "NOT CHECKED", "reason": "omitted by --sections"}); continue
+        coverage.append({"id": sec["id"], "title": sec["title"], "status": "NOT CHECKED", "reason": sec.get("reason") or "omitted by --sections"}); continue
     p = Path(sec["out"]); p = p if p.is_absolute() else OUT / p
     if not p.exists():
         coverage.append({"id": sec["id"], "title": sec["title"], "status": "NOT CHECKED", "reason": "finder produced no file"}); continue
@@ -120,7 +120,7 @@ for i, f in enumerate(findings, 1): f["id"] = "F%03d" % i; f["disposition"] = "o
 h_now = subprocess.run([sys.executable, A.check, "hash", "--root", str(D)], capture_output=True, text=True).stdout.strip()
 stale = h_now != RUN.get("input_hash")
 n_sections = len(index); checked = sum(1 for c in coverage if c["status"] == "checked")
-complete = checked == n_sections and gcov["status"] == "checked"
+complete = checked == n_sections > 0 and gcov["status"] == "checked"
 p0 = sum(1 for f in findings if f["severity"] == "P0")
 fast_state = "skipped" if fast.get("skipped") else RUN.get("fast_gate") or ("failed" if any(i.get("status") == "FAIL" for i in fast.get("items", [])) else "passed")
 may_ship = fast_state == "passed" and complete and not stale and p0 == 0

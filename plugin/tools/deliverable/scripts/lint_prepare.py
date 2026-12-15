@@ -49,9 +49,14 @@ def main():
     ap.add_argument("--check", default=str(Path(__file__).with_name("check_deliverable.py")))
     a = ap.parse_args()
     root = Path(a.root).resolve(); m = yaml.safe_load((root / "deliverable.yml").read_text(encoding="utf-8")) or {}
-    run = reserve(root); (run / "inputs").mkdir(); (run / "finders").mkdir()
     py = sys.executable
-    h = subprocess.run([py, a.check, "hash", "--root", str(root)], capture_output=True, text=True).stdout.strip()
+    def gate(command):  # a crash must not pass for an empty answer
+        r = subprocess.run([py, a.check, command, "--root", str(root)], capture_output=True, text=True)
+        if r.returncode: sys.exit("lint_prepare: check_deliverable.py %s failed\n%s" % (command, r.stderr.strip()))
+        return r.stdout.strip()
+    h, sections = gate("hash"), json.loads(gate("sections"))
+    if not sections: sys.exit("lint_prepare: the manifest yields no sections; check sections_from and sections_files")
+    run = reserve(root); (run / "inputs").mkdir(); (run / "finders").mkdir()
     started = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     # fast gate
     fast_path = run / "fast.json"
@@ -62,14 +67,16 @@ def main():
         cmd = [py, a.check, "--root", str(root), "--json", str(fast_path)] + (["--build"] if build else [])
         r = subprocess.run(cmd, capture_output=True, text=True)
         fast_state = "failed" if r.returncode else "passed"
-    sections = json.loads(subprocess.run([py, a.check, "sections", "--root", str(root)], capture_output=True, text=True).stdout or "[]")
     want = set(s.strip() for s in a.sections.split(",")) if a.sections else None
     kb = m.get("knowledge_base"); kbdir = (root / kb).resolve() if kb else None
     index = []
     for s in sections:
-        sid = str(s.get("id")); sel = want is None or sid in want
-        index.append({"id": sid, "title": s.get("title"), "file": s.get("file"), "line": s.get("line"), "end_line": s.get("end_line"),
-                      "selected": sel, "input": str(run / "inputs" / ("section-%s.md" % sid)) if sel else None,
+        sid, f = str(s.get("id")), s.get("file")
+        why = "the manifest names no file" if not f else "file not found: %s" % f if not (root / f).is_file() else \
+              "omitted by --sections" if want is not None and sid not in want else None
+        sel = why is None
+        index.append({"id": sid, "title": s.get("title"), "file": f, "line": s.get("line"), "end_line": s.get("end_line"),
+                      "selected": sel, "reason": why, "input": str(run / "inputs" / ("section-%s.md" % sid)) if sel else None,
                       "out": str(run / "finders" / ("section-%s.json" % sid))})
     (run / "inputs" / "index.json").write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (run / "inputs" / "run.json").write_text(json.dumps({"schema": 1, "id": m.get("id"), "root": str(root), "run": str(run), "started": started,
@@ -85,8 +92,12 @@ def main():
     voice = voice_summary() or "(voice rules not found on this machine; clarity question limited to plain readability)"
     files = {}
     def lines_of(f):
-        if f not in files: files[f] = (root / f).read_text(encoding="utf-8", errors="replace").splitlines() if (root / f).exists() else []
+        if f not in files: files[f] = (root / f).read_text(encoding="utf-8", errors="replace").splitlines() if f and (root / f).is_file() else []
         return files[f]
+    def opening(i):  # an explicit section names a file but no line
+        if not 0 <= i < len(index): return "(none)"
+        n = int(index[i]["line"] or 1)
+        return "\n".join(lines_of(index[i]["file"])[n-1:n+2])
     notes = (root / "notes.md").read_text(encoding="utf-8", errors="replace") if (root / "notes.md").exists() else ""
     fields = "audience: %s\nclaim: %s\ndone: %s" % (str(m.get("audience", "")).strip(), str(m.get("claim", "")).strip(), str(m.get("done", "")).strip())
     kind = {"course": "module"}.get(m.get("kind"), m.get("kind", ""))  # a course uses the module profile
@@ -102,8 +113,7 @@ def main():
         if not s["selected"]: continue
         L = lines_of(s["file"]); lo, hi = int(s["line"] or 1), int(s["end_line"] or len(L))
         block = "\n".join("%5d  %s" % (n, L[n - 1]) for n in range(lo, min(hi, len(L)) + 1))
-        prev = "\n".join(lines_of(index[k-1]["file"])[index[k-1]["line"]-1:index[k-1]["line"]+2]) if k else "(none)"
-        nxt = "\n".join(lines_of(index[k+1]["file"])[index[k+1]["line"]-1:index[k+1]["line"]+2]) if k + 1 < len(index) else "(none)"
+        prev, nxt = opening(k - 1), opening(k + 1)
         cs = [c for c in cites if (c.get("file") or "").endswith(s["file"].split("/")[-1]) and lo <= (c.get("line") or 0) <= hi]
         cstat = "\n".join("- line %s: %s: %s" % (c.get("line"), c.get("status"), c.get("msg")) for c in cs) or "- no citation problems reported by the gate in this section"
         nb = ""
