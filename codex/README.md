@@ -21,7 +21,7 @@ python3 plugin/scripts/install-codex.py --all --dry-run
 python3 plugin/scripts/install-codex.py --all
 ```
 
-The installer creates missing links, accepts correct existing links, and reports conflicting files, directories, or links without replacing them. A conflict returns a nonzero exit code; inspect it before making any change. Links follow this checkout's edits, including uncommitted changes.
+The installer creates missing links, accepts correct existing links, and reports conflicting files, directories, or links without replacing them. It removes a link only when it points to a skill that this checkout no longer has, so run it again after an update. A conflict returns a nonzero exit code; inspect it before making any change. Links follow this checkout's edits, including uncommitted changes.
 
 For selected skills or a single repository:
 

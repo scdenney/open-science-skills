@@ -57,6 +57,16 @@ class Installer(unittest.TestCase):
         self.assertEqual(marker.read_text(), 'custom work')
         self.assertTrue((self.target / 'advisor/SKILL.md').is_file())
 
+    def test_links_to_retired_skills_are_removed(self):
+        self.target.mkdir()
+        (self.target / 'retired-skill').symlink_to(ROOT / 'codex/retired-skill')
+        (self.target / 'citation-check').symlink_to(ROOT / 'antigravity/citation-check')     # an override that is gone
+        (self.target / 'elsewhere').symlink_to(self.target.parent / 'retired-skill')
+        result = self.run_install('--skill', 'citation-check')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual({p.name for p in self.target.iterdir()}, {'citation-check', 'elsewhere'})
+        self.assertEqual((self.target / 'citation-check').resolve(), ROOT / 'codex/citation-check')
+
     def test_invalid_selection_is_rejected_before_writing(self):
         result = self.run_install('--skill', 'orchestrate', '../escape')
         self.assertEqual(result.returncode, 2)

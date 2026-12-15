@@ -140,18 +140,18 @@ python3 plugin/scripts/install-codex.py --all --dry-run
 python3 plugin/scripts/install-codex.py --all
 ```
 
-For selective and repository-scoped install, plus the Codex catalog, see [`codex/README.md`](codex/README.md).
+Run it again after an update. It links new skills and removes the links to retired ones. For selective and repository-scoped install, plus the Codex catalog, see [`codex/README.md`](codex/README.md).
 
 ### Antigravity
 
-Antigravity discovers skills under `.agents/skills` (repository), `~/.gemini/config/skills` (user-wide), and `~/.agents/skills` (shared with other tools), and the first two take precedence on a name collision. From this repository's root, preview and install all 45 skills without replacing existing paths:
+Antigravity discovers skills under `.agents/skills` (repository), `~/.gemini/config/skills` (user-wide), and `~/.agents/skills` (shared with other tools), and the first two take precedence on a name collision. From this repository's root, preview and install all 44 skills without replacing existing paths:
 
 ```bash
 python3 plugin/scripts/install-antigravity.py --all --dry-run
 python3 plugin/scripts/install-antigravity.py --all
 ```
 
-The installer links the Antigravity version of a skill where one exists and the shared version otherwise. If the Codex links are already in `~/.agents/skills`, `--overrides-only` adds just the Antigravity versions. Run `/skills reload` in an open session. See [`antigravity/README.md`](antigravity/README.md).
+The installer links the Antigravity version of a skill where one exists and the shared version otherwise. If the Codex links are already in `~/.agents/skills`, `--overrides-only` adds just the Antigravity versions. Run it again after an update, as for Codex, and then `/skills reload` in an open session. See [`antigravity/README.md`](antigravity/README.md).
 
 ---
 

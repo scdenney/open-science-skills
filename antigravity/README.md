@@ -17,7 +17,7 @@ python3 plugin/scripts/install-antigravity.py --all --dry-run
 python3 plugin/scripts/install-antigravity.py --all
 ```
 
-The installer links each skill into `~/.gemini/config/skills`, taking the version in this directory where one exists and the shared version in `codex/` otherwise. It creates missing links, accepts correct existing links, and reports conflicts without replacing anything. Links follow this checkout's edits.
+The installer links each skill into `~/.gemini/config/skills`, taking the version in this directory where one exists and the shared version in `codex/` otherwise. It creates missing links, accepts correct existing links, and reports conflicts without replacing anything. It removes a link only when it points to a skill that this checkout no longer has, so run it again after an update. Links follow this checkout's edits.
 
 Antigravity also discovers `~/.agents/skills`, where the Codex installer puts its links, and gives `~/.gemini/config/skills` precedence on a name collision. If the Codex links are installed, `--overrides-only` links just the three skills above. For one repository, pass `--target /absolute/path/to/repo/.agents/skills`.
 

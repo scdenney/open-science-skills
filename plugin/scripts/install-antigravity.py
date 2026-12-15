@@ -5,8 +5,10 @@ Antigravity shares the open Agent Skills tree in codex/. A skill whose body must
 differ has an override in antigravity/<name>/, which this installer links instead.
 The default target, ~/.gemini/config/skills, takes precedence in Antigravity over
 ~/.agents/skills, so the overrides win even where the Codex links are installed.
+Links to skills that this checkout no longer has are removed.
 """
 import argparse
+import os
 from pathlib import Path
 import sys
 
@@ -18,6 +20,18 @@ OVERLAY = ROOT / 'antigravity'
 def source_for(name):
     override = OVERLAY / name
     return override if (override / 'SKILL.md').is_file() else SHARED / name
+
+
+def prune(target, dry_run=False):
+    """Remove links to skills that this checkout no longer has. Every other path stays."""
+    for link in sorted(target.iterdir()) if target.is_dir() else []:
+        if not link.is_symlink():
+            continue
+        source = target / os.readlink(link)
+        if source.parent.resolve() in (SHARED, OVERLAY) and not (source / 'SKILL.md').is_file():
+            print(f'{"WOULD REMOVE" if dry_run else "REMOVED"} {link.name}: the skill is retired')
+            if not dry_run:
+                link.unlink()
 
 
 def install(names, target, dry_run=False):
@@ -69,7 +83,9 @@ def main():
     if unknown:
         parser.error('unknown skills: ' + ', '.join(sorted(unknown)))
     try:
-        return install(names, args.target.expanduser().absolute(), args.dry_run)
+        target = args.target.expanduser().absolute()
+        prune(target, args.dry_run)
+        return install(names, target, args.dry_run)
     except OSError as exc:
         print(f'Installation failed: {exc}', file=sys.stderr)
         return 1

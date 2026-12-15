@@ -1,10 +1,23 @@
 #!/usr/bin/env python3
-"""Link Codex-native skills without replacing existing user-managed paths."""
+"""Link Codex-native skills without replacing existing user-managed paths, and remove links to retired ones."""
 import argparse
+import os
 from pathlib import Path
 import sys
 
 SOURCE = Path(__file__).resolve().parents[2] / 'codex'
+
+
+def prune(target, dry_run=False):
+    """Remove links to skills that this checkout no longer has. Every other path stays."""
+    for link in sorted(target.iterdir()) if target.is_dir() else []:
+        if not link.is_symlink():
+            continue
+        source = target / os.readlink(link)
+        if source.parent.resolve() == SOURCE and not (source / 'SKILL.md').is_file():
+            print(f'{"WOULD REMOVE" if dry_run else "REMOVED"} {link.name}: the skill is retired')
+            if not dry_run:
+                link.unlink()
 
 
 def install(names, target, dry_run=False):
@@ -47,7 +60,9 @@ def main():
     if unknown:
         parser.error('unknown skills: ' + ', '.join(sorted(unknown)))
     try:
-        return install(names, args.target.expanduser().absolute(), args.dry_run)
+        target = args.target.expanduser().absolute()
+        prune(target, args.dry_run)
+        return install(names, target, args.dry_run)
     except OSError as exc:
         print(f'Installation failed: {exc}', file=sys.stderr)
         return 1

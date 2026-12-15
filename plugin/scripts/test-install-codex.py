@@ -45,6 +45,17 @@ class Installer(unittest.TestCase):
         self.assertEqual((self.target / 'citation-check').read_text(), 'existing file')
         self.assertTrue((self.target / 'model-committee/SKILL.md').is_file())
 
+    def test_links_to_retired_skills_are_removed(self):
+        self.target.mkdir()
+        mine = {'retired-skill': ROOT / 'codex/retired-skill', 'elsewhere': self.target.parent / 'codex/retired-skill'}
+        for name, source in mine.items():
+            (self.target / name).symlink_to(source)
+        (self.target / 'own-skill').mkdir()
+        self.assertIn('WOULD REMOVE retired-skill', self.run_install('--skill', 'advisor', '--dry-run').stdout)
+        self.assertTrue((self.target / 'retired-skill').is_symlink())
+        self.assertEqual(self.run_install('--skill', 'advisor').returncode, 0)
+        self.assertEqual({p.name for p in self.target.iterdir()}, {'advisor', 'elsewhere', 'own-skill'})
+
     def test_invalid_selection_is_rejected_before_writing(self):
         result = self.run_install('--skill', 'orchestrate', '../escape')
         self.assertEqual(result.returncode, 2)
