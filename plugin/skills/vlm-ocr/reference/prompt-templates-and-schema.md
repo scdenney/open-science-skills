@@ -114,7 +114,7 @@ Optional but recommended:
 | `reviewer_id` | string | Pseudonymous reviewer identifier, if applicable. |
 | `layout_zone` | enum | e.g., `body`, `header`, `footnote`, `caption` — a strong instability predictor per Guo & Wei 2026 Table 4. |
 | `model_name` | string | For `source=model`: model identifier and version (e.g., `"gemma-2-9b-it@4bit"`). |
-| `rule_name` | string | For `source=rule`: rule identifier (e.g., `"nfkc_normalize"`). |
+| `rule_name` | string | For `source=rule`: rule identifier (e.g., `"nfc_normalize"`). |
 | `note` | string | Free-form rationale (e.g., `"hyphenation repair"`). |
 
 Canonical example (JSONL, one record per line):
