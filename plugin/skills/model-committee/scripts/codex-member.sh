@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Separate read-only CLI session; parent sandbox and network permissions apply.
 set -euo pipefail
 
 # Python is already required by the library; enforce deadlines on macOS and Linux.
@@ -27,10 +28,10 @@ sys.exit(code if code >= 0 else 128 - code)
 
 
 MODEL="gpt-6.3-astra"
+EFFORT="xhigh"
 WORKDIR="$PWD"
 PROMPT_FILE=""
 OUT=""
-EFFORT="xhigh"
 TIMEOUT_SECONDS=900
 
 usage() {

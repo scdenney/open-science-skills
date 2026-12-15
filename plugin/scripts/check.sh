@@ -71,19 +71,18 @@ assert claude - shared == CLAUDE_ONLY, f"Claude skills without a shared twin: {s
 assert shared - claude == SHARED_ONLY, f"shared skills without a Claude twin: {sorted(shared - claude - SHARED_ONLY)}"
 print(f"parity ok: {len(claude)} Claude, {len(shared)} shared, {len(overrides)} Antigravity overrides")
 
-# A driver copied into several skills is one implementation. Each skill installs
-# as a standalone directory, so the copies cannot be a shared file; they must match.
-DRIVER_COPIES = [
-    ["agy-peer.sh", "gemini-member.sh"],
-    ["claude-peer.sh"],
-    ["codex-peer.sh"],
-]
-for names in DRIVER_COPIES:
-    copies = sorted(p for root in ("plugin/skills", "codex", "antigravity") for n in names for p in Path(root).rglob(n))
-    assert copies, f"no copies found: {names}"
-    for other in copies[1:]:
-        assert other.read_bytes() == copies[0].read_bytes(), f"driver copies differ: {copies[0]} vs {other}"
-print("driver copies identical")
+# A script or LaTeX template copied into several skills is one implementation. Each skill
+# installs as a standalone directory, so the copies cannot be a shared file; every
+# file with the same name must match. gemini-member.sh is agy-peer.sh by another name.
+copies = {}
+for root in ("plugin/skills", "codex", "antigravity"):
+    for p in sorted(q for pat in ("*/scripts/*", "*/assets/*.tex") for q in Path(root).glob(pat) if q.is_file()):
+        copies.setdefault(p.name.replace("gemini-member.sh", "agy-peer.sh"), []).append(p)
+assert len(copies["agy-peer.sh"]) > 2, "peer drivers not found -- glob is wrong"
+for paths in copies.values():
+    for other in paths[1:]:
+        assert other.read_bytes() == paths[0].read_bytes(), f"copies differ: {paths[0]} vs {other}"
+print(f"bundled copies identical: {sum(len(v) > 1 for v in copies.values())} files")
 
 # Glob rather than a hardcoded list: a newly bundled helper must be guarded the
 # day it is added. SyncThing's 777 + core.fileMode false hides a bad mode locally,
