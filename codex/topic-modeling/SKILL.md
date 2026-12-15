@@ -45,7 +45,7 @@ Preprocessing is not neutral: stemming, stopword removal, and frequency threshol
 
 - Use several diagnostics across a range of K (e.g., 5-30): semantic coherence, exclusivity, held-out likelihood, and residuals (Roberts, Stewart & Tingley 2019). `searchK()` returns all four; `selectModel()` fits several initializations at a fixed K and returns the coherence-exclusivity frontier (useful only with non-spectral initialization).
 - Coherence rewards topics whose top words co-occur but favors very common topics (Mimno et al. 2011). For a poor topic, diagnose the failure — *chained* (two concepts joined by a shared word), *intruded* (unrelated words mixed in), *random*, or *unbalanced* (general and specific terms mixed) — because the diagnosis says whether to change K, preprocessing, or covariates.
-- Exclusivity: `stm` reports FREX, a weighted harmonic mean of frequency and exclusivity ranks (default ω = 0.7). The coherence-FREX frontier marks models that balance both (Roberts, Stewart & Tingley 2019).
+- Exclusivity: `stm` reports FREX, a weighted harmonic mean of frequency and exclusivity ranks. The default weight on exclusivity differs by function: 0.7 in `exclusivity()` and `selectModel()`, 0.5 in `labelTopics()`. Report the value used. The coherence-FREX frontier marks models that balance both (Roberts, Stewart & Tingley 2019).
 - Held-out likelihood is one input, not the decider: it can correlate *negatively* with human interpretability (Chang et al. 2009). When the metrics disagree, prefer interpretability.
 - After narrowing statistically, read top words and representative documents for each candidate. The final K must give substantively meaningful, distinguishable topics.
 - Report the K range, the diagnostics, and the rationale for the final choice.
@@ -59,7 +59,7 @@ Statistical fit does not show that a topic measures what its label claims. Valid
 - Label topics descriptively ("economic contribution concerns"), from both word lists and documents. Write each label with a one-sentence definition so the labels work as a codebook others can apply.
 - Test the labels against human coders. Have coders blind to the model assign a random sample of documents to the labeled topics (or to none) and report agreement with the model's dominant topic, using Krippendorff's α or κ (Krippendorff 2019; Landis & Koch 1977). Human word-intrusion and topic-intrusion tasks test whether topics are interpretable at all (Chang et al. 2009). Low agreement means the labels or K need revision before any substantive claim.
 - Estimate covariate effects on prevalence with `estimateEffect()` and plot them with confidence intervals (Roberts et al. 2014). When testing many topics against a treatment, report FDR or similar corrections alongside uncorrected estimates.
-- Guard against spurious treatment effects with `permutationTest()`, which permutes the treatment label and refits to give a randomization-inference null for each topic's effect (Roberts, Stewart & Tingley 2014; 2019).
+- Guard against spurious treatment effects with `permutationTest()`, which reassigns one binary covariate at random, refits the model, and shows how large an effect chance alone produces (Roberts, Stewart & Tingley 2014; 2019). Run it once per two-arm contrast. It draws a new value for each document independently at the observed share, so it does not reproduce a blocked or clustered assignment. For those designs, write the loop yourself and permute within blocks or by cluster, including by respondent when one person wrote several documents.
 - For construct validation in survey experiments, check whether topics tied to the intended construct rise among respondents exposed to the relevant treatment. A null is *suggestive* of a construct-validity problem, not proof: first rule out low power, a K that splits or merges the construct topic, a content-covariate effect (the treatment changed *how* the topic was framed, not *whether* it was discussed), and preprocessing that dropped construct vocabulary.
 
 ### 7. Robustness
@@ -89,7 +89,7 @@ Statistical fit does not show that a topic measures what its label claims. Valid
 - [ ] Topics interpreted from probability and FREX words plus `findThoughts()` documents, and labeled with definitions
 - [ ] Topic labels validated against blind human coding with agreement reported (Grimmer & Stewart 2013)
 - [ ] Prevalence effects from `estimateEffect()` with confidence intervals and multiple-comparison adjustment
-- [ ] `permutationTest()` run for experimental treatment effects
+- [ ] `permutationTest()` run for each two-arm contrast, or a permutation that follows the blocked or clustered assignment
 - [ ] Robustness: neighboring K, preprocessing variants, covariate structure, `topicCorr()`
 - [ ] Discovery vs. confirmation stated; confirmatory prevalence hypotheses pre-registered where feasible
 - [ ] Seed, initialization, convergence, `stm` version, session info, and replication materials archived
@@ -121,9 +121,10 @@ candidates <- selectModel(prepped$documents, prepped$vocab, K = k_chosen,
                           prevalence = ~ treatment_arm, data = prepped$meta,
                           runs = 20, init.type = "LDA")
 plotModels(candidates)
-fit <- candidates$runout[[1]]
+fit <- candidates$runout[[1]]  # replace 1 with the run you chose from the plot
 
-# (d) Treatment effects on prevalence (Section 6); follow with permutationTest and topicCorr.
+# (d) Treatment effects on prevalence (Section 6); follow with a permutation test
+# (permutationTest needs a two-level treatment) and topicCorr.
 effects <- estimateEffect(1:k_chosen ~ treatment_arm, fit,
                           metadata = prepped$meta, uncertainty = "Global")
 summary(effects)
