@@ -269,7 +269,7 @@ needs_ocr=0
 # Markdown un-greppable ("signiﬁcant" never matches "significant"). Deliberately not
 # full NFKC, which would also flatten superscript footnote markers into body digits.
 fix_ligatures() {
-    sed -i'' -e 's/ﬀ/ff/g; s/ﬁ/fi/g; s/ﬂ/fl/g; s/ﬃ/ffi/g; s/ﬄ/ffl/g; s/ﬅ/ft/g; s/ﬆ/st/g' "${1}"
+    sed -i.bak -e 's/ﬀ/ff/g; s/ﬁ/fi/g; s/ﬂ/fl/g; s/ﬃ/ffi/g; s/ﬄ/ffl/g; s/ﬅ/ft/g; s/ﬆ/st/g' "${1}" && rm -f "${1}.bak"   # -i.bak: BSD and GNU sed
 }
 
 # Image-only PDFs need OCR. Without this guard opendataloader-pdf exits 0 and writes
