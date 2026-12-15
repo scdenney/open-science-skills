@@ -1,7 +1,7 @@
 ---
 name: model-committee
-description: Runs a deliberative committee of Claude Opus, Gemini 4 Carbon, and GPT-6.3 Astra under a selectable chair, Fable by default, with `/model-committee-carbon`, `/model-committee-astra`, `/model-committee-opus`, and `/model-committee-sol` selecting the others. `--members claude,gemini` runs two members. Use when a consequential decision has several defensible options and the model families should propose, critique, revise, and cross-rank them against a predeclared rubric before converging, as in research design, interpretation, architecture, manuscript strategy, or evaluation design. Not for factual lookups, independent-coder reliability, brainstorming, routine implementation, or final professional judgment.
-argument-hint: '[decision or problem for the committee to deliberate; optionally name the chair]'
+description: Runs a deliberative committee of Claude Opus, Gemini 4 Carbon, and GPT-6.3 Astra under a selectable chair, Fable by default. `--chair carbon`, `astra`, `opus`, or `sol` selects another, and `--members claude,gemini` runs two members. Use when a consequential decision has several defensible options and the model families should propose, critique, revise, and cross-rank them against a predeclared rubric before converging, as in research design, interpretation, architecture, manuscript strategy, or evaluation design. Not for factual lookups, independent-coder reliability, brainstorming, routine implementation, or final professional judgment.
+argument-hint: '[--chair fable|carbon|astra|opus|sol] [--members claude,gemini] [decision or problem for the committee to deliberate]'
 allowed-tools:
 - Read
 - Write
@@ -28,15 +28,15 @@ Read `reference/protocol.md` in this skill's directory completely before running
 
 ## Pick the chair
 
-The chair is a parameter, not a separate workflow. `/model-committee` and four chair commands select it; the protocol, the drivers, and all three rounds are identical whichever chair runs. The only other thing that changes between rows is the member that shares the chair's model, which steps down a tier so the chair is not also a member. The explicitly selected Opus chair is the same-model exception.
+The chair is a parameter, not a separate workflow. Read it from `--chair` or from the request in words ("chaired by Astra"). The protocol, the drivers, and all three rounds are identical whichever chair runs. The only other thing that changes between rows is the member that shares the chair's model, which steps down a tier so the chair is not also a member. The explicitly selected Opus chair is the same-model exception.
 
-| Chair | Invoked by | Member that steps down | Chair invocation |
+| Chair | Selected by | Member that steps down | Chair invocation |
 | --- | --- | --- | --- |
-| Fable (default) | `/model-committee` | none | `claude-member.sh --model fable --effort high` |
-| Opus | `/model-committee-opus` | none (same model as the Claude member) | `claude-member.sh --model opus --effort high` |
-| Carbon | `/model-committee-carbon` | Gemini member runs `gemini-4-neon-xhigh` | `gemini-member.sh --model gemini-4-carbon-high` |
-| Astra | `/model-committee-astra` | GPT member runs `gpt-6.2-sol` | `codex-member.sh --model gpt-6.3-astra --effort xhigh` |
-| Sol | `/model-committee-sol` | GPT member runs `gpt-6.1-sol` | `codex-member.sh --model gpt-6.2-sol --effort xhigh` |
+| Fable (default) | no `--chair`, or `--chair fable` | none | `claude-member.sh --model fable --effort high` |
+| Opus | `--chair opus`, or the `/model-committee-opus` alias | none (same model as the Claude member) | `claude-member.sh --model opus --effort high` |
+| Carbon | `--chair carbon` | Gemini member runs `gemini-4-neon-xhigh` | `gemini-member.sh --model gemini-4-carbon-high` |
+| Astra | `--chair astra` | GPT member runs `gpt-6.2-sol` | `codex-member.sh --model gpt-6.3-astra --effort xhigh` |
+| Sol | `--chair sol` | GPT member runs `gpt-6.1-sol` | `codex-member.sh --model gpt-6.2-sol --effort xhigh` |
 
 If the user did not name a chair, use Fable. On a consequential call, reach for a premier chair that is not itself a member: Fable, Carbon, or Astra. With three vendors seated, every chair shares a vendor with one member, which is why no chair votes.
 
@@ -50,7 +50,7 @@ Score aggregation and the tie rule are mechanical whoever chairs; schema validat
 
 ## Gate the workflow
 
-Run only when the user invokes this skill or one of its chair commands, or asks for the model families to deliberate. Nine external member calls draw plan credits or API spend across three providers (six across two with `--members`), plus one when the chair step is delegated rather than run in-session. Surface that and get confirmation unless the user has already accepted it. Apply the protocol's use-case gate first; if the task does not qualify, name the right alternative and call no model.
+Run only when the user invokes this skill or asks for the model families to deliberate. Nine external member calls draw plan credits or API spend across three providers (six across two with `--members`), plus one when the chair step is delegated rather than run in-session. Surface that and get confirmation unless the user has already accepted it. Apply the protocol's use-case gate first; if the task does not qualify, name the right alternative and call no model.
 
 Before the first call:
 

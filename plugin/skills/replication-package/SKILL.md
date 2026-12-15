@@ -101,7 +101,7 @@ Then report the tree created, the placeholder fields the user must fill in, and 
 
 ## Audit mode
 
-One audit, two blocks. The **package block** grades the local package against the Pre-Release Checklist and the Paper Consistency Check. The **FAIR block** grades the manuscript and every archived research object against Findable, Accessible, Interoperable, and Reusable. Run both when a manuscript is available; run the package block alone when only the directory was supplied.
+One audit, two blocks. The **package block** grades the local package against the Pre-Release Checklist and the Paper Consistency Check. The **FAIR block** grades the manuscript and every archived research object against Findable, Accessible, Interoperable, and Reusable. Run both when a manuscript is available; run the package block alone when only the directory was supplied, and the FAIR block alone when the user asked for a FAIR check and supplied no package.
 
 ### Step 6. Package block
 

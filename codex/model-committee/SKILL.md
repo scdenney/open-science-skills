@@ -13,7 +13,7 @@ Read [`references/protocol.md`](references/protocol.md) completely before runnin
 
 ## Pick the chair
 
-One skill, five chairs. Use `model-committee` with `chair: fable` (the default), `chair: carbon`, `chair: astra`, `chair: opus`, or `chair: sol`. The Claude slash commands `/model-committee-carbon`, `-astra`, `-opus`, and `-sol` select these same rows; here they are parameters, not additional skill names. Keep the protocol and the three rounds unchanged. Select every member pin from the table before creating any member prompt.
+One skill, five chairs. Use `model-committee` with `chair: fable` (the default), `chair: carbon`, `chair: astra`, `chair: opus`, or `chair: sol`. Keep the protocol and the three rounds unchanged. Select every member pin from the table before creating any member prompt.
 
 | chair | Claude member | Gemini member | GPT member | Chair pin | Use |
 |---|---|---|---|---|---|
