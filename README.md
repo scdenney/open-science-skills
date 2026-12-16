@@ -7,7 +7,7 @@
 [![Claude Code](https://img.shields.io/badge/Claude_Code-plugin-D97757?logo=anthropic&logoColor=white)](https://code.claude.com/docs/en/skills)
 [![OpenAI Codex](https://img.shields.io/badge/OpenAI_Codex-library-111111?logo=openai&logoColor=white)](codex/README.md)
 [![Google Antigravity](https://img.shields.io/badge/Google_Antigravity-library-4285F4?logo=google&logoColor=white)](antigravity/README.md)
-[![version](https://img.shields.io/badge/version-2.47.0-blue)](https://github.com/scdenney/open-science-skills/releases)
+[![version](https://img.shields.io/badge/version-2.47.0-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-CC%20BY--NC%204.0-lightgrey)](LICENSE)
 [![Claude skills](https://img.shields.io/badge/Claude_skills-41-D97757?logo=anthropic&logoColor=white)](#skills)
 [![Codex skills](https://img.shields.io/badge/Codex_skills-41-111111?logo=openai&logoColor=white)](#skills)
@@ -24,15 +24,15 @@ This is the toolkit I use in my own research, and it grows as I add sources and 
 
 | Platform | Skills | Invoke |
 |---|---|---|
-| [Claude Code](https://code.claude.com/docs/en/skills) | 41, as the [`oss` plugin](plugin/skills) | `/oss:skill-name` |  
-| [OpenAI Codex](https://developers.openai.com/codex/skills) | 41, as the [`codex/` library](codex/README.md) | `$skill-name` |  
-| [Google Antigravity](https://antigravity.google/docs/skills) | 41, the same library plus the [`antigravity/` overrides](antigravity/README.md) | `/skill-name` |  
+| [Claude Code](https://code.claude.com/docs/en/skills) | 41, as the [`oss` plugin](plugin/skills) | `/oss:skill-name` |
+| [OpenAI Codex](https://developers.openai.com/codex/skills) | 41, as the [`codex/` library](codex/README.md) | `$skill-name` |
+| [Google Antigravity](https://antigravity.google/docs/skills) | 41, the same library plus the [`antigravity/` overrides](antigravity/README.md) | `/skill-name` |
 
 The libraries differ only in invocation and tooling. The Codex `orchestrate` is the Codex-native version led by the active GPT-6.3 Astra or GPT-6.2 Sol session, with mode-aware routing between them. See [`codex/README.md`](codex/README.md). Antigravity reads the same skill folders as Codex. Three skills whose instructions depend on the runtime (`orchestrate`, `advisor`, `paper-review-lite`) have Antigravity versions in [`antigravity/`](antigravity/README.md).
 
 Model selection and reusable migration practices are documented in [MODEL-POLICY.md](MODEL-POLICY.md).
 
-[Quick start](#quick-start) · [Skills](#skills) · [Recommended](#recommended-companion-skills) · [How skills trigger](#how-skills-trigger) · [Installation](#installation) · [Sources](#knowledge-base-and-sources) · [Contributing](#contributing) · [License](#license)
+[Quick start](#quick-start) · [How skills trigger](#how-skills-trigger) · [Installation](#installation) · [Skills](#skills) · [Archived](#archived-skills) · [Recommended](#recommended-companion-skills) · [Contributing](#contributing) · [Sources](SOURCES.md) · [License](#license)
 
 ---
 
@@ -51,7 +51,7 @@ claude plugin install oss@open-science-skills
 claude plugin install oss@open-science-skills --scope project
 ```
 
-Then invoke a skill by name, for example `/oss:conjoint-design`, anywhere in a message, or ask for what it does in plain words. A session carries only the skill descriptions; a skill's body loads when it runs (see [Skills](#skills)).
+Then invoke a skill by name, for example `/oss:conjoint-design`, or ask for what it does in plain words (see [How skills trigger](#how-skills-trigger)).
 
 On Codex and Antigravity there is no plugin. Install the skills library instead (see [Codex](#codex) and [Antigravity](#antigravity)).
 
@@ -61,7 +61,7 @@ On Codex and Antigravity there is no plugin. Install the skills library instead 
 
 Every skill is model-invocable. Name one, with `/oss:skill-name` in Claude Code, `$skill-name` in Codex, or `/skill-name` in Antigravity, at the start of a message, in the middle of one, or in an earlier turn, or ask for what it does in plain words, and the session reads it into context and runs it. Until then only its description is loaded. Codex CLI 0.176.0 and later load only the name unless you change [a setting](codex/README.md#install).
 
-Claude Code caps the list of descriptions at 1 percent of the context window, about 30,000 characters on a model with a 1M-token window. This library uses about 26,000 of them. With other plugins installed the list overflows, and Claude Code then shows the skills you use least by name only. Naming such a skill still works, but a request in plain words may not reach it. To keep every description, add `"skillListingBudgetFraction": 0.02` to your user or project `settings.json`. `/skill-doctor` shows what each skill costs and how often you use it.
+Claude Code caps the list of descriptions at 1 percent of the context window, about 30,000 characters on a model with a 1M-token window. This library uses about 24,000 of them. With other plugins installed the list overflows, and Claude Code then shows the skills you use least by name only. Naming such a skill still works, but a request in plain words may not reach it. To keep every description, add `"skillListingBudgetFraction": 0.02` to your user or project `settings.json`. `/skill-doctor` shows what each skill costs and how often you use it.
 
 The orchestration and delegated-review skills (`orchestrate`, `advisor`, `model-committee` and its chair variants, `diverge --gemini` or `--codex`, and `paper-review-lite --gemini` or `--codex`) start subagents or an external model. Their descriptions tie them to an explicit request; name them rather than leaving a session to infer them, since each one spends tokens on other models.
 
@@ -157,113 +157,122 @@ The installer links the Antigravity version of a skill where one exists and the 
 
 ## Skills
 
-Every skill in the library is model-invocable. A session loads the skill descriptions, about 6,000 tokens for the full library if they fit the [list budget](#how-skills-trigger), and reads a skill’s body only when it runs. Invoke one by name (`/oss:conjoint-design`) anywhere in a message, or ask for what it does in plain words.
-
-Versions before 2.39.0 hid most skills behind `disable-model-invocation: true` to keep that baseline near zero. The flag does more than hide a description: Claude Code rejects the Skill-tool call itself unless `/name` was typed as a standalone token in the current turn, so a skill named mid-message, in an earlier turn, by dictation, or from inside another skill failed with an error and had to be retyped. The descriptions cost less than the failed invocations did. No skill carries the flag now, every Codex twin sets `allow_implicit_invocation: true` (see [`codex/README.md`](codex/README.md)), and `plugin/scripts/check.sh` fails if either side drifts.
-
-Skills are grouped by their role in a research project. Unless the Platform column indicates otherwise, each skill runs on Claude Code (`/oss:name`), Codex (`$name`), and Antigravity (`/name`). Four aliases start a skill in a preset mode: `/oss:verify` (`replication-package`), `/oss:survey-flow-audit` (`qualtrics-ops audit`), `/oss:paper-review-lite-codex`, and `/oss:model-committee-opus`. Ten other aliases were retired in 2.47.0; name the mode after the skill instead, as in `/oss:vlm-ocr clean` or `/oss:diverge --gemini`.
+Skills are grouped by their role in a research project. Each one runs on Claude Code (`/oss:name`), Codex (`$name`), and Antigravity (`/name`). Four aliases start a skill in a preset mode: `/oss:verify` (`replication-package`), `/oss:survey-flow-audit` (`qualtrics-ops audit`), `/oss:paper-review-lite-codex`, and `/oss:model-committee-opus`. To start any other mode, name it after the skill, as in `/oss:vlm-ocr clean` or `/oss:diverge --gemini`.
 
 ### Project Setup
 
-| Skill | Platform | Command | What it does |
-|---|---|---|---|
-| [research-repo](plugin/skills/research-repo/SKILL.md) | All | `/oss:research-repo` | Scaffold a research project around its source library, or audit an existing one. Builds references, intake tools, analysis and manuscript folders, and a review area. |
+| Skill | Command | What it does |
+|---|---|---|
+| [research-repo](plugin/skills/research-repo/SKILL.md) | `/oss:research-repo` | Scaffold a research project around its source library, or audit an existing one. Builds references, intake tools, analysis and manuscript folders, and a review area. |
 
 ### Repo Hygiene
 
-| Skill | Platform | Command | What it does |
-|---|---|---|---|
-| [sitrep](plugin/skills/sitrep/SKILL.md) | All | `/oss:sitrep` | Report where a project actually stands. Reads the handoff and log files the repository keeps, checks live git state, and flags where the documents and the repository disagree. |
-| [finished](plugin/skills/finished/SKILL.md) | All | `/oss:finished` | Close a session. Records what changed into the project's own handoff and log, separating verified work from work merely attempted, and reports what was left uncommitted. |
+| Skill | Command | What it does |
+|---|---|---|
+| [sitrep](plugin/skills/sitrep/SKILL.md) | `/oss:sitrep` | Report where a project actually stands. Reads the handoff and log files the repository keeps, checks live git state, and flags where the documents and the repository disagree. |
+| [finished](plugin/skills/finished/SKILL.md) | `/oss:finished` | Close a session. Records what changed into the project's own handoff and log, separating verified work from work merely attempted, and reports what was left uncommitted. |
 
 ### Workflow & Orchestration
 
-| Skill | Platform | Command | What it does |
-|---|---|---|---|
-| [orchestrate](plugin/skills/orchestrate/SKILL.md) | All | `/oss:orchestrate` · `$orchestrate` · `/orchestrate` | Run a multi-model workflow. Claude leads on Fable or Opus and sends menial tool calls to Haiku and judgment work to Opus at an effort chosen per task. Codex leads on GPT-6.3 Astra or GPT-6.2 Sol and routes bounded work to Sol and mechanical work to Luna. Antigravity leads from the session's Gemini model and routes work to subagents and workflow scripts. Each can call the other two vendors as blind peers for high-stakes checks; from Claude the default peer is Gemini 4 Carbon, with Codex as the third reading. |
-| [advisor](plugin/skills/advisor/SKILL.md) | All | `/oss:advisor` · `$advisor` · `/advisor` | Escalate one decision to an independent second reviewer before committing to an interpretation or completing a task. Your session leads on Opus (or Haiku) and picks the Fable advisor's effort for the question: high by default, xhigh for design decisions or stuck work, max for high-stakes calls. A Fable lead uses `orchestrate`'s peers or the committee. The [Codex counterpart](codex/advisor/SKILL.md) uses Astra with the same ladder, and the [Antigravity counterpart](antigravity/advisor/SKILL.md) uses Gemini 4 Carbon. |
+| Skill | Command | What it does |
+|---|---|---|
+| [orchestrate](plugin/skills/orchestrate/SKILL.md) | `/oss:orchestrate` · `$orchestrate` · `/orchestrate` | Run a multi-model workflow. Claude leads on Fable or Opus and sends menial tool calls to Haiku and judgment work to Opus at an effort chosen per task. Codex leads on GPT-6.3 Astra or GPT-6.2 Sol and routes bounded work to Sol and mechanical work to Luna. Antigravity leads from the session's Gemini model and routes work to subagents and workflow scripts. Each can call the other two vendors as blind peers for high-stakes checks; from Claude the default peer is Gemini 4 Carbon, with Codex as the third reading. |
+| [advisor](plugin/skills/advisor/SKILL.md) | `/oss:advisor` · `$advisor` · `/advisor` | Escalate one decision to an independent second reviewer before committing to an interpretation or completing a task. Your session leads on Opus (or Haiku) and picks the Fable advisor's effort for the question: high by default, xhigh for design decisions or stuck work, max for high-stakes calls. A Fable lead uses `orchestrate`'s peers or the committee. The [Codex counterpart](codex/advisor/SKILL.md) uses Astra with the same ladder, and the [Antigravity counterpart](antigravity/advisor/SKILL.md) uses Gemini 4 Carbon. |
 
 ### Ideation
 
-| Skill | Platform | Command | What it does |
-|---|---|---|---|
-| [research-wayfinder](plugin/skills/research-wayfinder/SKILL.md) | All | `/oss:research-wayfinder` | Plan a study by interview, in rounds of numbered questions that each come with a recommended answer. One sitting takes an idea to a falsifiable question, a question to a full design, or a draft to its reviewer objections, and records the decisions in `decisions.md`. A larger project becomes a decision map in the repository, worked one ticket per session until the design can be pre-registered. Works for a BA thesis or a grant. Adapted from Matt Pocock's grill-me and wayfinder. |
-| [diverge](plugin/skills/diverge/SKILL.md) | All | `/oss:diverge` | Before implementing, generate three to five distinct approaches labeled by their differences, then pause for your choice. `--gemini` has Gemini 4 Carbon generate them and the session implement the one you pick. `--codex` uses Codex (GPT-6.3 Astra at xhigh) to generate and implement the selected approach. |
+| Skill | Command | What it does |
+|---|---|---|
+| [research-wayfinder](plugin/skills/research-wayfinder/SKILL.md) | `/oss:research-wayfinder` | Plan a study by interview, in rounds of numbered questions that each come with a recommended answer. One sitting takes an idea to a falsifiable question, a question to a full design, or a draft to its reviewer objections, and records the decisions in `decisions.md`. A larger project becomes a decision map in the repository, worked one ticket per session until the design can be pre-registered. Works for a BA thesis or a grant. Adapted from Matt Pocock's grill-me and wayfinder. |
+| [diverge](plugin/skills/diverge/SKILL.md) | `/oss:diverge` | Before implementing, generate three to five distinct approaches labeled by their differences, then pause for your choice. `--gemini` has Gemini 4 Carbon generate them and the session implement the one you pick. `--codex` uses Codex (GPT-6.3 Astra at xhigh) to generate and implement the selected approach. |
 
 ### Research Design
 
-| Skill | Platform | Command | What it does |
-|---|---|---|---|
-| [conjoint-design](plugin/skills/conjoint-design/SKILL.md) | All | `/oss:conjoint-design` | Design conjoint experiments, including attribute architecture and its implied statistical power. Covers AMCE and AMIE estimation. |
-| [conjoint-diagnostics](plugin/skills/conjoint-diagnostics/SKILL.md) | All | `/oss:conjoint-diagnostics` | Check a conjoint design and analysis for integrity, measurement error, external validity, and interpretation. |
-| [conjoint-cleaning](plugin/skills/conjoint-cleaning/SKILL.md) | All | `/oss:conjoint-cleaning` | Reshape a Qualtrics conjoint export into analysis-ready long format, with choice mapping, translation, pilot detection, and validation. |
-| [survey-design](plugin/skills/survey-design/SKILL.md) | All | `/oss:survey-design` | Write survey instruments. Covers wording, scales, flow, pretesting, respondent burden, and social-desirability mitigation. |
-| [qualtrics-ops](plugin/skills/qualtrics-ops/SKILL.md) | All | `/oss:qualtrics-ops` · `/oss:survey-flow-audit` | Operate a live Qualtrics survey through the v3 APIs without disrupting fielding. Covers publish gates, quotas, flow routing, embedded data, panel-vendor redirects, and read-back verification. `audit` (or the alias) performs a read-only pre-fielding audit of consent, required responses, quotas, redirects, anti-bot measures, language arms, and optional browser checks. |
-| [survey-data-audit](plugin/skills/survey-data-audit/SKILL.md) | All | `/oss:survey-data-audit` | Audit fielded survey data for registered elements, data quality, bot and AI-automation screening, and sample integrity. Produces an appendix-ready quality report. |
-| [cross-national-design](plugin/skills/cross-national-design/SKILL.md) | All | `/oss:cross-national-design` | Design cross-national survey experiments, with per-country power and measurement-equivalence checks. Includes instrument localization. |
-| [list-experiment](plugin/skills/list-experiment/SKILL.md) | All | `/oss:list-experiment` | Design and diagnose list experiments, from sensitivity assessment through estimation and placebo checks. |
+| Skill | Command | What it does |
+|---|---|---|
+| [conjoint-design](plugin/skills/conjoint-design/SKILL.md) | `/oss:conjoint-design` | Design conjoint experiments, including attribute architecture and its implied statistical power. Covers AMCE and AMIE estimation. |
+| [conjoint-diagnostics](plugin/skills/conjoint-diagnostics/SKILL.md) | `/oss:conjoint-diagnostics` | Check a conjoint design and analysis for integrity, measurement error, external validity, and interpretation. |
+| [conjoint-cleaning](plugin/skills/conjoint-cleaning/SKILL.md) | `/oss:conjoint-cleaning` | Reshape a Qualtrics conjoint export into analysis-ready long format, with choice mapping, translation, pilot detection, and validation. |
+| [survey-design](plugin/skills/survey-design/SKILL.md) | `/oss:survey-design` | Write survey instruments. Covers wording, scales, flow, pretesting, respondent burden, and social-desirability mitigation. |
+| [qualtrics-ops](plugin/skills/qualtrics-ops/SKILL.md) | `/oss:qualtrics-ops` · `/oss:survey-flow-audit` | Operate a live Qualtrics survey through the v3 APIs without disrupting fielding. Covers publish gates, quotas, flow routing, embedded data, panel-vendor redirects, and read-back verification. `audit` (or the alias) performs a read-only pre-fielding audit of consent, required responses, quotas, redirects, anti-bot measures, language arms, and optional browser checks. |
+| [survey-data-audit](plugin/skills/survey-data-audit/SKILL.md) | `/oss:survey-data-audit` | Audit fielded survey data for registered elements, data quality, bot and AI-automation screening, and sample integrity. Produces an appendix-ready quality report. |
+| [cross-national-design](plugin/skills/cross-national-design/SKILL.md) | `/oss:cross-national-design` | Design cross-national survey experiments, with per-country power and measurement-equivalence checks. Includes instrument localization. |
+| [list-experiment](plugin/skills/list-experiment/SKILL.md) | `/oss:list-experiment` | Design and diagnose list experiments, from sensitivity assessment through estimation and placebo checks. |
 
 ### Analysis
 
-| Skill | Platform | Command | What it does |
-|---|---|---|---|
-| [topic-modeling](plugin/skills/topic-modeling/SKILL.md) | All | `/oss:topic-modeling` | Fit structural topic models. Choose topic count by coherence and exclusivity. Covers covariates and reporting. |
-| [text-classification](plugin/skills/text-classification/SKILL.md) | All | `/oss:text-classification` | Classify text with LLMs. Covers codebook design, human-in-the-loop workflows, validation, and agreement statistics. |
-| [model-committee](plugin/skills/model-committee/SKILL.md) | All | `/oss:model-committee` · `/oss:model-committee-opus` | Have Claude Opus, Gemini 4 Carbon, and GPT-6.3 Astra deliberate toward one decision. They propose independently, critique, revise, and cross-rank under a pre-set rule. `--members claude,gemini` seats two. Fable chairs by default and is not a member. With `--chair carbon` or `--chair astra`, that model chairs and a lower tier takes its member seat. `--chair opus` (or the alias) uses the in-session Opus chair. `--chair sol` uses a GPT-6.2 Sol chair with a GPT-6.1 Sol member. No chair votes. |
-| [llm-calibration-logprobs](plugin/skills/llm-calibration-logprobs/SKILL.md) | All | `/oss:llm-calibration-logprobs` | Turn token log-probabilities into per-decision confidence. Measure calibration against human labels with ECE, Brier scores, and reliability diagrams. |
+| Skill | Command | What it does |
+|---|---|---|
+| [topic-modeling](plugin/skills/topic-modeling/SKILL.md) | `/oss:topic-modeling` | Fit structural topic models. Choose topic count by coherence and exclusivity. Covers covariates and reporting. |
+| [text-classification](plugin/skills/text-classification/SKILL.md) | `/oss:text-classification` | Classify text with LLMs. Covers codebook design, human-in-the-loop workflows, validation, and agreement statistics. |
+| [model-committee](plugin/skills/model-committee/SKILL.md) | `/oss:model-committee` · `/oss:model-committee-opus` | Have Claude Opus, Gemini 4 Carbon, and GPT-6.3 Astra deliberate toward one decision. They propose independently, critique, revise, and cross-rank under a pre-set rule. `--members claude,gemini` seats two. Fable chairs by default and is not a member. With `--chair carbon` or `--chair astra`, that model chairs and a lower tier takes its member seat. `--chair opus` (or the alias) uses the in-session Opus chair. `--chair sol` uses a GPT-6.2 Sol chair with a GPT-6.1 Sol member. No chair votes. |
+| [llm-calibration-logprobs](plugin/skills/llm-calibration-logprobs/SKILL.md) | `/oss:llm-calibration-logprobs` | Turn token log-probabilities into per-decision confidence. Measure calibration against human labels with ECE, Brier scores, and reliability diagrams. |
 
 ### Corpus Processing
 
-| Skill | Platform | Command | What it does |
-|---|---|---|---|
-| [vlm-ocr](plugin/skills/vlm-ocr/SKILL.md) | All | `/oss:vlm-ocr` | OCR scanned material in four phases. `triage` inventories the scans, identifies script and language, and shortlists models by script, hardware, and data terms. `evaluate` compares systems on ground truth (born-digital twins where they exist) and gates the bulk run with rules set in advance. `run` builds the vision-language-model pipeline. `clean` removes model artifacts, audits what each cleaning rule deletes, and corrects output with rule-based and LLM passes. Bundles a corpus triage script, a resumable OCR client, and a guide with a SLURM template for Leiden University's ALICE cluster. Name a phase to start there. |
-| [doc-to-markdown](plugin/skills/doc-to-markdown/SKILL.md) | All | `/oss:doc-to-markdown` | Read or convert any document in a research workflow. Selects direct reading or conversion, the right converter for the document structure, and whether Markdown is tracked or scratch. |
+| Skill | Command | What it does |
+|---|---|---|
+| [vlm-ocr](plugin/skills/vlm-ocr/SKILL.md) | `/oss:vlm-ocr` | OCR scanned material in four phases. `triage` inventories the scans, identifies script and language, and shortlists models by script, hardware, and data terms. `evaluate` compares systems on ground truth (born-digital twins where they exist) and gates the bulk run with rules set in advance. `run` builds the vision-language-model pipeline. `clean` removes model artifacts, audits what each cleaning rule deletes, and corrects output with rule-based and LLM passes. Bundles a corpus triage script, a resumable OCR client, and a guide with a SLURM template for Leiden University's ALICE cluster. Name a phase to start there. |
+| [doc-to-markdown](plugin/skills/doc-to-markdown/SKILL.md) | `/oss:doc-to-markdown` | Read or convert any document in a research workflow. Selects direct reading or conversion, the right converter for the document structure, and whether Markdown is tracked or scratch. |
 
 ### Writing & Reporting
 
-| Skill | Platform | Command | What it does |
-|---|---|---|---|
-| [hypothesis-building](plugin/skills/hypothesis-building/SKILL.md) | All | `/oss:hypothesis-building` | Turn a research question into falsifiable causal hypotheses using DAGs, counterfactuals, equivalence testing, and a stated smallest effect size of interest. |
-| [literature-review](plugin/skills/literature-review/SKILL.md) | All | `/oss:literature-review` | Build or audit a literature review. Produces an evidence map, an assessment of the closest prior work, gap verdicts, and a synthesis plan. |
-| [narrative-building](plugin/skills/narrative-building/SKILL.md) | All | `/oss:narrative-building` | Draft or audit a paper's introduction from the "why" to the "if-then," while keeping multi-experiment papers coherent. |
-| [pre-registration-writing](plugin/skills/pre-registration-writing/SKILL.md) | All | `/oss:pre-registration-writing` | Write a pre-analysis plan. Covers structure, registry choice, analysis strategy, and deviation documentation. |
-| [data-management-plan](plugin/skills/data-management-plan/SKILL.md) | All | `/oss:data-management-plan` | Draft or audit a data management plan and the personal-data section of a proposal for NWO, ERC, Horizon Europe, or an institutional template. Covers storage, GDPR handling of survey and text data, text sent to hosted model APIs, retention, sharing, and costs, and marks the answers a data steward or privacy officer must give. |
-| [methods-reporting](plugin/skills/methods-reporting/SKILL.md) | All | `/oss:methods-reporting` | Check a methods section against a 45-item reporting checklist from CONSORT, JARS, and DA-RT transparency standards. |
-| [paper-tex](plugin/skills/paper-tex/SKILL.md) | All | `/oss:paper-tex` | Typeset a draft as house-style LaTeX from Markdown, Word, or other formats. Builds a PDF and prepares it for a specific journal. |
-| [beamer](plugin/skills/beamer/SKILL.md) | All | `/oss:beamer` | Write and check LaTeX Beamer decks for lectures and talks. Covers storyboarding, titles, slide prose, frame and word budgets, layout without overfull boxes, fonts and Korean text, figures, Overleaf source hygiene, and a build-and-contact-sheet QA loop. |
+| Skill | Command | What it does |
+|---|---|---|
+| [hypothesis-building](plugin/skills/hypothesis-building/SKILL.md) | `/oss:hypothesis-building` | Turn a research question into falsifiable causal hypotheses using DAGs, counterfactuals, equivalence testing, and a stated smallest effect size of interest. |
+| [literature-review](plugin/skills/literature-review/SKILL.md) | `/oss:literature-review` | Build or audit a literature review. Produces an evidence map, an assessment of the closest prior work, gap verdicts, and a synthesis plan. |
+| [narrative-building](plugin/skills/narrative-building/SKILL.md) | `/oss:narrative-building` | Draft or audit a paper's introduction from the "why" to the "if-then," while keeping multi-experiment papers coherent. |
+| [pre-registration-writing](plugin/skills/pre-registration-writing/SKILL.md) | `/oss:pre-registration-writing` | Write a pre-analysis plan. Covers structure, registry choice, analysis strategy, and deviation documentation. |
+| [data-management-plan](plugin/skills/data-management-plan/SKILL.md) | `/oss:data-management-plan` | Draft or audit a data management plan and the personal-data section of a proposal for NWO, ERC, Horizon Europe, or an institutional template. Covers storage, GDPR handling of survey and text data, text sent to hosted model APIs, retention, sharing, and costs, and marks the answers a data steward or privacy officer must give. |
+| [methods-reporting](plugin/skills/methods-reporting/SKILL.md) | `/oss:methods-reporting` | Check a methods section against a 45-item reporting checklist from CONSORT, JARS, and DA-RT transparency standards. |
+| [paper-tex](plugin/skills/paper-tex/SKILL.md) | `/oss:paper-tex` | Typeset a draft as house-style LaTeX from Markdown, Word, or other formats. Builds a PDF and prepares it for a specific journal. |
+| [beamer](plugin/skills/beamer/SKILL.md) | `/oss:beamer` | Write and check LaTeX Beamer decks for lectures and talks. Covers storyboarding, titles, slide prose, frame and word budgets, layout without overfull boxes, fonts and Korean text, figures, Overleaf source hygiene, and a build-and-contact-sheet QA loop. |
 
 ### Figures & Tables
 
-| Skill | Platform | Command | What it does |
-|---|---|---|---|
-| [figures](plugin/skills/figures/SKILL.md) | All | `/oss:figures` | Design publication-quality figures. Covers chart choice, scales, color, legend order, self-contained captions, and reproducible code. |
-| [tables](plugin/skills/tables/SKILL.md) | All | `/oss:tables` | Design publication-quality tables. Covers column order, row grouping, precision, uncertainty, self-contained notes, and reproducible code. |
+| Skill | Command | What it does |
+|---|---|---|
+| [figures](plugin/skills/figures/SKILL.md) | `/oss:figures` | Design publication-quality figures. Covers chart choice, scales, color, legend order, self-contained captions, and reproducible code. |
+| [tables](plugin/skills/tables/SKILL.md) | `/oss:tables` | Design publication-quality tables. Covers column order, row grouping, precision, uncertainty, self-contained notes, and reproducible code. |
 
 ### Manuscript QA
 
-| Skill | Platform | Command | What it does |
-|---|---|---|---|
-| [citation-check](plugin/skills/citation-check/SKILL.md) | All | `/oss:citation-check` | Check in-text and reference-list parity, working DOIs, fabrication risk through Crossref and OpenAlex, and citation style. |
-| [fact-check](plugin/skills/fact-check/SKILL.md) | All | `/oss:fact-check` | Verify that each in-text claim is supported by its cited source in the project's Markdown knowledge base. Runs citation-check first. |
-| [figure-table-audit](plugin/skills/figure-table-audit/SKILL.md) | All | `/oss:figure-table-audit` | Audit finished figures and tables for cross-references, text consistency, accessibility, and links to supplementary and replication materials. |
-| [replication-package](plugin/skills/replication-package/SKILL.md) | All | `/oss:replication-package` · `/oss:verify` | Scaffold or audit a replication package. Scaffold creates the folder structure, README, master script, figure/table crosswalk, codebook, license, and pre-release checklist. `audit` checks a finished package and manuscript, including FAIR availability, licenses, persistent identifiers, and reuse conditions. `/oss:verify` runs only the deterministic checks, covering seed, session info, lockfile, machine-specific paths, and committed credentials, plus a clean-room run of the master script against the figure/table crosswalk on explicit authorization. |
-| [results-trace](plugin/skills/results-trace/SKILL.md) | All | `/oss:results-trace` | Trace every reported number, in tables, figures, and the running text, to the script line and output file that produced it. Compares the manuscript value with the output, classes each mismatch as rounding, transcription, or substantive, and lists the numbers no code produces. |
-| [llm-use-disclosure](plugin/skills/llm-use-disclosure/SKILL.md) | All | `/oss:llm-use-disclosure` | Draft or audit the AI-use statement and the LLM reproducibility appendix. Inventories every model use in the project, separates writing help from use as a research method, reads the target journal's or funder's current policy, and writes what a replicator needs: models, versions, dates, parameters, prompts, and validation. |
+| Skill | Command | What it does |
+|---|---|---|
+| [citation-check](plugin/skills/citation-check/SKILL.md) | `/oss:citation-check` | Check in-text and reference-list parity, working DOIs, fabrication risk through Crossref and OpenAlex, and citation style. |
+| [fact-check](plugin/skills/fact-check/SKILL.md) | `/oss:fact-check` | Verify that each in-text claim is supported by its cited source in the project's Markdown knowledge base. Runs citation-check first. |
+| [figure-table-audit](plugin/skills/figure-table-audit/SKILL.md) | `/oss:figure-table-audit` | Audit finished figures and tables for cross-references, text consistency, accessibility, and links to supplementary and replication materials. |
+| [replication-package](plugin/skills/replication-package/SKILL.md) | `/oss:replication-package` · `/oss:verify` | Scaffold or audit a replication package. Scaffold creates the folder structure, README, master script, figure/table crosswalk, codebook, license, and pre-release checklist. `audit` checks a finished package and manuscript, including FAIR availability, licenses, persistent identifiers, and reuse conditions. `/oss:verify` runs only the deterministic checks, covering seed, session info, lockfile, machine-specific paths, and committed credentials, plus a clean-room run of the master script against the figure/table crosswalk on explicit authorization. |
+| [results-trace](plugin/skills/results-trace/SKILL.md) | `/oss:results-trace` | Trace every reported number, in tables, figures, and the running text, to the script line and output file that produced it. Compares the manuscript value with the output, classes each mismatch as rounding, transcription, or substantive, and lists the numbers no code produces. |
+| [llm-use-disclosure](plugin/skills/llm-use-disclosure/SKILL.md) | `/oss:llm-use-disclosure` | Draft or audit the AI-use statement and the LLM reproducibility appendix. Inventories every model use in the project, separates writing help from use as a research method, reads the target journal's or funder's current policy, and writes what a replicator needs: models, versions, dates, parameters, prompts, and validation. |
 
 ### Review & Submission
 
-| Skill | Platform | Command | What it does |
-|---|---|---|---|
-| [paper-review-lite](plugin/skills/paper-review-lite/SKILL.md) | All | `/oss:paper-review-lite` · `/oss:paper-review-lite-codex` | Run a pre-submission self-audit of your manuscript across argument, numbers, references, writing, figures, and replication. `--gemini` runs Claude and Gemini 4 Carbon independently and cross-checks findings with a confidence column; `--codex` (or the alias) does the same with GPT-6.3 Astra; both together run three cohorts with a ring cross-check. |
-| [submission-check](plugin/skills/submission-check/SKILL.md) | All | `/oss:submission-check` | Check a package against the target journal's current rules before upload, or after the office returns it. Quotes each rule with its date, measures the files (length on the journal's own basis, anonymity down to file properties and hidden text, leftovers), compares the title, abstract, and counts across files, and assembles the upload set. The authors submit. |
-| [referee-response](plugin/skills/referee-response/SKILL.md) | All | `/oss:referee-response` | Organize and format a response to reviewers. Extract each referee point with severity and type, order revisions by dependency, flag defensible pushbacks as questions, and build the response letter with substantive answers left to you. Never writes the science. |
-| [journal-review](plugin/skills/journal-review/SKILL.md) | All | `/oss:journal-review` | Draft a senior referee report on someone else's manuscript. Builds a ledger of the paper's claims, runs parallel finder agents against it, tests their evidence in both directions, and ties each major concern to the claim it reaches. |
+| Skill | Command | What it does |
+|---|---|---|
+| [paper-review-lite](plugin/skills/paper-review-lite/SKILL.md) | `/oss:paper-review-lite` · `/oss:paper-review-lite-codex` | Run a pre-submission self-audit of your manuscript across argument, numbers, references, writing, figures, and replication. `--gemini` runs Claude and Gemini 4 Carbon independently and cross-checks findings with a confidence column; `--codex` (or the alias) does the same with GPT-6.3 Astra; both together run three cohorts with a ring cross-check. |
+| [submission-check](plugin/skills/submission-check/SKILL.md) | `/oss:submission-check` | Check a package against the target journal's current rules before upload, or after the office returns it. Quotes each rule with its date, measures the files (length on the journal's own basis, anonymity down to file properties and hidden text, leftovers), compares the title, abstract, and counts across files, and assembles the upload set. The authors submit. |
+| [referee-response](plugin/skills/referee-response/SKILL.md) | `/oss:referee-response` | Organize and format a response to reviewers. Extract each referee point with severity and type, order revisions by dependency, flag defensible pushbacks as questions, and build the response letter with substantive answers left to you. Never writes the science. |
+| [journal-review](plugin/skills/journal-review/SKILL.md) | `/oss:journal-review` | Draft a senior referee report on someone else's manuscript. Builds a ledger of the paper's claims, runs parallel finder agents against it, tests their evidence in both directions, and ties each major concern to the claim it reaches. |
 
 ---
 
 ## Archived skills
 
-Retired skills stay in [`archive/`](archive) and no longer ship with either library: `spawn` (full peer sessions in git worktrees and terminal panes) and `model-council-voting` (a model panel as independent coders with agreement statistics), both archived in 2.35.0, `deliverable-open`, `deliverable-intake`, and `deliverable-lint` (an experimental pipeline for one piece of writing), archived in 2.48.0, and `presubmit` (a launcher for the standalone [presubmit CLI](https://github.com/scdenney/presubmit)), archived in 2.47.0. The CLI still runs on its own. `research-grill` was archived in the same release, and its interview is now a mode of `research-wayfinder`. `vlm-ocr-alice` is now a reference file inside `vlm-ocr`. The Jev verifier experiment, with its `--route` and `--verify` options, is in [`archive/experiments/`](archive/experiments/jev-verifier).
+Retired skills stay in [`archive/`](archive) and no longer ship with either library.
+
+| Skill | What it was | Archived in |
+|---|---|---|
+| `deliverable-open`, `deliverable-intake`, `deliverable-lint` | An experimental pipeline that set up, updated, and reviewed one piece of writing as a tracked project | 2.48.0 |
+| `presubmit` | A launcher for the [presubmit CLI](https://github.com/scdenney/presubmit). The CLI still runs on its own | 2.47.0 |
+| `research-grill` | A design interview, now a mode of `research-wayfinder` | 2.47.0 |
+| `open-text-validation` | A check of whether a treatment changed what respondents wrote in open-text answers, withdrawn because it was not ready | 2.41.0 |
+| `spawn` | Full peer sessions in git worktrees and terminal panes | 2.35.0 |
+| `model-council-voting` | A model panel as independent coders, with agreement statistics | 2.35.0 |
+
+`vlm-ocr-alice` is now a reference file inside `vlm-ocr`. The Jev verifier experiment, with its `--route` and `--verify` options, is in [`archive/experiments/`](archive/experiments/jev-verifier).
+
+---
 
 ## Recommended companion skills
 
