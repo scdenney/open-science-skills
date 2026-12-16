@@ -2,6 +2,17 @@
 
 Versions are the `version` field shared by `plugin/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; `plugin/scripts/check.sh` fails if they differ or if this file has no entry for the current version. Earlier history is in commit subjects and in `AUDITS.md`.
 
+## [2.48.0] — 2026-12-16
+
+The experimental deliverable pipeline is archived, which leaves 41 skills. The other skills are unchanged.
+
+- **`deliverable-open`, `deliverable-intake`, and `deliverable-lint` move to `archive/`.** They managed a piece of writing as a project instead of holding it to a methods standard. The skills are in `archive/claude/` and `archive/codex/`. Their scripts, kind profiles, documentation, and test are in `archive/tools/deliverable/`. 2.47.0 is the last version that ships them.
+- **Projects that use the pipeline keep their files.** `check_deliverable.py` still works on a `deliverable.yml`. Copy it out of the archive, because its old path under `plugin/tools/` is gone. Until then an installed commit hook reports that it cannot find the script and skips the check.
+- **Run the Codex and Antigravity installers again.** They remove the links to the three retired skills.
+- **Codex shows only skill names unless you change a setting.** This applies to Codex CLI 0.176.0 and later. `codex/README.md` gives the setting.
+- **The README is shorter.** How a skill starts is explained once instead of three times. The catalog has no Platform column, because every skill runs on all three platforms. The version badge opens this file, and a link to a section that no longer exists is gone.
+- **Counts:** 41 Claude skills, 41 shared skills for Codex and Antigravity.
+
 ## [2.47.0] — 2026-12-15
 
 One new skill and a smaller library. Two skills merge into their neighbors, one is archived, ten alias commands are retired, and an experiment that has ended leaves the skill texts. Every skill now exists on all three platforms.
