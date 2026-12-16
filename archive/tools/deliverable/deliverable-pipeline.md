@@ -2,7 +2,7 @@
 
 How this library supports creative, knowledge-based work – a talk, a paper, a course module, a book chapter, or a referee report – across sessions and two agent vendors. It preserves context, prevents unchecked drafts from shipping, and avoids loading everything into every session. It serves as a guide for others and as the author's reference for the architecture.
 
-<p align="center"><img src="../plugin/skills/deliverable-open/assets/pipeline.svg" alt="The eight-step deliverable pipeline over three layers: one wiki per piece of research, one manifest per deliverable, one shared commons" width="960"></p>
+<p align="center"><img src="../../claude/deliverable-open/assets/pipeline.svg" alt="The eight-step deliverable pipeline over three layers: one wiki per piece of research, one manifest per deliverable, one shared commons" width="960"></p>
 
 ## Five principles
 

@@ -102,14 +102,6 @@ for name in helpers:
         subprocess.run([sys.executable, "-m", "py_compile", name], check=True)
 print(f"helper syntax and executable modes ok: {len(helpers)} scripts")
 
-tool = Path("plugin/tools/deliverable")
-if tool.is_dir():
-    for sub in ("scripts", "kinds"):
-        assert (tool / sub).is_dir(), f"deliverable toolchain is missing {sub}/"
-    assert (tool / "scripts" / "check_deliverable.py").exists(), "lint scripts need check_deliverable.py as a sibling"
-    assert list((tool / "kinds").glob("*.md")), "no kind profiles"
-    print(f"deliverable toolchain ok: {len([x for x in (tool/"scripts").iterdir() if x.is_file()])} scripts, {len(list((tool/'kinds').glob('*.md')))} kind profiles")
-
 PY
 
 tmpdir="$(mktemp -d)"

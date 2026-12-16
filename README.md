@@ -9,14 +9,14 @@
 [![Google Antigravity](https://img.shields.io/badge/Google_Antigravity-library-4285F4?logo=google&logoColor=white)](antigravity/README.md)
 [![version](https://img.shields.io/badge/version-2.47.0-blue)](https://github.com/scdenney/open-science-skills/releases)
 [![license](https://img.shields.io/badge/license-CC%20BY--NC%204.0-lightgrey)](LICENSE)
-[![Claude skills](https://img.shields.io/badge/Claude_skills-44-D97757?logo=anthropic&logoColor=white)](#skills)
-[![Codex skills](https://img.shields.io/badge/Codex_skills-44-111111?logo=openai&logoColor=white)](#skills)
-[![Antigravity skills](https://img.shields.io/badge/Antigravity_skills-44-4285F4?logo=google&logoColor=white)](#skills)
+[![Claude skills](https://img.shields.io/badge/Claude_skills-41-D97757?logo=anthropic&logoColor=white)](#skills)
+[![Codex skills](https://img.shields.io/badge/Codex_skills-41-111111?logo=openai&logoColor=white)](#skills)
+[![Antigravity skills](https://img.shields.io/badge/Antigravity_skills-41-4285F4?logo=google&logoColor=white)](#skills)
 [![updated](https://img.shields.io/badge/updated-December%202026-green)](https://github.com/scdenney/open-science-skills/commits/main)
 [![sources](https://img.shields.io/badge/sources-150%2B-purple)](SOURCES.md)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](#contributing)
 
-Open Science Skills is a library of 44 agentic skills for Claude Code, with a parallel 44-skill library for OpenAI Codex and Google Antigravity, written for computational social scientists and digital humanists. Each skill is meant to work the way the field expects. Identify the data-generating process before proposing an estimator, and design experiments and instruments to a standard. Drafts are held to established reporting norms.
+Open Science Skills is a library of 41 agentic skills for Claude Code, with a parallel 41-skill library for OpenAI Codex and Google Antigravity, written for computational social scientists and digital humanists. Each skill is meant to work the way the field expects. Identify the data-generating process before proposing an estimator, and design experiments and instruments to a standard. Drafts are held to established reporting norms.
 
 The library follows the research lifecycle. It covers survey design, list experiments, topic modeling, LLM text classification, VLM-based OCR pipelines, manuscript QA, multi-model orchestration, and transparent reporting under APSA, JARS, DA-RT, TOP, and FAIR expectations. Every skill is grounded in published methods sources and based on best practices for writing skills. See [SOURCES.md](SOURCES.md) for the bibliography of 150+ works consulted.
 
@@ -24,9 +24,9 @@ This is the toolkit I use in my own research, and it grows as I add sources and 
 
 | Platform | Skills | Invoke |
 |---|---|---|
-| [Claude Code](https://code.claude.com/docs/en/skills) | 44, as the [`oss` plugin](plugin/skills) | `/oss:skill-name` |  
-| [OpenAI Codex](https://developers.openai.com/codex/skills) | 44, as the [`codex/` library](codex/README.md) | `$skill-name` |  
-| [Google Antigravity](https://antigravity.google/docs/skills) | 44, the same library plus the [`antigravity/` overrides](antigravity/README.md) | `/skill-name` |  
+| [Claude Code](https://code.claude.com/docs/en/skills) | 41, as the [`oss` plugin](plugin/skills) | `/oss:skill-name` |  
+| [OpenAI Codex](https://developers.openai.com/codex/skills) | 41, as the [`codex/` library](codex/README.md) | `$skill-name` |  
+| [Google Antigravity](https://antigravity.google/docs/skills) | 41, the same library plus the [`antigravity/` overrides](antigravity/README.md) | `/skill-name` |  
 
 The libraries differ only in invocation and tooling. The Codex `orchestrate` is the Codex-native version led by the active GPT-6.3 Astra or GPT-6.2 Sol session, with mode-aware routing between them. See [`codex/README.md`](codex/README.md). Antigravity reads the same skill folders as Codex. Three skills whose instructions depend on the runtime (`orchestrate`, `advisor`, `paper-review-lite`) have Antigravity versions in [`antigravity/`](antigravity/README.md).
 
@@ -71,7 +71,7 @@ The orchestration and delegated-review skills (`orchestrate`, `advisor`, `model-
 
 ### Claude Code
 
-The recommended install is the plugin, shown in [Quick start](#quick-start). It registers the marketplace and installs all 44 skills, each of which registers as its own `/oss:` slash command, plus four alias commands that start a skill in a preset mode. The command prefix is `oss:`, for open science skills. The marketplace and the repository are both named `open-science-skills`.
+The recommended install is the plugin, shown in [Quick start](#quick-start). It registers the marketplace and installs all 41 skills, each of which registers as its own `/oss:` slash command, plus four alias commands that start a skill in a preset mode. The command prefix is `oss:`, for open science skills. The marketplace and the repository are both named `open-science-skills`.
 
 To try the plugin for one session without installing:
 
@@ -133,7 +133,7 @@ A copied skill is invoked by its own name. The `/oss:` namespace and the alias c
 
 ### Codex
 
-Codex discovers skills under `.agents/skills` (repository) and `~/.agents/skills` (user-wide). From this repository's root, preview and install all 44 Codex skills without replacing existing paths:
+Codex discovers skills under `.agents/skills` (repository) and `~/.agents/skills` (user-wide). From this repository's root, preview and install all 41 Codex skills without replacing existing paths:
 
 ```bash
 python3 plugin/scripts/install-codex.py --all --dry-run
@@ -144,7 +144,7 @@ Run it again after an update. It links new skills and removes the links to retir
 
 ### Antigravity
 
-Antigravity discovers skills under `.agents/skills` (repository), `~/.gemini/config/skills` (user-wide), and `~/.agents/skills` (shared with other tools), and the first two take precedence on a name collision. From this repository's root, preview and install all 44 skills without replacing existing paths:
+Antigravity discovers skills under `.agents/skills` (repository), `~/.gemini/config/skills` (user-wide), and `~/.agents/skills` (shared with other tools), and the first two take precedence on a name collision. From this repository's root, preview and install all 41 skills without replacing existing paths:
 
 ```bash
 python3 plugin/scripts/install-antigravity.py --all --dry-run
@@ -258,47 +258,12 @@ Skills are grouped by their role in a research project. Unless the Platform colu
 | [submission-check](plugin/skills/submission-check/SKILL.md) | All | `/oss:submission-check` | Check a package against the target journal's current rules before upload, or after the office returns it. Quotes each rule with its date, measures the files (length on the journal's own basis, anonymity down to file properties and hidden text, leftovers), compares the title, abstract, and counts across files, and assembles the upload set. The authors submit. |
 | [referee-response](plugin/skills/referee-response/SKILL.md) | All | `/oss:referee-response` | Organize and format a response to reviewers. Extract each referee point with severity and type, order revisions by dependency, flag defensible pushbacks as questions, and build the response letter with substantive answers left to you. Never writes the science. |
 | [journal-review](plugin/skills/journal-review/SKILL.md) | All | `/oss:journal-review` | Draft a senior referee report on someone else's manuscript. Builds a ledger of the paper's claims, runs parallel finder agents against it, tests their evidence in both directions, and ties each major concern to the claim it reaches. |
-### Deliverable pipeline (experimental)
-
-These three skills stand apart from the rest of the library.
-
-Every other skill here enforces a methodological standard: identify the data-generating process
-before proposing an estimator, hold a design to its pre-analysis plan, report to APSA, JARS and
-DA-RT. These three do not. They manage the **writing project and process** around an output, whatever kind it
-is — a talk, a course module, a journal article, a book chapter, or a referee report. The pipeline does not care whether your estimator matches your
-design; it cares whether the thing you are writing has a stated audience, a claim, a done-test, and
-a record of what changed.
-
-So treat this as adjacent work rather than part of the core. It composes with `research-repo` instead
-of competing with it: `research-repo` builds the source and analysis spine (`sources/`,
-`references.bib`, `manuscript/`), while `deliverable-open` builds the writing spine
-(`deliverable.yml`, `HANDOFF.md`, `planning/`, `inbox/`). Nothing is scaffolded twice. And
-`deliverable-lint` sits earlier than `paper-review-lite` rather than replacing it:
-it is the cheap, section-anchored pass at any milestone, and it feeds that review at the submission one.
-
-The interfaces here are less settled than the rest of the library and may change
-without an alias for the old name. The ideas are borrowed rather than invented — the manifest and
-done-test come from how software projects state acceptance criteria, the append-only handoff from
-engineering hand-off logs, and the detection-in-parallel, revision-in-series split from how editorial
-teams separate finding problems from fixing them. The architecture is written up, with a diagram, in
-[`docs/deliverable-pipeline.md`](docs/deliverable-pipeline.md).
-
-The toolchain these skills drive now ships with the library, at
-[`plugin/tools/deliverable/`](plugin/tools/deliverable) — the deterministic gate, the run-preparation
-and adjudication scripts, and the five kind profiles. It used to live in a separate checkout, so
-these skills only worked on the author's own machines.
-
-| Skill | Platform | Command | What it does |
-|---|---|---|---|
-| [deliverable-open](plugin/skills/deliverable-open/SKILL.md) | All | `/oss:deliverable-open` | Set a piece of writing up as a tracked project. An interview asks who it is for, what it claims, and how you will know it is done, then writes that down along with a handoff file, a planning folder, and a drop box for dictated notes. |
-| [deliverable-intake](plugin/skills/deliverable-intake/SKILL.md) | All | `/oss:deliverable-intake` | Turn a dictated or typed braindump into proposed edits to the planning notes, with every statement traced back to what you said. Nothing is applied until you agree to it. |
-| [deliverable-lint](plugin/skills/deliverable-lint/SKILL.md) | All | `/oss:deliverable-lint` | Review a draft section by section without rewriting it. Mechanical checks run first and stop the run if they fail; then one reader per section and one over the whole piece. Findings are ranked, tied to a file and line, and honest about what went unchecked. |
 
 ---
 
 ## Archived skills
 
-Retired skills stay in [`archive/`](archive) and no longer ship with either library: `spawn` (full peer sessions in git worktrees and terminal panes) and `model-council-voting` (a model panel as independent coders with agreement statistics), both archived in 2.35.0, and `presubmit` (a launcher for the standalone [presubmit CLI](https://github.com/scdenney/presubmit)), archived in 2.47.0. The CLI still runs on its own. `research-grill` was archived in the same release, and its interview is now a mode of `research-wayfinder`. `vlm-ocr-alice` is now a reference file inside `vlm-ocr`. The Jev verifier experiment, with its `--route` and `--verify` options, is in [`archive/experiments/`](archive/experiments/jev-verifier).
+Retired skills stay in [`archive/`](archive) and no longer ship with either library: `spawn` (full peer sessions in git worktrees and terminal panes) and `model-council-voting` (a model panel as independent coders with agreement statistics), both archived in 2.35.0, `deliverable-open`, `deliverable-intake`, and `deliverable-lint` (an experimental pipeline for one piece of writing), archived in 2.48.0, and `presubmit` (a launcher for the standalone [presubmit CLI](https://github.com/scdenney/presubmit)), archived in 2.47.0. The CLI still runs on its own. `research-grill` was archived in the same release, and its interview is now a mode of `research-wayfinder`. `vlm-ocr-alice` is now a reference file inside `vlm-ocr`. The Jev verifier experiment, with its `--route` and `--verify` options, is in [`archive/experiments/`](archive/experiments/jev-verifier).
 
 ## Recommended companion skills
 
