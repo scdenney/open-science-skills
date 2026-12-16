@@ -32,13 +32,15 @@ python3 plugin/scripts/install-codex.py --skill orchestrate --target /absolute/p
 
 Invoke a skill as `$citation-check`, `$survey-design`, or another `$skill-name`. Codex can also load any of them from the task description. Restart Codex only if a new or changed skill does not appear automatically.
 
+Since version 0.176.0, Codex CLI only sends the names of your skills to the model. If you make a request in plain language, a skill that does not mention the task in its name may not be found. To send skill descriptions along with the skill name, set `omit_skill_descriptions = false` under `[features]` in `~/.codex/config.toml` and restart Codex. Otherwise, just name the skill.
+
 `$orchestrate` delegates work; `$model-committee` deliberates toward a decision. If an installed skill is missing from the picker, refresh discovery, then restart Codex if needed, and use the exact `$skill-name`.
 
 See the official [Codex skills documentation](https://developers.openai.com/codex/skills) for discovery scopes and invocation behavior.
 
 ## Catalog
 
-Every skill is model-invocable. Invoke one directly as `$skill-name`, or ask for what it does and let Codex match it. Each `agents/openai.yaml` carries `allow_implicit_invocation: true`, and `plugin/scripts/check.sh` fails if any skill is missing it.
+Every skill is model-invocable. Invoke one directly as `$skill-name`, or ask for what it does and let Codex match it (recent versions need the [setting above](#install)). Each `agents/openai.yaml` carries `allow_implicit_invocation: true`, and `plugin/scripts/check.sh` fails if any skill is missing it.
 
 | Area | Skills |
 |---|---|

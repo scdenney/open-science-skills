@@ -59,7 +59,7 @@ On Codex and Antigravity there is no plugin. Install the skills library instead 
 
 ## How skills trigger
 
-Every skill is model-invocable. Name one, with `/oss:skill-name` in Claude Code, `$skill-name` in Codex, or `/skill-name` in Antigravity, at the start of a message, in the middle of one, or in an earlier turn, or ask for what it does in plain words, and the session reads it into context and runs it. Until then only its description is loaded.
+Every skill is model-invocable. Name one, with `/oss:skill-name` in Claude Code, `$skill-name` in Codex, or `/skill-name` in Antigravity, at the start of a message, in the middle of one, or in an earlier turn, or ask for what it does in plain words, and the session reads it into context and runs it. Until then only its description is loaded. Codex CLI 0.176.0 and later load only the name unless you change [a setting](codex/README.md#install).
 
 Claude Code caps the list of descriptions at 1 percent of the context window, about 30,000 characters on a model with a 1M-token window. This library uses about 26,000 of them. With other plugins installed the list overflows, and Claude Code then shows the skills you use least by name only. Naming such a skill still works, but a request in plain words may not reach it. To keep every description, add `"skillListingBudgetFraction": 0.02` to your user or project `settings.json`. `/skill-doctor` shows what each skill costs and how often you use it.
 
