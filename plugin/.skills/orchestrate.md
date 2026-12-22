@@ -53,7 +53,7 @@ This skill sends no work to a Fable subagent. (The review skills do name Fable a
 | `high` | a hard design, debugging, or analysis problem; one of several wide parallel reasoning units |
 | `xhigh` | the blind line on the high-stakes path, where the answer decides the outcome |
 
-Anthropic's effort guidance is the basis: Opus 5.5 starts at `medium` with `xhigh`/`max` reserved for measured gains; Fable 5.2 starts at `high` and steps up for capability-sensitive agentic work; Haiku 5.5 starts at `medium`, and at `low` it is more likely to skip a search or a check in a long agent prompt. Haiku is priced far below Opus, so a menial unit that leaves your context is nearly free.
+Anthropic's effort guidance is the basis: Opus 5.6 starts at `medium`, with higher levels where the gain is worth the cost; Fable 5.2 starts at `high` and steps up for capability-sensitive agentic work; Haiku 5.5 starts at `medium`, and at `low` it is more likely to skip a search or a check in a long agent prompt. Haiku is priced far below Opus, so a menial unit that leaves your context is nearly free.
 
 Delegating judgment work buys **parallelism** (many independent hard units at once), **context hygiene** (an investigation whose transcript would bloat your context), or **independence** (a blind second opinion). If none applies, compact hard work stays with you; briefing a peer-strength model costs more than thinking.
 
@@ -123,9 +123,11 @@ Row 3 reads slightly differently by lead:
 
 When a "mechanical" unit turns out to carry judgment (an API to get right, statistical conventions, a design choice), it belongs to an Opus thinker at `low` or `medium`, not a Haiku worker.
 
+Reading drawings, screenshots, or rendered pages is judgment work, and it is where Opus 5.6 is strongest. Under a Fable lead, send it to an Opus thinker. An Opus lead can read them itself. Neither sends it to a Haiku worker.
+
 ### Structured fan-out
 
-For a task with structure — a review across dimensions, a change across files, a research sweep — fan out rather than hand-driving one delegation at a time. Under an Opus lead this matters most: structured fan-out is what compensates for not being Fable.
+For a task with structure — a review across dimensions, a change across files, a research sweep — fan out rather than hand-driving one delegation at a time.
 
 Check which mechanism you have before planning around one. Dynamic Workflows are gated per session (org policy, the launch gate, or the "Dynamic workflows" setting in `/config`); listing `Workflow` under `allowed-tools` is an auto-approve rule, not a grant.
 
@@ -193,7 +195,7 @@ Launch a **decorrelated** cross-check on the **same** problem, **in one message,
 Reconciling:
 
 - Never show one half the other's answer during the round.
-- Do not break ties by confidence. Substantive disagreement is a stop condition. If Codex has not read the question yet, get its blind reading first, as evidence and not as a deciding vote. Then run **one** targeted reconcile round in which each sees the others' reasoning, and escalate to the human if it stays unresolved.
+- Do not break ties by confidence. Where the halves differ, check each difference against a file, a test, or a source. Drop a difference only when that check settles it, and name the check in your synthesis. A substantive difference that no check settles is a stop condition. If Codex has not read the question yet, get its blind reading first, as evidence and not as a deciding vote. Then run **one** targeted reconcile round in which each sees the others' reasoning, and escalate to the human if it stays unresolved.
 - Accept agreement only when both point at the **same checkable artifact**; twin confident assertions can share a blind spot.
 
 ## Failure modes
@@ -228,6 +230,6 @@ Defenses, for every delegation:
 
 ## Notes
 
-- **Fable lead versus Opus lead.** Both reason in place and delegate execution and parallel work. Fable is the stronger and more expensive model, so a Fable lead holds more of the hard reasoning itself. Run an Opus lead when Opus is what you have; it leans harder on structured fan-out.
+- **Fable lead versus Opus lead.** Both reason in place and delegate execution and parallel work. Fable costs more and is the better lead for a large team of agents or days of unattended work. Run an Opus lead when Opus is what you have.
 - **Cost shape.** The lead's tokens are the most valuable in the run. Haiku workers make collection and mechanical execution cheap enough that width should land on them rather than in your context; Opus thinkers cost what their effort level costs, so choose it per unit. A row-4 cross-check is one extra peer call (two halves under an Opus lead, and one more with three vendors).
 - **Drivers:** `agy-peer.sh` and `codex-peer.sh` (`--help` for flags).

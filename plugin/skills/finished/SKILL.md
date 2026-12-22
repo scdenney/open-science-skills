@@ -39,7 +39,7 @@ Look at how the handoff file is kept before you write to it:
 - **Handoff with one current state** (named sections, no history) — update those sections in place, so that the file holds one account of the project and not two.
 - **Session log** — add a dated entry at the top and leave earlier entries as written: work completed, notable outputs, commit hashes, next actions. If the project keeps both files, put the detail in one and point to it from the other.
 
-Keep every entry terse.
+Keep entries short, in full sentences.
 
 ## 4. Commit, only if asked
 
