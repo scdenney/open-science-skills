@@ -2,6 +2,16 @@
 
 Versions are the `version` field shared by `plugin/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; `plugin/scripts/check.sh` fails if they differ or if this file has no entry for the current version. Earlier history is in commit subjects and in `AUDITS.md`.
 
+## [2.48.1] — 2026-12-22
+
+Small wording changes for Claude Opus 5.6, after Anthropic's guide of 21 December. No skill is added or removed.
+
+- **`orchestrate` cites Opus 5.6.** Opus 5.6 starts at `medium` effort. Fable remains the better lead for a large team of agents or days of unattended work.
+- **`orchestrate` sends visual reading to Opus.** Drawings, screenshots, and rendered pages never go to a Haiku worker. A Fable lead sends them to an Opus thinker.
+- **`orchestrate` checks a disagreement before it stops.** A difference between the blind halves is dropped only when a file, a test, or a source settles it, and the synthesis names that check. An unsettled difference still stops the run.
+- **`finished` asks for short entries in full sentences.** It used to ask for terse ones, and the guide warns that rules of that kind make Opus 5.6 hard to read. The Codex and Antigravity version has the same change.
+- **`MODEL-POLICY.md` records the review.** The Opus effort levels in this library were chosen on earlier models and have not been retested.
+
 ## [2.48.0] — 2026-12-16
 
 The experimental deliverable pipeline is archived, which leaves 41 skills. The other skills are unchanged.
