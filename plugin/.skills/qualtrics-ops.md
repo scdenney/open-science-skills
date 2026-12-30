@@ -146,6 +146,39 @@ a half-filled field, where "33 slots left" is simply `Occurrences: 33` on a
 Simple quota. Build with Cross; repair mid-field with Simple. When an
 interlock is the goal, Cross also beats precomputing a merged embedded field.
 
+**Marginal quotas that count completes only.** When the ratified design is
+non-interlocked age, sex, and region targets, use one `Simple` quota per
+category and one quota group per dimension. The shape read back from a
+working setup:
+
+- *Completes only.* Every quota includes the bare embedded-field condition
+  `gc EqualTo 1`, and the flow sets `gc = 1` in its last node, after the
+  speeder and screen-out branches. Screened-out respondents never count. The
+  condition may come first or last; the first condition has no `Conjuction`,
+  each later one has `"And"`.
+- *Bands on a typed age.* `gc`, then `GreaterThanOrEqual` the lower bound and
+  `LessThanOrEqual` the upper bound, both on
+  `q://{QID}/ChoiceTextEntryValue`.
+- *One category.* `Selected` on `q://{QID}/SelectableChoice/{n}`, then `gc`.
+- *Several categories in one cell.* Put the alternatives in their own
+  condition set so that And and Or do not mix. `Logic["0"]` (`"Type": "If"`)
+  holds `gc`. `Logic["1"]` (`"Type": "AndIf"`) holds the `Selected`
+  conditions joined by `"Conjuction": "Or"`.
+- *A remainder cell.* `NotSelected` on every choice that has its own quota,
+  all joined by `"And"`, then `gc`. If a choice is added or moved later, it
+  falls into this cell silently.
+- *Groups.* One each for Age, Sex, and Region, with `"MultipleMatch":
+  "PlaceInAll"`, and the overall quota in the default group. Each group's
+  targets sum to the overall N.
+
+These use `QuotaAction: "ForBranching"`, with the same value in the nested
+`ActionInfo`. `ForBranching` only counts: nobody is stopped unless a flow
+branch tests that quota with `QuotaMet`. That is correct when the panel
+vendor manages the cells and the survey stops only on the overall quota.
+Confirm which side enforces each cell. Check too that the cells cover
+everyone the screener admits: with bands ending at 75 and no upper age limit,
+a 76-year-old counts toward the overall quota and toward no age cell.
+
 **Design choices that avoid the problem.**
 
 - If the instrument has not fielded and exact age is not needed, ask age as
@@ -418,7 +451,8 @@ Walk the full flow tree at every nesting depth:
   setting; identify `Simple` vs. `Cross` before reading `Logic`, §4).
   Screening categories ("I don't live here") belong to no quota.
 - Hard vs. soft actions match the ratified design, and group labels say
-  which truthfully. For every `EndCurrentSurvey` quota, confirm `ActionInfo`
+  which truthfully. A `ForBranching` quota with no flow branch on it only counts;
+  report who enforces it (§4). For every `EndCurrentSurvey` quota, confirm `ActionInfo`
   carries the nested firing shape (§4).
 - Check each condition's dialect (§4). A quota at `count: 0` on a fielding
   survey is a dialect finding until proven otherwise. Follow pagination.

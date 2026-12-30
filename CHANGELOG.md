@@ -2,6 +2,10 @@
 
 Versions are the `version` field shared by `plugin/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; `plugin/scripts/check.sh` fails if they differ or if this file has no entry for the current version. Earlier history is in commit subjects and in `AUDITS.md`.
 
+## [2.48.2] — 2026-12-30
+
+- **`qualtrics-ops` documents marginal quotas that count completes only.** It gives the logic for age bands on a typed age, single categories, several categories in one cell, and remainder cells, with one quota group per dimension. It also says that a `ForBranching` quota stops nobody unless a flow branch tests it. The Codex and Antigravity version has the same change.
+
 ## [2.48.1] — 2026-12-22
 
 Small wording changes for Claude Opus 5.6, after Anthropic's guide of 21 December. No skill is added or removed.
